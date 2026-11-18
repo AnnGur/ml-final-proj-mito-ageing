@@ -1,9 +1,7 @@
-# data and outputs (large, re-downloadable)
+# data (large, re-downloadable)
 data/raw/**
 data/processed/**
 !data/**/.gitkeep
-results/**
-!results/**/.gitkeep
 
 # python
 __pycache__/
