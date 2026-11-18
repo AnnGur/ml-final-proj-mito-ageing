@@ -1,0 +1,89 @@
+#!/usr/bin/env bash
+# Download all public data for the project.
+# Run from the project root in your own Terminal:   bash scripts/download_data.sh
+# Total size: roughly 1-1.5 GB (GTEx per-tissue TPM files are the bulk).
+# Safe to re-run: files that already exist are skipped, partial downloads resume.
+
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+GTEX_DIR=data/raw/gtex
+MITO_DIR=data/raw/mitocarta
+MOTR_DIR=data/raw/motrpac
+mkdir -p "$GTEX_DIR" "$MITO_DIR" "$MOTR_DIR"
+
+fetch () {  # fetch URL DEST
+  local url="$1" dest="$2"
+  if [[ -s "$dest" ]]; then
+    echo "  exists: $dest"
+  else
+    echo "  downloading: $(basename "$dest")"
+    if ! curl -fL --retry 3 -C - -o "$dest.part" "$url"; then
+      echo "  FAILED: $url" >&2
+      rm -f "$dest.part"
+      return 1
+    fi
+    mv "$dest.part" "$dest"
+  fi
+}
+
+echo "== GTEx v8 annotations (open access) =="
+GTEX_ANN=https://storage.googleapis.com/adult-gtex/annotations/v8/metadata-files
+fetch "$GTEX_ANN/GTEx_Analysis_v8_Annotations_SampleAttributesDS.txt"  "$GTEX_DIR/GTEx_Analysis_v8_Annotations_SampleAttributesDS.txt"
+fetch "$GTEX_ANN/GTEx_Analysis_v8_Annotations_SubjectPhenotypesDS.txt" "$GTEX_DIR/GTEx_Analysis_v8_Annotations_SubjectPhenotypesDS.txt"
+
+echo "== GTEx v8 gene TPM, per tissue =="
+# Keep this list in sync with TISSUES in src/mitoage/config.py
+TISSUES=(
+  muscle_skeletal
+  heart_left_ventricle
+  artery_tibial
+  adipose_subcutaneous
+  liver
+  lung
+  skin_sun_exposed_lower_leg
+)
+GTEX_TPM=https://storage.googleapis.com/adult-gtex/bulk-gex/v8/rna-seq/tpms-by-tissue
+failed=()
+for t in "${TISSUES[@]}"; do
+  fetch "$GTEX_TPM/gene_tpm_2017-06-05_v8_${t}.gct.gz" "$GTEX_DIR/gene_tpm_v8_${t}.gct.gz" || failed+=("$t")
+done
+
+echo "== MitoCarta3.0 =="
+MITO=https://personal.broadinstitute.org/scalvo/MitoCarta3.0
+fetch "$MITO/Human.MitoPathways3.0.gmx" "$MITO_DIR/Human.MitoPathways3.0.gmx"
+fetch "$MITO/Human.MitoCarta3.0.xls"    "$MITO_DIR/Human.MitoCarta3.0.xls"
+
+echo "== MoTrPAC transcriptomics differential analysis (Zenodo 10.5281/zenodo.8382114) =="
+fetch "https://zenodo.org/records/8382114/files/TRNSCRPT_timeweise_dea.RData?download=1" "$MOTR_DIR/TRNSCRPT_timeweise_dea.RData"
+
+echo "== MoTrPAC standard transcriptomics results + rat->human gene map (GitHub data package) =="
+# The Zenodo file above is adjusted for mitochondrial content (covariates mt_reads / cardiolipin).
+# These are the main-paper (unadjusted) results, used as the primary exercise comparison.
+STD_DIR="$MOTR_DIR/standard_da"; mkdir -p "$STD_DIR"
+GH_RAW=https://raw.githubusercontent.com/MoTrPAC/MotrpacRatTraining6moData/main/data
+GH_LFS=https://media.githubusercontent.com/media/MoTrPAC/MotrpacRatTraining6moData/main/data
+gh_fetch () {  # gh_fetch OBJECT
+  local f="$STD_DIR/$1.rda"
+  fetch "$GH_RAW/$1.rda" "$f" || return 1
+  if head -c 40 "$f" | grep -q "git-lfs"; then   # pointer file -> fetch real file from LFS
+    rm -f "$f"; fetch "$GH_LFS/$1.rda" "$f" || return 1
+  fi
+}
+motr_failed=()
+for obj in RAT_TO_HUMAN_GENE TRNSCRPT_SKMGN_DA TRNSCRPT_HEART_DA TRNSCRPT_LIVER_DA TRNSCRPT_WATSC_DA TRNSCRPT_LUNG_DA TRNSCRPT_KIDNEY_DA; do
+  gh_fetch "$obj" || motr_failed+=("$obj")
+done
+if (( ${#motr_failed[@]} )); then
+  echo "MoTrPAC GitHub objects not downloaded: ${motr_failed[*]}"
+  echo "Fallback (needs R):  Rscript scripts/download_motrpac_standard_da.R"
+fi
+
+echo
+if (( ${#failed[@]} )); then
+  echo "Some GTEx tissues failed: ${failed[*]}"
+  echo "Check the exact file names at https://gtexportal.org/home/downloads/adult-gtex/bulk_tissue_expression"
+  exit 1
+fi
+echo "All downloads finished."
+du -sh data/raw/*

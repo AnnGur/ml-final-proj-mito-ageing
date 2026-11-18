@@ -1,0 +1,13 @@
+# data and outputs (large, re-downloadable)
+data/raw/**
+data/processed/**
+!data/**/.gitkeep
+results/**
+!results/**/.gitkeep
+
+# python
+__pycache__/
+*.pyc
+.venv/
+.ipynb_checkpoints/
+.DS_Store
