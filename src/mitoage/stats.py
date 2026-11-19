@@ -14,8 +14,19 @@ def _fit_term(df: pd.DataFrame, formula: str, term: str):
     matches = [p for p in fit.params.index if p == term or p.startswith(term)]
     if not matches:
         return None
-    t = matches[0]
-    return {"term": t, "coef": fit.params[t], "se": fit.bse[t], "p": fit.pvalues[t], "n": int(fit.nobs)}
+    if len(matches) == 1:
+        t = matches[0]
+        return {"term": t, "coef": fit.params[t], "se": fit.bse[t], "p": fit.pvalues[t], "n": int(fit.nobs)}
+    # Multi-level categorical (e.g. death type): joint F-test over all its dummies for p; report the
+    # ventilator contrast (largest, most relevant level) as the effect size if present, else the first level.
+    names = list(fit.params.index)
+    R = np.zeros((len(matches), len(names)))
+    for i, m in enumerate(matches):
+        R[i, names.index(m)] = 1.0
+    ftest = fit.f_test(R)
+    t = next((m for m in matches if m.endswith("[T.ventilator]")), matches[0])
+    return {"term": f"{term} joint F; coef = {t}", "coef": fit.params[t], "se": fit.bse[t],
+            "p": float(ftest.pvalue), "n": int(fit.nobs)}
 
 
 def pathway_associations(scores: pd.DataFrame, meta: pd.DataFrame, term: str = "age_mid",

@@ -1,4 +1,4 @@
-# Mitochondrial ageing signatures (GTEx) vs exercise (MoTrPAC)
+# Mitochondrial ageing signatures (GTEx) vs exercise (MoTrPAC, human training studies)
 
 Final project, KSE · Machine Learning for Bioinformatics.
 
@@ -7,14 +7,18 @@ Final project, KSE · Machine Learning for Bioinformatics.
 2. Which MitoCarta pathways carry the signal, and in which tissues?
 3. Do pathway scores and the age signal differ by sex and death type (Hardy scale)?
 4. Does endurance training (MoTrPAC, rat) move the same pathways in the opposite direction to ageing?
+5. Does the same hold for human training, and does inactivity look like ageing?
+6. Are the results robust to batch, cell composition, mitochondrial content, tuning and an external cohort?
 
 ## Setup (once)
 
 ```bash
-cd ~/Projects/ml-final-proj-mito-ageing
+cd ~/AnnaProjects/ml-final-proj-mito-ageing
 uv sync                      # creates .venv with all dependencies
 uv sync --extra boost        # optional: XGBoost + LightGBM (on macOS may need: brew install libomp)
 ```
+
+Notebook 05 also needs R with Bioconductor `DESeq2` (`BiocManager::install("DESeq2")`).
 
 ## Data (once, ~1–1.5 GB)
 
@@ -25,13 +29,25 @@ bash scripts/download_data.sh
 ```
 
 Downloads GTEx v8 open-access annotations + per-tissue gene TPM (7 tissues), MitoCarta3.0
-(genes + 149 MitoPathways) and MoTrPAC rat endurance-training transcriptomics:
+(genes + 149 MitoPathways), MoTrPAC rat endurance-training transcriptomics and two human
+skeletal-muscle exercise datasets:
 
 - `data/raw/motrpac/standard_da/TRNSCRPT_<TISSUE>_DA.rda` + `RAT_TO_HUMAN_GENE.rda`: main-paper
   results (GitHub data package `MotrpacRatTraining6moData`), the **primary** exercise comparison.
 - `data/raw/motrpac/TRNSCRPT_timeweise_dea.RData` (Zenodo 10.5281/zenodo.8382114): mitochondria-paper
   results **adjusted for mitochondrial content** (covariates `mt_reads` / cardiolipin), used to ask
   whether exercise changes mitochondria beyond their amount.
+
+- `data/raw/human_exercise/gse97084/`: GEO **GSE97084** (Robinson et al. 2017), raw gene counts of vastus lateralis
+  biopsies from 52 young (18-30) and older (65-80) adults before/after 12 weeks of HIIT, resistance or combined training.
+- `data/raw/human_exercise/metamex/`: **MetaMEx** (Pillon et al. 2020) per-study statistics for aerobic and
+  resistance training and inactivity.
+
+Then run the GSE97084 differential expression once (writes `data/processed/gse97084_deseq2.csv`):
+
+```bash
+Rscript scripts/gse97084_deseq2.R
+```
 
 If the GitHub files fail, `Rscript scripts/download_motrpac_standard_da.R` exports the same tables (needs R).
 
@@ -53,7 +69,11 @@ Run the notebooks in order:
 | `06_robustness_batch_composition` | Covariate ladder: + batch (centre, exonic rate, batch dates), + cell-composition marker scores, + mtDNA transcript share. Re-checks pathway associations, prediction gain, ventilator-only prediction and exercise-vs-ageing |
 | `07_tuning_and_external_validation` | Nested CV with hyperparameter and threshold tuning; GTEx muscle classifier applied to living muscle (GSE97084); does training change the model's age score |
 
-Tables go to `results/tables/`, figures to `results/figures/`.
+Tables go to `results/tables/`, figures to `results/figures/`. Each notebook ends with a
+**Reading the results** section summarising its findings.
+
+**Web page:** `uv run python scripts/export_web_data.py` writes `web/data.js` from the result tables and refits the
+small explorer / guess-the-age models; open `web/index.html` in a browser.
 
 **Runtime:** notebook 02 with all models and all feature sets is the slow one (all-genes
 models with ~15k features). For a first pass set `FEATURE_SETS = ["pathways", "mito_genes"]`
@@ -68,6 +88,10 @@ or a shorter `MODELS` list in its settings cell.
 - **Splits:** 20% of donors held out per tissue; model selection by 5-fold `StratifiedGroupKFold`
   grouped by donor; identical folds for every model.
 - **Baselines:** majority class and a covariates-only model (sex, death type, RIN, ischemic time).
+  The key number is the **gain over covariates** (paired, same folds), plus the same task within ventilator donors.
+- **Robustness:** extended covariates (centre, exonic rate, batch dates, cell-composition marker scores,
+  mtDNA transcript share), nested-CV tuning, external validation on living muscle (GSE97084), and
+  sample-level permutation nulls for exercise-vs-ageing correlations.
 - **Feature sets:** all expressed genes · MitoCarta genes · MitoPathway scores.
 
 ## Models (from lectures 2–6)
@@ -91,10 +115,22 @@ models (no image or sequence input).
 
 `src/mitoage/`: `config.py` (paths, tissues), `io.py` (loaders), `labels.py` (targets),
 `features.py` (leakage-safe transformers), `modeling.py` (model zoo, pipelines, CV, importance),
-`explore.py` (unsupervised), `stats.py` (associations), `motrpac.py` (exercise data).
+`explore.py` (unsupervised), `stats.py` (associations), `motrpac.py` (rat exercise data),
+`human_exercise.py` (GSE97084 + MetaMEx loaders, random-effects meta-analysis, permutation nulls),
+`robust.py` (batch fields, cell-composition and mtDNA-share covariates).
+
+`scripts/`: `download_data.sh`, `gse97084_deseq2.R` (paired DESeq2), `export_web_data.py` (web page data),
+`download_motrpac_standard_da.R` (fallback export).
 
 ## Limitations
 
-Age in brackets only; post-mortem tissue; cell-type composition changes with age; rat vs human
-and young rats vs ageing humans; MoTrPAC groups are small (n = 5 per sex and time point).
-All results are associations, not causal effects.
+- Age in 10-year brackets only; post-mortem tissue (the muscle age signal does transfer to living muscle, notebook 07).
+- Death type is strongly linked to both age and pathway scores; adjusted for, and checked within ventilator donors.
+- Cell-type composition and mitochondrial content change with age; adjusting for them removes most per-pathway
+  age effects outside artery and halves the exercise-vs-ageing correlations (signs kept).
+- Heart: small young test set, inconclusive; lung and skin age effects depend on ventilator donors.
+- Mitochondrial pathways are co-regulated, so single exercise-vs-ageing correlations are not significant against a
+  sample-level null; the evidence is the consistent direction across independent datasets (8 of 9).
+- Rat vs human, young rats vs ageing humans, gastrocnemius vs vastus lateralis; MoTrPAC n = 5 per sex and time point;
+  human training arms n = 7-11.
+- All results are associations, not causal effects.
