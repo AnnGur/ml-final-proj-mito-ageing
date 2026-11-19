@@ -79,6 +79,18 @@ if (( ${#motr_failed[@]} )); then
   echo "Fallback (needs R):  Rscript scripts/download_motrpac_standard_da.R"
 fi
 
+echo "== Human skeletal-muscle exercise data (notebook 05) =="
+HX_DIR=data/raw/human_exercise; mkdir -p "$HX_DIR/gse97084" "$HX_DIR/metamex"
+GEO=https://ftp.ncbi.nlm.nih.gov/geo/series/GSE97nnn/GSE97084
+fetch "$GEO/suppl/GSE97084_GeneCount_raw.tsv.gz"   "$HX_DIR/gse97084/GSE97084_GeneCount_raw.tsv.gz"
+fetch "$GEO/suppl/GSE97084_GeneCount_raw_2.tsv.gz" "$HX_DIR/gse97084/GSE97084_GeneCount_raw_2.tsv.gz"
+fetch "$GEO/soft/GSE97084_family.soft.gz"          "$HX_DIR/gse97084/GSE97084_family.soft.gz"
+MMX=https://raw.githubusercontent.com/NicoPillon/MetaMEx/main/data/merged_stats
+for k in training_aerobic training_resistance training_hit training_combined inactivity; do
+  fetch "$MMX/stats_human_$k.feather" "$HX_DIR/metamex/stats_human_$k.feather"
+done
+echo "Then run (needs R + DESeq2):  Rscript scripts/gse97084_deseq2.R"
+
 echo
 if (( ${#failed[@]} )); then
   echo "Some GTEx tissues failed: ${failed[*]}"

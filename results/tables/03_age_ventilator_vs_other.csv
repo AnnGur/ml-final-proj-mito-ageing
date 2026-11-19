@@ -1,0 +1,8 @@
+tissue,n_ventilator,n_other,spearman_vent_vs_other,sig_vent,sig_other,sig_both_same_sign
+muscle_skeletal,424,367,0.7873227689741451,2,0,0
+heart_left_ventricle,246,185,-0.24941956134616686,0,0,0
+artery_tibial,369,282,0.8215782819881562,58,5,4
+adipose_subcutaneous,352,299,0.8722622749171421,26,8,7
+liver,86,139,-0.04997005788808304,0,0,0
+lung,299,277,-0.03438925938925939,45,0,0
+skin_sun_exposed_lower_leg,352,340,0.18743807018143302,67,0,0

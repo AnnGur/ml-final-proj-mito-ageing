@@ -1,0 +1,7 @@
+features,params,restandardised_in_GSE97084,external_auc,ci_low,ci_high,n_young,n_old
+pathways,"{'model__C': 1.0, 'model__penalty': 'l1', 'model__solver': 'liblinear'}",False,0.8230884557721139,0.697151424287856,0.9265367316341829,29,23
+pathways,"{'model__C': 1.0, 'model__penalty': 'l1', 'model__solver': 'liblinear'}",True,0.8305847076461769,0.7091079460269865,0.9310344827586207,29,23
+mito_genes,{'model__C': 0.1},False,0.9835082458770615,0.9505247376311844,1.0,29,23
+mito_genes,{'model__C': 0.1},True,0.9835082458770614,0.9490254872563719,1.0,29,23
+all_genes,"{'model__C': 1.0, 'model__penalty': 'l1', 'model__solver': 'liblinear'}",False,1.0,0.9999999999999999,1.0,29,23
+all_genes,"{'model__C': 1.0, 'model__penalty': 'l1', 'model__solver': 'liblinear'}",True,1.0,0.9999999999999999,1.0,29,23

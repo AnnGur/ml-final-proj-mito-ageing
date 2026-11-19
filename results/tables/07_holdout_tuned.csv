@@ -1,0 +1,13 @@
+tissue,role,feature_set,family,params,test_auc,ci_low,ci_high
+muscle_skeletal,best_tuned,all_genes,logreg,"{'model__C': 1.0, 'model__penalty': 'l1', 'model__solver': 'liblinear'}",0.9674329501915708,0.9105842911877394,0.9987228607918264
+muscle_skeletal,pathways_tuned,pathways,logreg,{'model__C': 0.1},0.9112388250319285,0.8199074074074073,0.9808429118773946
+heart_left_ventricle,best_tuned,all_genes,logreg,"{'model__C': 1.0, 'model__penalty': 'l1', 'model__solver': 'liblinear'}",0.9,0.7938636363636363,0.9787878787878789
+heart_left_ventricle,pathways_tuned,pathways,logreg,"{'model__C': 1.0, 'model__penalty': 'l1', 'model__solver': 'liblinear'}",0.5969696969696969,0.39386363636363636,0.793939393939394
+artery_tibial,best_tuned,all_genes,logreg,"{'model__C': 0.1, 'model__penalty': 'l1', 'model__solver': 'liblinear'}",0.9903100775193798,0.9689922480620156,1.0
+artery_tibial,pathways_tuned,pathways,logreg,{'model__C': 1.0},0.9505813953488372,0.8962936046511628,0.9874031007751939
+adipose_subcutaneous,best_tuned,all_genes,logreg,"{'model__C': 0.1, 'model__penalty': 'l1', 'model__solver': 'liblinear'}",0.9630681818181818,0.9147727272727273,0.9962121212121212
+adipose_subcutaneous,pathways_tuned,pathways,svm_linear,{'model__C': 0.003},0.8115530303030303,0.7017045454545455,0.8996448863636363
+lung,best_tuned,all_genes,logreg,"{'model__C': 1.0, 'model__penalty': 'l1', 'model__solver': 'liblinear'}",1.0,1.0,1.0
+lung,pathways_tuned,pathways,logreg,{'model__C': 1.0},0.9079365079365079,0.8206349206349207,0.9714285714285714
+skin_sun_exposed_lower_leg,best_tuned,all_genes,svm_linear,{'model__C': 0.0003},0.9707357859531772,0.9297658862876255,0.9966555183946488
+skin_sun_exposed_lower_leg,pathways_tuned,pathways,svm_linear,{'model__C': 0.03},0.8336120401337792,0.7207148829431438,0.9306020066889632

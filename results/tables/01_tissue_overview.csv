@@ -1,8 +1,8 @@
-tissue,samples,donors,young_20_39,old_60_79,expressed_genes,mitocarta_genes_found,rin_median,hardy_missing
-muscle_skeletal,803,803,132,292,14567,0.954,8.0,12
-heart_left_ventricle,432,432,48,164,14520,0.954,7.3,1
-artery_tibial,663,663,118,215,18016,0.954,7.3,12
-adipose_subcutaneous,663,663,110,237,18657,0.954,6.9,12
-liver,226,226,24,84,15437,0.954,6.6,1
-lung,578,578,73,212,20663,0.954,7.2,2
-skin_sun_exposed_lower_leg,701,701,116,260,19142,0.954,7.3,9
+tissue,samples,donors,young_20_39,old_60_79,expressed_genes,mitocarta_in_file,mitocarta_expressed,rin_median,hardy_missing
+muscle_skeletal,803,803,132,292,14567,0.954,0.887,8.0,12
+heart_left_ventricle,432,432,48,164,14520,0.954,0.891,7.3,1
+artery_tibial,663,663,118,215,18016,0.954,0.9,7.3,12
+adipose_subcutaneous,663,663,110,237,18657,0.954,0.908,6.9,12
+liver,226,226,24,84,15437,0.954,0.907,6.6,1
+lung,578,578,73,212,20663,0.954,0.913,7.2,2
+skin_sun_exposed_lower_leg,701,701,116,260,19142,0.954,0.914,7.3,9

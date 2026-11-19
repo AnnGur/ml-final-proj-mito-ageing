@@ -1,0 +1,1059 @@
+<title>Mitochondrial Ageing Signatures</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Layout: one reading column (~68ch) with full-width chart bands; interactive tools sit on a tinted bench surface. */
+:root {
+  --paper: #fcfcfb;          /* page + chart surface */
+  --bench: #f1f4f3;          /* tinted surface for the two interactive tools */
+  --ink: #12202a;
+  --ink-2: #4a5660;
+  --muted: #7d8890;
+  --rule: #e1e4e2;
+  --axis: #c3c8c6;
+  --accent: #0f6b66;         /* UI accent: controls, links, focus */
+  --accent-soft: #dcecea;
+  --young: #2a78d6;          /* categorical slot 1 */
+  --old: #eb6834;            /* categorical slot 2 */
+  --div-neg: #2a78d6;        /* diverging: lower with age */
+  --div-mid: #f0efec;
+  --div-pos: #e34948;        /* diverging: higher with age */
+  --same: #b9c0c4;           /* exercise moves pathway the same way as ageing */
+  --good: #0ca30c;
+  --critical: #d03b3b;
+  --f-display: "Space Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --f-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --step--1: 0.8125rem; --step-0: 1rem; --step-1: 1.1875rem; --step-2: 1.5rem; --step-3: 2.125rem; --step-4: 3rem;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --paper: #1a1a19; --bench: #222826; --ink: #eef1ef; --ink-2: #bcc5c2; --muted: #8c9592;
+    --rule: #2e3331; --axis: #434a47; --accent: #5cc1b6; --accent-soft: #1f3a37;
+    --young: #3987e5; --old: #d95926; --div-neg: #3987e5; --div-mid: #383835; --div-pos: #e66767; --same: #555d5a;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #1a1a19; --bench: #222826; --ink: #eef1ef; --ink-2: #bcc5c2; --muted: #8c9592;
+  --rule: #2e3331; --axis: #434a47; --accent: #5cc1b6; --accent-soft: #1f3a37;
+  --young: #3987e5; --old: #d95926; --div-neg: #3987e5; --div-mid: #383835; --div-pos: #e66767; --same: #555d5a;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--paper); color: var(--ink); font-family: var(--f-body); font-size: var(--step-0); line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 1080px; margin: 0 auto; padding-block: 48px 96px; display: grid; gap: 88px; }
+.col { max-width: 68ch; }
+h1, h2, h3 { font-family: var(--f-display); text-wrap: balance; margin: 0; letter-spacing: -0.01em; }
+h1 { font-size: clamp(2.25rem, 6vw, var(--step-4)); line-height: 1.05; font-weight: 700; }
+h2 { font-size: var(--step-3); line-height: 1.15; font-weight: 600; }
+h3 { font-size: var(--step-1); font-weight: 600; }
+p { margin: 0; }
+.stack { display: grid; gap: 16px; }
+.stack-lg { display: grid; gap: 28px; }
+.eyebrow { font-family: var(--f-mono); font-size: var(--step--1); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.lede { font-size: var(--step-1); color: var(--ink-2); line-height: 1.5; }
+.note { font-size: var(--step--1); color: var(--muted); }
+.mono { font-family: var(--f-mono); font-size: 0.92em; }
+a { color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+
+/* hero */
+.hero { display: grid; gap: 28px; }
+.qa { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 0; border-top: 1px solid var(--rule); }
+.qa > div { padding: 18px 20px 18px 0; border-bottom: 1px solid var(--rule); display: grid; gap: 6px; align-content: start; }
+.qa .q { font-size: var(--step--1); color: var(--ink-2); }
+.qa .a { font-family: var(--f-display); font-size: var(--step-1); font-weight: 600; line-height: 1.3; }
+.qa .src { font-family: var(--f-mono); font-size: 0.72rem; color: var(--muted); }
+
+/* charts */
+.chart { width: 100%; }
+.chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.scroll-x { overflow-x: auto; }
+svg text { fill: var(--ink-2); font-family: var(--f-body); font-size: 12px; }
+svg .t-muted { fill: var(--muted); }
+svg .t-ink { fill: var(--ink); }
+svg .t-mono { font-family: var(--f-mono); font-size: 11px; }
+.grid line { stroke: var(--rule); stroke-width: 1; }
+.axis line, .axis path { stroke: var(--axis); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: var(--step--1); color: var(--ink-2); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.sw.sq { border-radius: 2px; }
+details.table-view summary { cursor: pointer; font-size: var(--step--1); color: var(--accent); }
+details.table-view table { margin-top: 10px; }
+table { border-collapse: collapse; font-size: var(--step--1); font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 6px 14px 6px 0; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+th { color: var(--ink-2); font-weight: 500; }
+td.num, th.num { text-align: right; }
+
+/* controls */
+.controls { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: end; }
+.field { display: grid; gap: 4px; }
+.field > span, .field > label { font-size: 0.75rem; color: var(--ink-2); font-family: var(--f-mono); letter-spacing: 0.04em; text-transform: uppercase; }
+select { font: inherit; font-size: var(--step--1); color: var(--ink); background: var(--paper); border: 1px solid var(--axis); border-radius: 6px; padding: 6px 28px 6px 10px; }
+.seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--axis); border-radius: 7px; overflow: hidden; background: var(--paper); }
+.seg button { font: inherit; font-size: var(--step--1); color: var(--ink-2); background: transparent; border: 0; padding: 6px 12px; cursor: pointer; border-right: 1px solid var(--axis); }
+.seg button:last-child { border-right: 0; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--paper); }
+.btn { font: inherit; font-size: var(--step--1); font-weight: 500; border-radius: 7px; padding: 8px 14px; cursor: pointer; border: 1px solid var(--axis); background: var(--paper); color: var(--ink); }
+.btn.primary { background: var(--accent); color: var(--paper); border-color: var(--accent); }
+.btn:disabled { opacity: 0.45; cursor: default; }
+input[type="range"] { width: 100%; accent-color: var(--accent); }
+
+/* bench (interactive tools) */
+.bench { background: var(--bench); border-radius: 14px; padding: clamp(18px, 3vw, 32px); display: grid; gap: 24px; }
+.caveat { font-size: var(--step--1); color: var(--ink-2); border-left: 2px solid var(--accent); padding-left: 12px; max-width: 72ch; }
+.explorer { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 32px; }
+@media (max-width: 820px) { .explorer { grid-template-columns: 1fr; } }
+.sliders { display: grid; gap: 12px; }
+.slider-row { display: grid; grid-template-columns: minmax(0, 1fr) 58px; gap: 2px 10px; align-items: center; }
+.slider-row label { font-size: var(--step--1); grid-column: 1 / -1; display: flex; justify-content: space-between; gap: 8px; }
+.slider-row label .dir { font-family: var(--f-mono); font-size: 0.7rem; color: var(--muted); white-space: nowrap; }
+.slider-row output { font-family: var(--f-mono); font-size: 0.75rem; color: var(--ink-2); text-align: right; font-variant-numeric: tabular-nums; }
+.gauge { display: grid; gap: 8px; }
+.gauge .big { font-family: var(--f-display); font-size: var(--step-4); font-weight: 700; line-height: 1; }
+.gauge .big small { font-size: var(--step-1); color: var(--ink-2); font-weight: 500; }
+.gauge-bar { position: relative; height: 12px; border-radius: 6px; background: linear-gradient(90deg, var(--young), var(--div-mid) 50%, var(--old)); }
+.gauge-bar .pin { position: absolute; top: -5px; width: 4px; height: 22px; border-radius: 2px; background: var(--ink); transform: translateX(-2px); transition: left 0.25s ease; }
+.gauge-scale { display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--muted); font-family: var(--f-mono); }
+.callout { font-size: var(--step--1); color: var(--ink-2); background: var(--paper); border-radius: 8px; padding: 10px 12px; }
+
+/* game */
+.game { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 32px; align-items: start; }
+@media (max-width: 820px) { .game { grid-template-columns: 1fr; } }
+.donor-card { background: var(--paper); border-radius: 10px; padding: 18px; display: grid; gap: 14px; }
+.donor-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.donor-head .mono { color: var(--muted); }
+.guess { display: flex; gap: 10px; flex-wrap: wrap; }
+.guess .btn { flex: 1 1 140px; padding: 12px 14px; font-size: var(--step-0); }
+.guess .btn .sw { margin-right: 8px; }
+.reveal { display: grid; gap: 6px; font-size: var(--step--1); }
+.reveal .verdict { font-family: var(--f-display); font-size: var(--step-1); font-weight: 600; }
+.score { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.score > div { background: var(--paper); border-radius: 10px; padding: 14px; display: grid; gap: 2px; }
+.score .n { font-family: var(--f-display); font-size: var(--step-3); font-weight: 700; line-height: 1.1; }
+.score .l { font-size: var(--step--1); color: var(--ink-2); }
+.pips { display: flex; gap: 4px; flex-wrap: wrap; }
+.pip { width: 14px; height: 14px; border-radius: 3px; background: var(--rule); display: grid; place-items: center; font-size: 9px; font-weight: 700; color: var(--paper); }
+.pip.ok { background: var(--good); }
+.pip.no { background: var(--critical); }
+.check { display: inline-flex; gap: 8px; align-items: center; font-size: var(--step--1); color: var(--ink-2); cursor: pointer; }
+
+/* heatmap + detail */
+.atlas { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 32px; align-items: start; }
+@media (max-width: 900px) { .atlas { grid-template-columns: 1fr; } }
+.heat-cell { cursor: pointer; }
+.heat-row:hover .rowlabel, .heat-row.sel .rowlabel { fill: var(--ink); font-weight: 600; }
+.detail { display: grid; gap: 14px; position: sticky; top: calc(env(safe-area-inset-top, 0px) + 16px); }
+.detail h3 { font-family: var(--f-mono); font-size: var(--step-0); font-weight: 500; word-break: break-word; }
+
+.ex-grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 32px; align-items: start; }
+@media (max-width: 900px) { .ex-grid { grid-template-columns: 1fr; } }
+.rho-big { font-family: var(--f-display); font-size: var(--step-3); font-weight: 700; }
+
+.limits { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px 32px; }
+.limits div { display: grid; gap: 4px; }
+.limits b { font-family: var(--f-display); font-weight: 600; }
+.pending { border: 1px dashed var(--axis); border-radius: 10px; padding: 20px; color: var(--ink-2); font-size: var(--step--1); }
+
+.pill { font-style: normal; font-family: var(--f-mono); font-size: 0.72rem; letter-spacing: 0.02em; padding: 2px 8px; border-radius: 999px; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; border: 1px solid transparent; }
+.pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.pill.ok { color: var(--good); background: color-mix(in oklab, var(--good) 12%, var(--paper)); }
+.pill.mid { color: var(--ink-2); background: var(--bench); border-color: var(--axis); }
+.pill.no { color: var(--critical); background: color-mix(in oklab, var(--critical) 10%, var(--paper)); }
+.scorecard td { vertical-align: middle; }
+.scorecard td .v { display: block; font-family: var(--f-mono); font-size: 0.68rem; color: var(--muted); margin-top: 2px; }
+#tip { position: fixed; z-index: 20; pointer-events: none; background: var(--ink); color: var(--paper); font-size: 12px; line-height: 1.45; padding: 7px 10px; border-radius: 6px; max-width: 260px; opacity: 0; transition: opacity 0.12s; }
+#tip b { font-weight: 600; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+footer { font-size: var(--step--1); color: var(--muted); border-top: 1px solid var(--rule); padding-top: 18px; display: grid; gap: 6px; }
+</style>
+
+<div class="wrap">
+
+  <header class="hero">
+    <div class="stack">
+      <span class="eyebrow">GTEx v8 · MitoCarta3.0 · MoTrPAC</span>
+      <h1>Mitochondrial ageing signatures</h1>
+      <p class="lede col">Do the 149 MitoCarta pathways change with age in human tissues, can they tell young donors from old ones, and does endurance training push them the other way? A machine-learning project on post-mortem gene expression from about 800 GTEx donors, compared with six months of rat training data from MoTrPAC.</p>
+    </div>
+    <div class="qa" id="qa"></div>
+  </header>
+
+  <section class="stack-lg" id="catch">
+    <div class="stack col">
+      <span class="eyebrow">Before any model</span>
+      <h2>Young donors died differently</h2>
+      <p>GTEx tissue is collected after death. Most donors aged 20–39 died on a ventilator after a sudden event such as trauma. Older donors more often died of natural causes. Death type changes gene expression on its own, so any model that tells young from old must be checked against this.</p>
+    </div>
+    <div class="legend"><span><i class="sw" style="background:var(--young)"></i>Young, 20–39</span><span><i class="sw" style="background:var(--old)"></i>Old, 60–79</span></div>
+    <div class="chart" id="chart-catch"></div>
+    <details class="table-view"><summary>Show as table</summary><div class="scroll-x" id="table-catch"></div></details>
+  </section>
+
+  <section class="stack-lg" id="predict">
+    <div class="stack col">
+      <span class="eyebrow">Question 1</span>
+      <h2>Can mitochondrial programmes predict age group?</h2>
+      <p>Each tissue is split by donor: 80% to train with 5-fold cross-validation, 20% held out until the end. The fair comparison is a model that already knows sex, death type, RNA quality and ischemic time, with and without mitochondrial features.</p>
+    </div>
+    <div id="predict-body"></div>
+  </section>
+
+  <section class="stack-lg" id="explore">
+    <div class="stack col">
+      <span class="eyebrow">Try the model</span>
+      <h2>What does the model see?</h2>
+      <p>This is the fitted L2 logistic regression for one tissue, running in your browser. Start from a typical young or old donor, then change the pathway scores or the death type and watch the predicted probability move.</p>
+    </div>
+    <div class="bench">
+      <p class="caveat">Research models fit on post-mortem tissue from GTEx donors. They describe these donors and cannot say anything about a living person.</p>
+      <div class="controls">
+        <div class="field"><label for="ex-tissue">Tissue</label><select id="ex-tissue"></select></div>
+        <div class="field"><span>Start from</span><div class="seg" id="ex-preset"><button type="button" data-v="young">Typical young donor</button><button type="button" data-v="old">Typical old donor</button></div></div>
+        <div class="field"><span>Sex</span><div class="seg" id="ex-sex"><button type="button" data-v="female">Female</button><button type="button" data-v="male">Male</button></div></div>
+      </div>
+      <div class="field"><span>Death type (Hardy scale)</span><div class="seg" id="ex-hardy"></div></div>
+      <div class="explorer">
+        <div class="stack">
+          <h3>Pathway scores <span class="note">(mean z-score of the pathway's genes)</span></h3>
+          <div class="sliders" id="ex-sliders"></div>
+          <div class="slider-row">
+            <label for="ex-isch"><span>Ischemic time (minutes)</span><span class="dir" id="ex-isch-dir"></span></label>
+            <input type="range" id="ex-isch"><output id="ex-isch-out"></output>
+          </div>
+        </div>
+        <div class="stack">
+          <div class="gauge">
+            <span class="eyebrow">Predicted probability of "old"</span>
+            <div class="big" id="ex-prob">–</div>
+            <div class="gauge-bar"><div class="pin" id="ex-pin"></div></div>
+            <div class="gauge-scale"><span>young</span><span>50%</span><span>old</span></div>
+          </div>
+          <div class="callout" id="ex-hardy-note"></div>
+          <h3>What pushes the prediction</h3>
+          <div class="chart" id="ex-contrib"></div>
+          <p class="note">Bars show each input's contribution to the log-odds compared with the average training donor. The other pathways stay at the chosen starting profile.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="stack-lg" id="game-sec">
+    <div class="stack col">
+      <span class="eyebrow">Play</span>
+      <h2>Guess the age</h2>
+      <p>Each card is a real donor the model never saw during training. You get the eight pathway scores that matter most to the model, as z-scores against the training donors. Decide whether the donor was young (20–39) or old (60–79), then see how the model did.</p>
+    </div>
+    <div class="bench">
+      <div class="controls">
+        <div class="field"><label for="g-tissue">Tissue</label><select id="g-tissue"></select></div>
+        <label class="check"><input type="checkbox" id="g-hint"> Show which way each pathway moves in older donors</label>
+      </div>
+      <div class="game">
+        <div class="donor-card">
+          <div class="donor-head"><h3 id="g-title">Donor</h3><span class="mono" id="g-round"></span></div>
+          <div class="chart" id="g-profile"></div>
+          <div class="guess" id="g-guess">
+            <button type="button" class="btn" data-v="0"><i class="sw" style="background:var(--young)"></i>Young · 20–39</button>
+            <button type="button" class="btn" data-v="1"><i class="sw" style="background:var(--old)"></i>Old · 60–79</button>
+          </div>
+          <div class="reveal" id="g-reveal" hidden></div>
+          <button type="button" class="btn primary" id="g-next" hidden>Next donor</button>
+        </div>
+        <div class="stack">
+          <div class="score">
+            <div><span class="l">You</span><span class="n" id="g-you">0/0</span><div class="pips" id="g-you-pips"></div></div>
+            <div><span class="l">Model</span><span class="n" id="g-model">0/0</span><div class="pips" id="g-model-pips"></div></div>
+          </div>
+          <p class="note" id="g-model-note"></p>
+          <button type="button" class="btn" id="g-reset">Start a new set of 10</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="stack-lg" id="atlas-sec">
+    <div class="stack col">
+      <span class="eyebrow">Question 2 &amp; 3</span>
+      <h2>Which pathways change with age, and where?</h2>
+      <p>One linear model per pathway and tissue: <span class="mono">score ~ age + sex + death type + RIN + ischemic time</span>. Colour shows the age effect per decade after those adjustments; a dot marks a false discovery rate below 5%. Select a row for details.</p>
+    </div>
+    <div class="legend" id="heat-legend"></div>
+    <div class="atlas">
+      <div class="chart scroll-x" id="chart-heat"></div>
+      <aside class="detail" id="heat-detail"></aside>
+    </div>
+  </section>
+
+  <section class="stack-lg" id="exercise">
+    <div class="stack col">
+      <span class="eyebrow">Question 4</span>
+      <h2>Does training push pathways against ageing?</h2>
+      <p>For each pathway, the GTEx ageing effect is set against the median rat gene response to 1–8 weeks of endurance training (MoTrPAC, mapped to human orthologs). A negative Spearman ρ means pathways that fall with age tend to rise with training.</p>
+    </div>
+    <div class="controls">
+      <div class="field"><label for="x-tissue">Tissue</label><select id="x-tissue"></select></div>
+      <div class="field"><span>Training</span><div class="seg" id="x-week"><button type="button" data-v="1w">1 wk</button><button type="button" data-v="2w">2 wk</button><button type="button" data-v="4w">4 wk</button><button type="button" data-v="8w">8 wk</button></div></div>
+      <div class="field"><span>Exercise results</span><div class="seg" id="x-data"><button type="button" data-v="standard">Standard</button><button type="button" data-v="mito_adjusted">Adjusted for mito content</button></div></div>
+    </div>
+    <div class="ex-grid">
+      <div class="stack">
+        <div class="legend"><span><i class="sw" style="background:var(--accent)"></i>Training opposes the ageing direction</span><span><i class="sw" style="background:var(--same)"></i>Same direction as ageing</span></div>
+        <div class="chart" id="chart-scatter"></div>
+      </div>
+      <div class="stack">
+        <div><span class="eyebrow">Spearman ρ, ageing vs training</span><div class="rho-big" id="x-rho"></div><p class="note" id="x-rho-note"></p></div>
+        <div class="chart" id="chart-rho"></div>
+        <p class="note">Lines show ρ over training time for every tissue; the selected tissue is highlighted.</p>
+      </div>
+    </div>
+    <details class="table-view"><summary>Show ρ for all tissues as a table</summary><div class="scroll-x" id="table-rho"></div></details>
+  </section>
+
+  <section class="stack-lg" id="humans" hidden>
+    <div class="stack col">
+      <span class="eyebrow">Question 4, in people</span>
+      <h2>Do humans respond like rats?</h2>
+      <p>The same pathway comparison with human thigh-muscle biopsies: 12 weeks of training in young and older adults (GSE97084, our own DESeq2 analysis), a random-effects meta-analysis of published training and inactivity studies in healthy people (MetaMEx), and old vs young muscle in living people. Each bar is the Spearman ρ between that signature and GTEx muscle ageing across MitoPathways.</p>
+    </div>
+    <div class="legend"><span><i class="sw sq" style="background:var(--accent)"></i>Moves pathways against ageing (ρ &lt; 0)</span><span><i class="sw sq" style="background:var(--div-pos)"></i>Moves pathways with ageing (ρ &gt; 0)</span></div>
+    <div class="chart" id="chart-human-rho"></div>
+    <div class="ex-grid">
+      <div class="stack">
+        <div class="controls"><div class="field"><label for="h-sig">Signature</label><select id="h-sig"></select></div></div>
+        <div class="legend"><span><i class="sw" style="background:var(--accent)"></i>Pathway moves against its ageing direction</span><span><i class="sw" style="background:var(--same)"></i>Same direction as ageing</span></div>
+        <div class="chart" id="chart-human-scatter"></div>
+      </div>
+      <div class="stack">
+        <div><span class="eyebrow">Rat vs human training</span><p class="note">Spearman ρ between each human training signature and rat training at each week. Positive means the two species move pathways the same way.</p></div>
+        <div class="chart scroll-x" id="chart-agree"></div>
+      </div>
+    </div>
+    <p class="caveat">GTEx and the rats are calf muscle; the human biopsies are thigh muscle. GSE97084 is also one of the MetaMEx HIIT and resistance studies. Mitochondrial pathways move together, so no single correlation here is significant on its own once people rather than genes are permuted; the evidence is that the direction repeats across independent datasets (next section).</p>
+    <details class="table-view"><summary>Show as table</summary><div class="scroll-x" id="table-human"></div></details>
+  </section>
+
+  <section class="stack-lg" id="robust" hidden>
+    <div class="stack col">
+      <span class="eyebrow">Stress tests</span>
+      <h2>How robust is it?</h2>
+      <p>Each result was re-checked against things that could fake an age signal: how donors died, sequencing batch and RNA quality, the tissue's cell mix, and the amount of mitochondria. The models were also tuned properly and tested on living people.</p>
+    </div>
+    <div class="stack">
+      <h3>Scorecard by tissue</h3>
+      <div class="legend"><span><i class="pill ok">holds</i>clear in every fold or test</span><span><i class="pill mid">weaker</i>present but not in every fold</span><span><i class="pill no">no signal</i>gone or never there</span></div>
+      <div class="scroll-x" id="scorecard"></div>
+    </div>
+    <div class="ex-grid">
+      <div class="stack">
+        <h3>A post-mortem model on living muscle</h3>
+        <p class="note">Trained on GTEx skeletal muscle from deceased donors, applied to thigh biopsies from 52 living adults (GSE97084, ages 18–30 vs 65–80) it never saw. Living people have no death type or post-mortem RNA decay.</p>
+        <div class="chart" id="chart-external"></div>
+      </div>
+      <div class="stack">
+        <h3>Exercise vs ageing after adjustment</h3>
+        <p class="note">ρ against the GTEx muscle ageing direction, before and after adjusting ageing for batch, cell mix and mitochondrial content.</p>
+        <div class="legend"><span><i class="sw" style="background:var(--muted)"></i>Base adjustment</span><span><i class="sw" style="background:var(--accent)"></i>Fully adjusted</span></div>
+        <div class="chart" id="chart-adj"></div>
+      </div>
+    </div>
+    <div class="stack col" id="robust-notes"></div>
+  </section>
+
+  <section class="stack-lg">
+    <div class="stack col"><span class="eyebrow">Read with care</span><h2>Limits of the data</h2></div>
+    <div class="limits">
+      <div><b>Age in brackets</b><p class="note">Open-access GTEx gives 10-year brackets only, so the main task is young vs old, not exact age.</p></div>
+      <div><b>Post-mortem tissue</b><p class="note">Death type, ischemic time and RNA quality all shape expression and are linked to age.</p></div>
+      <div><b>Cell composition</b><p class="note">Tissues change their cell mix with age; a pathway score can follow that rather than the cells themselves.</p></div>
+      <div><b>Rat vs human</b><p class="note">MoTrPAC trained young adult rats, 5 per sex and time point. Human training groups in GSE97084 have 7–11 people each.</p></div>
+      <div><b>Associations</b><p class="note">Nothing here is a causal effect. Nested and overlapping pathways share credit.</p></div>
+      <div><b>Pathways move together</b><p class="note">Mitochondrial genes rise and fall as one programme, so pathway-level correlations mostly reflect that shared axis, not separate pathways.</p></div>
+    </div>
+  </section>
+
+  <footer>
+    <span>Final project · Machine Learning for Bioinformatics, KSE.</span>
+    <span>Data: GTEx v8 open access (gene TPM, 7 tissues), MitoCarta3.0 MitoPathways, MoTrPAC rat endurance training transcriptomics (standard and mitochondria-content-adjusted results).</span>
+  </footer>
+</div>
+<div id="tip" role="tooltip"></div>
+
+<script src="data.js"></script>
+<script>
+(() => {
+const D = window.MITO_DATA;
+const L = D.labels;
+const SVGNS = "http://www.w3.org/2000/svg";
+const $ = (s) => document.querySelector(s);
+const pretty = (s) => s.replace(/_/g, " ");
+const pct = (v, d = 0) => (v * 100).toFixed(d) + "%";
+const f2 = (v) => (v == null ? "–" : (+v).toFixed(2));
+const signed = (v, d = 2) => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(d);
+
+function S(tag, attrs = {}, parent) {
+  const e = document.createElementNS(SVGNS, tag);
+  for (const k in attrs) {
+    const v = attrs[k];
+    // theme tokens go through CSS so marks follow light/dark without a redraw
+    if ((k === "fill" || k === "stroke") && typeof v === "string" && /^(var|color-mix)\(/.test(v)) e.style[k] = v;
+    else e.setAttribute(k, v);
+  }
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function T(parent, x, y, text, attrs = {}) { const t = S("text", { x, y, ...attrs }, parent); t.textContent = text; return t; }
+function svgRoot(w, h, label) { const s = S("svg", { viewBox: `0 0 ${w} ${h}`, role: "img", "aria-label": label }); return s; }
+const css = (v) => `var(${v})`;
+
+// tooltip
+const tip = $("#tip");
+function showTip(ev, html) {
+  tip.innerHTML = html; tip.style.opacity = 1;
+  const pad = 14, r = tip.getBoundingClientRect();
+  let x = ev.clientX + pad, y = ev.clientY + pad;
+  if (x + r.width > innerWidth - 8) x = ev.clientX - r.width - pad;
+  if (y + r.height > innerHeight - 8) y = ev.clientY - r.height - pad;
+  tip.style.left = x + "px"; tip.style.top = y + "px";
+}
+const hideTip = () => (tip.style.opacity = 0);
+function hover(el, html) {
+  el.addEventListener("pointermove", (e) => showTip(e, typeof html === "function" ? html() : html));
+  el.addEventListener("pointerleave", hideTip);
+  el.addEventListener("focus", () => { const b = el.getBoundingClientRect(); showTip({ clientX: b.right, clientY: b.top }, typeof html === "function" ? html() : html); });
+  el.addEventListener("blur", hideTip);
+}
+function segmented(root, value, onChange) {
+  const btns = [...root.querySelectorAll("button")];
+  const set = (v) => { btns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === v))); };
+  btns.forEach((b) => b.addEventListener("click", () => { set(b.dataset.v); onChange(b.dataset.v); }));
+  set(value);
+  return set;
+}
+function fillSelect(sel, keys, value) {
+  sel.innerHTML = keys.map((k) => `<option value="${k}">${L[k] || k}</option>`).join("");
+  sel.value = value;
+}
+function table(cols, rows) {
+  return `<table><thead><tr>${cols.map((c) => `<th class="${c.num ? "num" : ""}">${c.h}</th>`).join("")}</tr></thead><tbody>${rows
+    .map((r) => `<tr>${cols.map((c) => `<td class="${c.num ? "num" : ""}">${c.f(r)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+}
+
+// ------------------------------------------------------------------ data helpers
+const assoc = D.ageing.assoc;
+const ageEff = {}; const ageFdr = {};
+assoc.forEach((r) => { (ageEff[r.tissue] ||= {})[r.pathway] = r.effect_per_decade; (ageFdr[r.tissue] ||= {})[r.pathway] = r.fdr; });
+const ALL_TISSUES = Object.keys(L);
+const rhoRows = D.exercise.rho;
+const rhoOf = (data, t, g) => { const r = rhoRows.find((x) => x.data === data && x.gtex_tissue === t && x.group === g); return r ? r.spearman_rho : null; };
+const perm = Object.fromEntries(D.exercise.perm.map((r) => [r.tissue, r]));
+const hb = D.confounding.hardy_by_age;
+const vent = (t, g) => hb.find((r) => r.tissue === t && r.group === g);
+
+// ------------------------------------------------------------------ hero answers
+(function hero() {
+  const ventY = ALL_TISSUES.map((t) => vent(t, "young").ventilator), ventO = ALL_TISSUES.map((t) => vent(t, "old").ventilator);
+  const nSig = ALL_TISSUES.map((t) => [t, assoc.filter((r) => r.tissue === t && r.fdr < 0.05).length]).sort((a, b) => b[1] - a[1]);
+  const mus8 = rhoOf("standard", "muscle_skeletal", "8w");
+  const none = nSig.filter((d) => d[1] === 0).map((d) => L[d[0]].replace(/ \(.*\)/, "").toLowerCase());
+  const pm = perm.muscle_skeletal, pTxt = pm ? (pm.p_perm_one_sided <= 0.002 ? "p < 0.002" : `p = ${pm.p_perm_one_sided.toFixed(3)}`) : "";
+  const notEx = Object.keys(D.exercise.tissue_map).filter((t) => rhoOf("standard", t, "8w") > -0.2).map((t) => L[t].replace(/ \(.*\)/, "").toLowerCase());
+  const list = (a) => (a.length > 1 ? a.slice(0, -1).join(", ") + " or " + a[a.length - 1] : a[0] || "");
+  const humAer = D.human ? D.human.rows.find((r) => r.key === "MetaMEx aerobic") : null;
+  let q1 = "Results being updated", q1src = "notebook 02";
+  if (D.nb02) {
+    const h = D.nb02.holdout.filter((r) => r.role === "pathways_plus_cov");
+    const c = D.nb02.holdout.filter((r) => r.role === "covariates_only");
+    const lift = h.map((r) => r.test_auc - (c.find((x) => x.tissue === r.tissue) || {}).test_auc);
+    const nUp = lift.filter((v) => v > 0).length;
+    const vp = D.nb02.ventilator.filter((r) => r.feature_set === "pathways").map((r) => r.roc_auc_mean);
+    q1 = `Yes, beyond death type in ${nUp} of ${lift.length} tissues. Among ventilator donors only, pathway scores reach AUC ${f2(Math.min(...vp))}–${f2(Math.max(...vp))}`;
+    q1src = "notebook 02 · cross-validation and held-out donors";
+  }
+  const items = [
+    ["Can mitochondrial programmes predict a donor's age group?", q1, q1src],
+    ["Which pathways carry the signal, and in which tissues?", `Most in ${L[nSig[0][0]].toLowerCase()}, ${L[nSig[1][0]].toLowerCase()} and ${L[nSig[2][0]].toLowerCase()} (${nSig[2][1]}–${nSig[0][1]} pathways)${none.length ? `; none in ${list(none)}` : ""}`, "notebook 03 · FDR < 5%"],
+    ["Does death type confound the age signal?", `Yes. ${pct(Math.min(...ventY))}–${pct(Math.max(...ventY))} of young donors died on a ventilator, vs ${pct(Math.min(...ventO))}–${pct(Math.max(...ventO))} of old donors`, "notebook 01 · 7 tissues"],
+    ["Does endurance training oppose ageing?", `In skeletal muscle: ρ = ${f2(mus8)} after 8 weeks of rat training` +
+      (humAer ? `, ${f2(humAer.rho)} for human aerobic training` : "") +
+      (D.robust ? `. Each study alone is weak, but ${D.robust.sign_hits} of ${D.robust.signs.length} independent datasets point the same way` : ` (permutation ${pTxt})`) +
+      `. Not in ${list(notEx)}`, D.robust ? "notebooks 04–06 · rat and human muscle" : "notebook 04 · MoTrPAC rat"],
+  ];
+  $("#qa").innerHTML = items.map(([q, a, s]) => `<div><span class="q">${q}</span><span class="a">${a}</span><span class="src">${s}</span></div>`).join("");
+})();
+
+// ------------------------------------------------------------------ confounding dumbbell
+(function catchChart() {
+  const rows = ALL_TISSUES.map((t) => ({ t, y: vent(t, "young"), o: vent(t, "old") }));
+  const W = 760, rowH = 38, top = 28, left = 170, right = 40, H = top + rows.length * rowH + 8;
+  const svg = svgRoot(W, H, "Share of donors who died on a ventilator, young vs old, per tissue");
+  const x = (v) => left + v * (W - left - right);
+  const g = S("g", { class: "grid" }, svg);
+  [0, 0.25, 0.5, 0.75, 1].forEach((v) => { S("line", { x1: x(v), x2: x(v), y1: top - 8, y2: H - 4 }, g); T(svg, x(v), top - 14, pct(v), { "text-anchor": "middle", class: "t-muted t-mono" }); });
+  rows.forEach((r, i) => {
+    const cy = top + i * rowH + rowH / 2;
+    T(svg, 0, cy + 4, L[r.t], { class: "t-ink" });
+    S("line", { x1: x(r.o.ventilator), x2: x(r.y.ventilator), y1: cy, y2: cy, stroke: css("--axis"), "stroke-width": 2 }, svg);
+    [[r.o, "--old", "Old 60–79"], [r.y, "--young", "Young 20–39"]].forEach(([d, c, lab]) => {
+      const cx = x(d.ventilator);
+      const hit = S("circle", { cx, cy, r: 13, fill: "transparent", tabindex: 0 }, svg);
+      S("circle", { cx, cy, r: 6.5, fill: `var(${c})`, stroke: "var(--paper)", "stroke-width": 2 }, svg);
+      hover(hit, `<b>${L[r.t]}</b><br>${lab}: ${pct(d.ventilator)} ventilator<br>n = ${d.n} donors`);
+    });
+    T(svg, x(r.y.ventilator) + 11, cy + 4, pct(r.y.ventilator), { class: "t-mono" });
+    T(svg, x(r.o.ventilator) - 11, cy + 4, pct(r.o.ventilator), { class: "t-mono", "text-anchor": "end" });
+  });
+  $("#chart-catch").appendChild(svg);
+  $("#table-catch").innerHTML = table(
+    [{ h: "Tissue", f: (r) => L[r.t] }, { h: "Young n", num: 1, f: (r) => r.y.n }, { h: "Young ventilator", num: 1, f: (r) => pct(r.y.ventilator, 1) },
+     { h: "Old n", num: 1, f: (r) => r.o.n }, { h: "Old ventilator", num: 1, f: (r) => pct(r.o.ventilator, 1) }], rows);
+})();
+
+// ------------------------------------------------------------------ prediction (notebook 02)
+(function predict() {
+  const body = $("#predict-body");
+  if (!D.nb02) {
+    body.innerHTML = `<div class="pending">The covariate-adjusted comparison, the ventilator-only check and held-out confidence intervals will appear here once the classification notebook finishes its re-run.</div>`;
+    return;
+  }
+  const N = D.nb02;
+  const FS = { "pathways+cov": "MitoPathway scores", "mito_genes+cov": "MitoCarta genes", "all_genes+cov": "All expressed genes" };
+  body.innerHTML = `<div class="stack-lg">
+    <div class="controls"><div class="field"><span>Features added to covariates</span><div class="seg" id="p-fs">${Object.entries(FS).map(([k, v]) => `<button type="button" data-v="${k}">${v}</button>`).join("")}</div></div></div>
+    <div class="legend"><span><i class="sw" style="background:var(--muted)"></i>Covariates only</span><span><i class="sw" style="background:var(--accent)"></i>Covariates + features</span><span><i class="sw sq" style="background:var(--accent-soft)"></i>Range across the 5 folds</span></div>
+    <div class="chart" id="chart-gain"></div>
+    <div class="stack col"><h3>With death type held fixed</h3><p>Ventilator donors only: no death-type signal left to find. A clear lift above 0.5 means the age signal is not just death type.</p></div>
+    <div class="chart" id="chart-vent"></div>
+    <details class="table-view"><summary>Held-out results with 95% confidence intervals</summary><div class="scroll-x" id="table-hold"></div></details>
+  </div>`;
+  const tissues = D.model_tissues;
+  function drawGain(fs) {
+    const rows = tissues.map((t) => N.gain.find((r) => r.tissue === t && r.features === fs)).filter(Boolean);
+    const W = 760, rowH = 40, top = 28, left = 170, right = 70, H = top + rows.length * rowH + 8;
+    const lo = 0.5, hi = 1;
+    const x = (v) => left + ((Math.max(lo, Math.min(hi, v)) - lo) / (hi - lo)) * (W - left - right);
+    const svg = svgRoot(W, H, "Cross-validated ROC AUC with and without expression features");
+    const g = S("g", { class: "grid" }, svg);
+    [0.5, 0.6, 0.7, 0.8, 0.9, 1].forEach((v) => { S("line", { x1: x(v), x2: x(v), y1: top - 8, y2: H - 4 }, g); T(svg, x(v), top - 14, v.toFixed(1), { "text-anchor": "middle", class: "t-muted t-mono" }); });
+    rows.forEach((r, i) => {
+      const cy = top + i * rowH + rowH / 2;
+      T(svg, 0, cy + 4, L[r.tissue], { class: "t-ink" });
+      const fLo = r.auc_covariates + r.gain_min_fold, fHi = r.auc_covariates + r.gain_max_fold;
+      S("rect", { x: x(fLo), y: cy - 9, width: Math.max(2, x(fHi) - x(fLo)), height: 18, rx: 4, fill: "var(--accent-soft)" }, svg);
+      S("line", { x1: x(r.auc_covariates), x2: x(r.auc_with_features), y1: cy, y2: cy, stroke: css("--axis"), "stroke-width": 2 }, svg);
+      S("circle", { cx: x(r.auc_covariates), cy, r: 6, fill: "var(--muted)", stroke: "var(--paper)", "stroke-width": 2 }, svg);
+      S("circle", { cx: x(r.auc_with_features), cy, r: 6.5, fill: "var(--accent)", stroke: "var(--paper)", "stroke-width": 2 }, svg);
+      T(svg, W - right + 10, cy + 4, signed(r.gain_mean), { class: "t-mono t-ink" });
+      const hit = S("rect", { x: left, y: cy - rowH / 2, width: W - left - right, height: rowH, fill: "transparent", tabindex: 0 }, svg);
+      hover(hit, `<b>${L[r.tissue]}</b><br>Covariates only: ${f2(r.auc_covariates)}<br>+ ${FS[fs]}: ${f2(r.auc_with_features)}<br>Gain per fold: ${signed(r.gain_min_fold)} to ${signed(r.gain_max_fold)}`);
+    });
+    T(svg, W - right + 10, top - 14, "gain", { class: "t-muted t-mono" });
+    const c = $("#chart-gain"); c.innerHTML = ""; c.appendChild(svg);
+  }
+  segmented($("#p-fs"), "pathways+cov", drawGain); drawGain("pathways+cov");
+
+  // ventilator-only: grouped dots per tissue
+  (function drawVent() {
+    const sets = [["covariates (rin, ischemic, sex)", "Covariates", "--muted"], ["pathways", "Pathways", "--young"], ["mito_genes", "MitoCarta genes", "--old"], ["all_genes", "All genes", "--ink-2"]];
+    const tis = tissues.filter((t) => N.ventilator.some((r) => r.tissue === t));
+    if (!tis.length) { $("#chart-vent").innerHTML = `<p class="note">No tissue had at least 20 young and 20 old ventilator donors.</p>`; return; }
+    const W = 760, rowH = 40, top = 28, left = 170, right = 30, H = top + tis.length * rowH + 8, lo = 0.4, hi = 1;
+    const x = (v) => left + ((Math.max(lo, Math.min(hi, v)) - lo) / (hi - lo)) * (W - left - right);
+    const svg = svgRoot(W, H, "Ventilator-only cross-validated ROC AUC per tissue");
+    const g = S("g", { class: "grid" }, svg);
+    [0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1].forEach((v) => { S("line", { x1: x(v), x2: x(v), y1: top - 8, y2: H - 4 }, g); T(svg, x(v), top - 14, v.toFixed(1), { "text-anchor": "middle", class: "t-muted t-mono" }); });
+    S("line", { x1: x(0.5), x2: x(0.5), y1: top - 8, y2: H - 4, stroke: css("--axis"), "stroke-width": 1.5 }, svg);
+    tis.forEach((t, i) => {
+      const cy = top + i * rowH + rowH / 2;
+      const any = N.ventilator.find((r) => r.tissue === t);
+      T(svg, 0, cy, L[t], { class: "t-ink" }); T(svg, 0, cy + 14, `${any.n_young} young · ${any.n_old} old`, { class: "t-muted t-mono", "font-size": 10 });
+      sets.forEach(([key, lab, col], k) => {
+        const r = N.ventilator.find((v) => v.tissue === t && v.feature_set === key); if (!r) return;
+        const cyk = cy - 9 + k * 6;
+        const c = S("circle", { cx: x(r.roc_auc_mean), cy: cyk, r: 5, fill: `var(${col})`, stroke: "var(--paper)", "stroke-width": 2, tabindex: 0 }, svg);
+        hover(c, `<b>${L[t]}</b>, ventilator donors<br>${lab}: AUC ${f2(r.roc_auc_mean)} ± ${f2(r.roc_auc_sd)}<br>best of ${r.model}`);
+      });
+    });
+    const c = $("#chart-vent"); c.innerHTML = `<div class="legend">${sets.map(([, l, col]) => `<span><i class="sw" style="background:var(${col})"></i>${l}</span>`).join("")}</div>`; c.appendChild(svg);
+  })();
+  const ROLE = { best_overall: "Best CV model", best_pathways: "Best pathway model", covariates_only: "Covariates only", pathways_plus_cov: "Pathways + covariates", pathways_fixed: "Pathways (L2 logistic)" };
+  $("#table-hold").innerHTML = table([
+    { h: "Tissue", f: (r) => L[r.tissue] }, { h: "Model", f: (r) => `${ROLE[r.role] || r.role} <span class="note mono">${r.feature_set} · ${r.model}</span>` },
+    { h: "Test AUC", num: 1, f: (r) => f2(r.test_auc) }, { h: "95% CI", num: 1, f: (r) => `${f2(r.test_auc_ci_low)}–${f2(r.test_auc_ci_high)}` },
+    { h: "Bal. acc.", num: 1, f: (r) => f2(r.test_bal_acc) }, { h: "Test young / old", num: 1, f: (r) => `${r.n_test_young} / ${r.n_test_old}` }], N.holdout);
+})();
+
+// ------------------------------------------------------------------ explorer
+const HARDY = [["ventilator", "Ventilator"], ["violent_fast", "Violent, fast"], ["fast_natural", "Fast natural"], ["intermediate", "Intermediate"], ["slow", "Slow"]];
+const ex = { tissue: "muscle_skeletal", preset: "young", sex: "male", hardy: "ventilator", isch: null, vals: {} };
+(function explorer() {
+  fillSelect($("#ex-tissue"), D.model_tissues, ex.tissue);
+  $("#ex-hardy").innerHTML = HARDY.map(([k, v]) => `<button type="button" data-v="${k}">${v}</button>`).join("");
+  const setPreset = segmented($("#ex-preset"), ex.preset, (v) => { ex.preset = v; loadPreset(); });
+  segmented($("#ex-sex"), ex.sex, (v) => { ex.sex = v; update(); });
+  const setHardy = segmented($("#ex-hardy"), ex.hardy, (v) => { ex.hardy = v; update(); });
+  $("#ex-tissue").addEventListener("change", (e) => { ex.tissue = e.target.value; loadPreset(); });
+  const isch = $("#ex-isch");
+  isch.addEventListener("input", () => { ex.isch = +isch.value; update(); });
+
+  function model() { return D.explorer[ex.tissue]; }
+  function loadPreset() {
+    const m = model();
+    ex.vals = { ...m.presets[ex.preset] };
+    const ir = m.covariate_range.ischemic_min;
+    isch.min = Math.round(ir[0]); isch.max = Math.round(ir[2]); isch.step = 10;
+    ex.isch = Math.round(ir[1] / 10) * 10;   // training median for both presets
+    ex.hardy = ex.preset === "young" ? "ventilator" : "fast_natural"; setHardy(ex.hardy);
+    isch.value = ex.isch;
+    buildSliders(); update();
+  }
+  function buildSliders() {
+    const m = model(), box = $("#ex-sliders"); box.innerHTML = "";
+    m.sliders.forEach((f, i) => {
+      const c = m.coef[m.features.indexOf(f)], [lo, hi] = m.slider_range[f];
+      const row = document.createElement("div"); row.className = "slider-row";
+      row.innerHTML = `<label for="ex-s${i}"><span class="mono">${pretty(f)}</span><span class="dir">${c > 0 ? "higher → older" : "higher → younger"}</span></label>
+        <input type="range" id="ex-s${i}" min="${lo}" max="${hi}" step="${((hi - lo) / 100).toFixed(4)}" value="${ex.vals[f]}"><output id="ex-o${i}">${f2(ex.vals[f])}</output>`;
+      row.querySelector("input").addEventListener("input", (e) => { ex.vals[f] = +e.target.value; row.querySelector("output").textContent = f2(ex.vals[f]); update(); });
+      box.appendChild(row);
+    });
+  }
+  function inputs(hardy = ex.hardy) {
+    const m = model(), x = {};
+    m.features.forEach((f) => {
+      if (!f.startsWith("cov__")) x[f] = ex.vals[f];
+      else if (f === "cov__rin") x[f] = m.covariate_range.rin[1];
+      else if (f === "cov__ischemic_min") x[f] = ex.isch;
+      else if (f === "cov__sex=male") x[f] = ex.sex === "male" ? 1 : 0;
+      else if (f.startsWith("cov__hardy=")) x[f] = f === "cov__hardy=" + hardy ? 1 : 0;
+      else x[f] = 0;
+    });
+    return x;
+  }
+  function logit(x) { const m = model(); let z = m.intercept; const parts = {}; m.features.forEach((f, i) => { const v = (m.coef[i] * (x[f] - m.mean[i])) / m.scale[i]; parts[f] = v; z += v; }); return { z, parts }; }
+  const sig = (z) => 1 / (1 + Math.exp(-z));
+  function update() {
+    const m = model(), { z, parts } = logit(inputs()), p = sig(z);
+    $("#ex-prob").innerHTML = `${Math.round(p * 100)}<small>%</small>`;
+    $("#ex-pin").style.left = p * 100 + "%";
+    $("#ex-isch-out").textContent = ex.isch;
+    const ci = m.coef[m.features.indexOf("cov__ischemic_min")];
+    $("#ex-isch-dir").textContent = ci > 0 ? "longer → older" : "longer → younger";
+    const ps = HARDY.map(([k, lab]) => [lab, sig(logit(inputs(k)).z)]);
+    const mn = ps.reduce((a, b) => (b[1] < a[1] ? b : a)), mx = ps.reduce((a, b) => (b[1] > a[1] ? b : a));
+    $("#ex-hardy-note").innerHTML = `Same pathway scores, different death type: the prediction ranges from <b>${pct(mn[1])}</b> (${mn[0].toLowerCase()}) to <b>${pct(mx[1])}</b> (${mx[0].toLowerCase()}).`;
+    drawContrib(parts);
+  }
+  function drawContrib(parts) {
+    const m = model();
+    const hardyParts = Object.entries(parts).filter(([f]) => f.startsWith("cov__hardy=")).reduce((a, [, v]) => a + v, 0);
+    const otherPw = Object.entries(parts).filter(([f]) => !f.startsWith("cov__") && !m.sliders.includes(f)).reduce((a, [, v]) => a + v, 0);
+    const items = [...m.sliders.map((f) => [pretty(f), parts[f]]), ["Death type", hardyParts], ["Ischemic time", parts["cov__ischemic_min"]],
+      ["Sex", parts["cov__sex=male"] || 0], [`Other ${m.features.filter((f) => !f.startsWith("cov__")).length - m.sliders.length} pathways`, otherPw]];
+    const W = 440, rowH = 24, top = 6, left = 200, right = 44, H = top + items.length * rowH + 22;
+    const ext = Math.max(1, ...items.map((d) => Math.abs(d[1]))) * 1.05;
+    const mid = left + (W - left - right) / 2, x = (v) => mid + (v / ext) * ((W - left - right) / 2);
+    const svg = svgRoot(W, H, "Contribution of each input to the log-odds of being old");
+    S("line", { x1: mid, x2: mid, y1: 0, y2: H - 18, stroke: css("--axis") }, svg);
+    items.forEach(([lab, v], i) => {
+      const cy = top + i * rowH + rowH / 2;
+      T(svg, left - 10, cy + 4, lab.length > 30 ? lab.slice(0, 29) + "…" : lab, { "text-anchor": "end", "font-size": 11.5 });
+      const x0 = Math.min(x(0), x(v)), w = Math.max(1.5, Math.abs(x(v) - x(0)));
+      S("rect", { x: x0, y: cy - 7, width: w, height: 14, rx: 3, fill: v >= 0 ? "var(--old)" : "var(--young)" }, svg);
+      T(svg, v >= 0 ? x0 + w + 5 : x0 - 5, cy + 4, signed(v), { class: "t-mono", "font-size": 10.5, "text-anchor": v >= 0 ? "start" : "end" });
+    });
+    T(svg, left, H - 4, "← younger", { class: "t-muted t-mono", "font-size": 10.5 });
+    T(svg, W - right, H - 4, "older →", { class: "t-muted t-mono", "font-size": 10.5, "text-anchor": "end" });
+    const c = $("#ex-contrib"); c.innerHTML = ""; c.appendChild(svg);
+  }
+  loadPreset();
+})();
+
+// ------------------------------------------------------------------ game
+const game = { tissue: "muscle_skeletal", order: [], i: 0, you: [], model: [], answered: false };
+(function guessGame() {
+  fillSelect($("#g-tissue"), D.model_tissues, game.tissue);
+  $("#g-tissue").addEventListener("change", (e) => { game.tissue = e.target.value; newSet(); });
+  $("#g-hint").addEventListener("change", draw);
+  $("#g-reset").addEventListener("click", newSet);
+  $("#g-next").addEventListener("click", () => { game.i += 1; game.answered = false; draw(); });
+  $("#g-guess").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => answer(+b.dataset.v)));
+
+  function shuffle(n) { const a = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+  function newSet() {
+    const G = D.game[game.tissue];
+    // balanced set of 10: 5 young + 5 old when available
+    const idx = shuffle(G.donors.length), yng = idx.filter((i) => !G.donors[i].old), old = idx.filter((i) => G.donors[i].old);
+    const pick = [...yng.slice(0, 5), ...old.slice(0, 10 - Math.min(5, yng.length))].slice(0, 10);
+    game.order = shuffle(pick.length).map((k) => pick[k]); game.i = 0; game.you = []; game.model = []; game.answered = false;
+    $("#g-model-note").textContent = `Each set has 5 young and 5 old donors. On all ${G.donors.length} held-out ${L[game.tissue].toLowerCase()} donors this model reaches ROC AUC ${f2(G.test_auc)}.`;
+    draw();
+  }
+  function donor() { return D.game[game.tissue].donors[game.order[game.i]]; }
+  function draw() {
+    const G = D.game[game.tissue], done = game.i >= game.order.length;
+    $("#g-round").textContent = done ? "set complete" : `${game.i + 1} of ${game.order.length}`;
+    $("#g-title").textContent = done ? "Set complete" : `Held-out donor · ${L[game.tissue]}`;
+    $("#g-guess").hidden = done || game.answered; $("#g-next").hidden = done || !game.answered; $("#g-reveal").hidden = !game.answered && !done;
+    $("#g-next").textContent = game.i === game.order.length - 1 ? "See the result of this set" : "Next donor";
+    scoreboard();
+    const c = $("#g-profile"); c.innerHTML = "";
+    if (done) {
+      const y = game.you.filter(Boolean).length, m = game.model.filter(Boolean).length;
+      $("#g-reveal").innerHTML = `<span class="verdict">You ${y}/10 · model ${m}/10</span><span>${y > m ? "You beat the model on this set." : y === m ? "A tie." : "The model wins this set."} The model weighs all ${Object.keys(D.explorer[game.tissue].presets.young).length} pathways at once; you saw eight.</span>`;
+      return;
+    }
+    const d = donor(), hint = $("#g-hint").checked;
+    const W = 460, rowH = 28, top = 18, left = 210, right = 30, H = top + G.pathways.length * rowH + 22, ext = 3;
+    const mid = left + (W - left - right) / 2, x = (v) => mid + (Math.max(-ext, Math.min(ext, v)) / ext) * ((W - left - right) / 2);
+    const svg = svgRoot(W, H, "Pathway z-scores for this donor");
+    const g = S("g", { class: "grid" }, svg);
+    [-3, -2, -1, 0, 1, 2, 3].forEach((v) => { S("line", { x1: x(v), x2: x(v), y1: top - 6, y2: H - 20 }, g); T(svg, x(v), H - 6, (v > 0 ? "+" : "") + v, { "text-anchor": "middle", class: "t-muted t-mono", "font-size": 10 }); });
+    S("line", { x1: mid, x2: mid, y1: top - 6, y2: H - 20, stroke: css("--axis"), "stroke-width": 1.5 }, svg);
+    G.pathways.forEach((p, i) => {
+      const v = d.z[i], cy = top + i * rowH + rowH / 2, lab = pretty(p);
+      T(svg, left - 10, cy + 4, (lab.length > 28 ? lab.slice(0, 27) + "…" : lab) + (hint ? (G.coef[i] > 0 ? "  ↑old" : "  ↑young") : ""), { "text-anchor": "end", "font-size": 11.5 });
+      const x0 = Math.min(x(0), x(v)), w = Math.max(1.5, Math.abs(x(v) - x(0)));
+      const bar = S("rect", { x: x0, y: cy - 8, width: w, height: 16, rx: 3, fill: "var(--accent)", tabindex: 0 }, svg);
+      hover(bar, `<b>${lab}</b><br>z = ${signed(v)} vs training donors${hint ? `<br>In this model, higher means ${G.coef[i] > 0 ? "older" : "younger"}` : ""}`);
+    });
+    T(svg, left, 10, "below average", { class: "t-muted t-mono", "font-size": 10 });
+    T(svg, W - right, 10, "above average", { class: "t-muted t-mono", "font-size": 10, "text-anchor": "end" });
+    c.appendChild(svg);
+    if (game.answered) {
+      const you = game.you[game.you.length - 1], mOk = game.model[game.model.length - 1];
+      const HL = Object.fromEntries(HARDY);
+      $("#g-reveal").innerHTML = `<span class="verdict">${you ? "Correct" : "Not this time"}: ${d.old ? "old" : "young"} donor, aged ${d.bracket}</span>
+        <span>Model: ${pct(d.p_old)} probability of old, so it ${mOk ? "got it right" : "got it wrong"}.</span>
+        <span class="note">${d.sex === "male" ? "Male" : "Female"} · death type ${HL[d.hardy] ? HL[d.hardy].toLowerCase() : "not recorded"}</span>`;
+    }
+  }
+  function answer(v) {
+    if (game.answered) return;
+    const d = donor();
+    game.you.push(v === d.old); game.model.push((d.p_old >= 0.5 ? 1 : 0) === d.old); game.answered = true;
+    draw();
+  }
+  function scoreboard() {
+    const pip = (arr) => arr.map((ok) => `<span class="pip ${ok ? "ok" : "no"}" aria-label="${ok ? "correct" : "wrong"}">${ok ? "✓" : "×"}</span>`).join("");
+    $("#g-you").textContent = `${game.you.filter(Boolean).length}/${game.you.length}`;
+    $("#g-model").textContent = `${game.model.filter(Boolean).length}/${game.model.length}`;
+    $("#g-you-pips").innerHTML = pip(game.you); $("#g-model-pips").innerHTML = pip(game.model);
+  }
+  newSet();
+})();
+
+// ------------------------------------------------------------------ heatmap atlas
+(function atlas() {
+  const nSig = D.ageing.n_tissues_sig;
+  const meanAbs = (p) => ALL_TISSUES.reduce((a, t) => a + Math.abs((ageEff[t] || {})[p] || 0), 0) / ALL_TISSUES.length;
+  const allPw = Object.keys(ageEff[ALL_TISSUES[0]]);
+  const rows = allPw.sort((a, b) => (nSig[b] || 0) - (nSig[a] || 0) || meanAbs(b) - meanAbs(a)).slice(0, 26);
+  const vals = assoc.map((r) => Math.abs(r.effect_per_decade)).sort((a, b) => a - b);
+  const ext = vals[Math.floor(vals.length * 0.97)];
+  const mix = (a, b, t) => `color-mix(in oklab, var(${b}) ${Math.round(t * 100)}%, var(${a}))`;
+  const color = (v) => { const t = Math.min(1, Math.abs(v) / ext); return v >= 0 ? mix("--div-mid", "--div-pos", t) : mix("--div-mid", "--div-neg", t); };
+  const lg = $("#heat-legend");
+  lg.innerHTML = `<span><i class="sw sq" style="background:var(--div-neg)"></i>Lower in older donors</span><span><i class="sw sq" style="background:var(--div-mid);outline:1px solid var(--axis)"></i>No change</span><span><i class="sw sq" style="background:var(--div-pos)"></i>Higher in older donors</span><span>● FDR &lt; 5%</span><span class="note mono">scale ±${ext.toFixed(2)} score units per decade</span>`;
+  const cols = ALL_TISSUES, cw = 50, ch = 22, left = 250, top = 112, W = left + cols.length * cw + 4, H = top + rows.length * ch + 4;
+  const svg = svgRoot(W, H, "Ageing effect per decade for the top MitoPathways across tissues");
+  svg.style.minWidth = "560px";
+  cols.forEach((t, j) => { T(svg, left + j * cw + cw / 2, top - 8, L[t], { transform: `rotate(-50 ${left + j * cw + cw / 2} ${top - 8})`, "font-size": 11.5 }); });
+  let selRow = null;
+  rows.forEach((p, i) => {
+    const gy = S("g", { class: "heat-row" }, svg);
+    T(gy, left - 10, top + i * ch + ch / 2 + 4, pretty(p), { "text-anchor": "end", class: "rowlabel t-mono" });
+    cols.forEach((t, j) => {
+      const v = ageEff[t][p], q = ageFdr[t][p];
+      const cell = S("rect", { x: left + j * cw + 1, y: top + i * ch + 1, width: cw - 2, height: ch - 2, rx: 3, fill: color(v), class: "heat-cell", tabindex: 0 }, gy);
+      if (q < 0.05) S("circle", { cx: left + j * cw + cw / 2, cy: top + i * ch + ch / 2, r: 2.6, fill: Math.abs(v) / ext > 0.55 ? "var(--paper)" : "var(--ink)", "pointer-events": "none" }, gy);
+      hover(cell, `<b>${pretty(p)}</b> · ${L[t]}<br>${signed(v, 3)} per decade<br>FDR ${q < 0.001 ? "< 0.001" : q.toFixed(3)}`);
+      cell.addEventListener("click", () => select(p, gy));
+      cell.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); select(p, gy); } });
+    });
+    if (i === 0) selRow = [p, gy];
+  });
+  $("#chart-heat").appendChild(svg);
+
+  const detail = $("#heat-detail");
+  const allSorted = [...allPw].sort();
+  function select(p, gy) {
+    svg.querySelectorAll(".heat-row.sel").forEach((g) => g.classList.remove("sel")); if (gy) gy.classList.add("sel");
+    const size = D.ageing.pathway_size[p];
+    detail.innerHTML = `<div class="field"><label for="heat-pick">Any pathway</label><select id="heat-pick">${allSorted.map((k) => `<option ${k === p ? "selected" : ""} value="${k}">${pretty(k)}</option>`).join("")}</select></div>
+      <h3>${pretty(p)}</h3><p class="note">${size} genes in MitoCarta3.0 · significant in ${nSig[p] || 0} of 7 tissues</p>
+      <div><span class="eyebrow">Ageing effect per decade</span><div class="chart" id="d-age"></div></div>
+      <div><span class="eyebrow">Rat training, 8 weeks (median logFC)</span><div class="chart" id="d-ex"></div></div>`;
+    $("#heat-pick").addEventListener("change", (e) => { const k = e.target.value; const r = [...svg.querySelectorAll(".heat-row")].find((g) => g.querySelector(".rowlabel").textContent === pretty(k)); select(k, r); });
+    bars($("#d-age"), ALL_TISSUES.map((t) => [L[t], ageEff[t][p], ageFdr[t][p] < 0.05]), 3, true);
+    const tm = D.exercise.tissue_map;
+    const exv = Object.entries(tm).map(([gt, mo]) => { const r = D.exercise.logfc.find((x) => x.data === "standard" && x.tissue_code === mo && x.group === "8w" && x.pathway === p); return [L[gt], r ? r.logfc : null, false]; }).filter((d) => d[1] != null);
+    if (exv.length) bars($("#d-ex"), exv, 4, false); else $("#d-ex").innerHTML = `<p class="note">Fewer than 5 mapped genes in MoTrPAC.</p>`;
+  }
+  function bars(el, items, dec, useDiv) {
+    const W = 380, rowH = 22, left = 150, right = 56, H = items.length * rowH + 4;
+    const ext2 = Math.max(...items.map((d) => Math.abs(d[1])), 1e-6) * 1.05, mid = left + (W - left - right) / 2;
+    const x = (v) => mid + (v / ext2) * ((W - left - right) / 2);
+    const s = svgRoot(W, H, "Per-tissue values");
+    S("line", { x1: mid, x2: mid, y1: 0, y2: H, stroke: css("--axis") }, s);
+    items.forEach(([lab, v, sg], i) => {
+      const cy = i * rowH + rowH / 2 + 2;
+      T(s, left - 8, cy + 4, lab, { "text-anchor": "end", "font-size": 11.5 });
+      const x0 = Math.min(x(0), x(v)), w = Math.max(1.5, Math.abs(x(v) - x(0)));
+      S("rect", { x: x0, y: cy - 6, width: w, height: 12, rx: 3, fill: useDiv ? (v >= 0 ? "var(--div-pos)" : "var(--div-neg)") : "var(--accent)" }, s);
+      T(s, v >= 0 ? x0 + w + 5 : x0 - 5, cy + 4, signed(v, dec) + (sg ? " ●" : ""), { class: "t-mono", "font-size": 10.5, "text-anchor": v >= 0 ? "start" : "end" });
+    });
+    el.innerHTML = ""; el.appendChild(s);
+  }
+  select(...selRow);
+})();
+
+// ------------------------------------------------------------------ exercise vs ageing
+const xs = { tissue: "muscle_skeletal", week: "8w", data: "standard" };
+(function exerciseSec() {
+  const tm = D.exercise.tissue_map, tis = Object.keys(tm), WEEKS = ["1w", "2w", "4w", "8w"];
+  fillSelect($("#x-tissue"), tis, xs.tissue);
+  $("#x-tissue").addEventListener("change", (e) => { xs.tissue = e.target.value; draw(); });
+  segmented($("#x-week"), xs.week, (v) => { xs.week = v; draw(); });
+  segmented($("#x-data"), xs.data, (v) => { xs.data = v; draw(); });
+  const fcIdx = {};
+  D.exercise.logfc.forEach((r) => { ((fcIdx[r.data] ||= {})[r.tissue_code + "|" + r.group] ||= {})[r.pathway] = r.logfc; });
+
+  function draw() { scatter(); rhoLines(); }
+  function scatter() {
+    const ex = fcIdx[xs.data][tm[xs.tissue] + "|" + xs.week] || {}, age = ageEff[xs.tissue];
+    const pts = Object.keys(ex).filter((p) => age[p] != null).map((p) => ({ p, x: age[p], y: ex[p] }));
+    const W = 560, H = 400, m = { l: 58, r: 18, t: 16, b: 46 };
+    const xe = Math.max(...pts.map((d) => Math.abs(d.x))) * 1.1, ye = Math.max(...pts.map((d) => Math.abs(d.y))) * 1.1;
+    const X = (v) => m.l + ((v + xe) / (2 * xe)) * (W - m.l - m.r), Y = (v) => H - m.b - ((v + ye) / (2 * ye)) * (H - m.t - m.b);
+    const svg = svgRoot(W, H, "Ageing effect vs training response per pathway");
+    const g = S("g", { class: "grid" }, svg);
+    const tx = ticks(xe), ty = ticks(ye);
+    tx.forEach((v) => { S("line", { x1: X(v), x2: X(v), y1: m.t, y2: H - m.b }, g); T(svg, X(v), H - m.b + 16, v.toFixed(2), { "text-anchor": "middle", class: "t-muted t-mono", "font-size": 10 }); });
+    ty.forEach((v) => { S("line", { x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v) }, g); T(svg, m.l - 6, Y(v) + 3, v.toFixed(3), { "text-anchor": "end", class: "t-muted t-mono", "font-size": 10 }); });
+    S("line", { x1: X(0), x2: X(0), y1: m.t, y2: H - m.b, stroke: css("--axis"), "stroke-width": 1.5 }, svg);
+    S("line", { x1: m.l, x2: W - m.r, y1: Y(0), y2: Y(0), stroke: css("--axis"), "stroke-width": 1.5 }, svg);
+    T(svg, (m.l + W - m.r) / 2, H - 8, "GTEx ageing effect (score units per decade)", { "text-anchor": "middle", "font-size": 11.5 });
+    T(svg, 14, (m.t + H - m.b) / 2, "MoTrPAC training, median logFC", { "text-anchor": "middle", "font-size": 11.5, transform: `rotate(-90 14 ${(m.t + H - m.b) / 2})` });
+    T(svg, W - m.r - 4, m.t + 12, "older ↑, trained ↑", { "text-anchor": "end", class: "t-muted t-mono", "font-size": 10 });
+    T(svg, m.l + 4, m.t + 12, "older ↓, trained ↑", { class: "t-muted t-mono", "font-size": 10 });
+    const top = [...pts].sort((a, b) => Math.abs(b.x) / xe + Math.abs(b.y) / ye - (Math.abs(a.x) / xe + Math.abs(a.y) / ye)).slice(0, 5).map((d) => d.p);
+    pts.forEach((d) => {
+      const opp = d.x * d.y < 0;
+      const c = S("circle", { cx: X(d.x), cy: Y(d.y), r: 4.5, fill: opp ? "var(--accent)" : "var(--same)", stroke: "var(--paper)", "stroke-width": 1.5, tabindex: 0 }, svg);
+      hover(c, `<b>${pretty(d.p)}</b><br>Ageing: ${signed(d.x, 3)} per decade<br>Training: ${signed(d.y, 4)} logFC<br>${opp ? "Opposes ageing" : "Same direction as ageing"}`);
+    });
+    top.forEach((p) => { const d = pts.find((q) => q.p === p); const lab = pretty(p); T(svg, X(d.x) + (d.x > 0 ? -7 : 7), Y(d.y) - 7, lab.length > 24 ? lab.slice(0, 23) + "…" : lab, { "font-size": 10.5, "text-anchor": d.x > 0 ? "end" : "start", class: "t-ink" }); });
+    const el = $("#chart-scatter"); el.innerHTML = ""; el.appendChild(svg);
+    const rho = rhoOf(xs.data, xs.tissue, xs.week);
+    $("#x-rho").textContent = `ρ = ${f2(rho)}`;
+    const pm = perm[xs.tissue];
+    $("#x-rho-note").textContent = `${pts.length} pathways · ${L[xs.tissue]} vs rat ${tm[xs.tissue]} · ${xs.week.replace("w", " weeks")}` +
+      (xs.week === "8w" && xs.data === "standard" && pm ? ` · gene-permutation p ${pm.p_perm_one_sided <= 0.002 ? "< 0.002" : "= " + pm.p_perm_one_sided.toFixed(3)} (optimistic, see robustness)` : "");
+  }
+  function ticks(e) { const s = e > 0.1 ? 0.1 : e > 0.04 ? 0.02 : e > 0.01 ? 0.005 : 0.002; const out = []; for (let v = -Math.floor(e / s) * s; v <= e + 1e-9; v += s) out.push(+v.toFixed(4)); return out; }
+  function rhoLines() {
+    const W = 420, H = 300, m = { l: 44, r: 120, t: 14, b: 34 }, lo = -0.7, hi = 0.6;
+    const X = (i) => m.l + (i / 3) * (W - m.l - m.r), Y = (v) => m.t + ((hi - v) / (hi - lo)) * (H - m.t - m.b);
+    const svg = svgRoot(W, H, "Spearman rho over training weeks per tissue");
+    const g = S("g", { class: "grid" }, svg);
+    [-0.6, -0.4, -0.2, 0, 0.2, 0.4].forEach((v) => { S("line", { x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v) }, g); T(svg, m.l - 6, Y(v) + 3, v.toFixed(1), { "text-anchor": "end", class: "t-muted t-mono", "font-size": 10 }); });
+    S("line", { x1: m.l, x2: W - m.r, y1: Y(0), y2: Y(0), stroke: css("--axis"), "stroke-width": 1.5 }, svg);
+    WEEKS.forEach((w, i) => T(svg, X(i), H - 12, w.replace("w", " wk"), { "text-anchor": "middle", class: "t-muted t-mono", "font-size": 10 }));
+    const order = [...tis.filter((t) => t !== xs.tissue), xs.tissue];
+    const ends = [];
+    order.forEach((t) => {
+      const sel = t === xs.tissue, vals = WEEKS.map((w) => rhoOf(xs.data, t, w));
+      const d = vals.map((v, i) => `${i ? "L" : "M"}${X(i)},${Y(v)}`).join("");
+      S("path", { d, fill: "none", stroke: sel ? "var(--accent)" : "var(--same)", "stroke-width": sel ? 2.5 : 1.5, "stroke-linejoin": "round" }, svg);
+      vals.forEach((v, i) => {
+        const c = S("circle", { cx: X(i), cy: Y(v), r: sel ? 5 : 3.5, fill: sel ? "var(--accent)" : "var(--same)", stroke: "var(--paper)", "stroke-width": 1.5, tabindex: sel ? 0 : -1 }, svg);
+        const hit = S("circle", { cx: X(i), cy: Y(v), r: 12, fill: "transparent" }, svg);
+        hover(hit, `<b>${L[t]}</b> · ${WEEKS[i].replace("w", " weeks")}<br>ρ = ${f2(v)}`);
+        if (sel) hover(c, `<b>${L[t]}</b> · ${WEEKS[i].replace("w", " weeks")}<br>ρ = ${f2(v)}`);
+      });
+      ends.push({ t, y: Y(vals[3]), sel });
+    });
+    ends.sort((a, b) => a.y - b.y);
+    for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 13) ends[i].y = ends[i - 1].y + 13;
+    ends.forEach((e) => T(svg, W - m.r + 8, e.y + 4, L[e.t], { "font-size": 11, class: e.sel ? "t-ink" : "t-muted", "font-weight": e.sel ? 600 : 400 }));
+    const el = $("#chart-rho"); el.innerHTML = ""; el.appendChild(svg);
+  }
+  $("#table-rho").innerHTML = table([{ h: "Tissue", f: (t) => L[t[0]] }, { h: "Results", f: (t) => (t[1] === "standard" ? "Standard" : "Mito-content adjusted") },
+    ...WEEKS.map((w) => ({ h: w.replace("w", " wk"), num: 1, f: (t) => f2(rhoOf(t[1], t[0], w)) }))],
+    tis.flatMap((t) => [[t, "standard"], [t, "mito_adjusted"]]));
+  draw();
+})();
+
+// ------------------------------------------------------------------ robustness (notebooks 03, 05-07)
+(function robust() {
+  const Rb = D.robust; if (!Rb) return;
+  $("#robust").hidden = false;
+  const tis = D.model_tissues;
+  const pill = (state, val) => `<i class="pill ${state}">${{ ok: "holds", mid: "weaker", no: "no signal" }[state]}</i>${val != null ? `<span class="v">${val}</span>` : ""}`;
+  const na = `<span class="note">not tested</span>`;
+  const byGain = (r) => (!r ? null : r.gain_min_fold > 0 ? "ok" : (r.gain_mean ?? r.gain) > 0.01 ? "mid" : "no");
+  const base = D.nb02 ? D.nb02.gain : [];
+  const rows = [
+    ["Beyond sex, death type and RNA quality", "pathway scores, cross-validated gain", (t) => { const r = base.find((x) => x.tissue === t && x.features === "pathways+cov"); return r ? pill(byGain(r), `AUC ${signed(r.gain_mean)}`) : na; }],
+    ["Also beyond batch, cell mix and mitochondrial content", "pathway scores, cross-validated gain", (t) => { const r = Rb.gain_ext.find((x) => x.tissue === t && x.covariates === "extended" && x.features === "pathways+cov"); return r ? pill(byGain(r), `AUC ${signed(r.gain)}`) : na; }],
+    ["Within ventilator donors only", "MitoCarta genes over all covariates", (t) => { const r = Rb.vent_ext.find((x) => x.tissue === t && x.features === "mito_genes+cov"); return r ? pill(byGain(r), `AUC ${f2(r.auc_with_features)} vs ${f2(r.auc_covariates)}`) : na; }],
+    ["Same age pattern in ventilator and other donors", "Spearman ρ, independent donor groups", (t) => { const r = Rb.vent_split.find((x) => x.tissue === t); if (!r) return na; const v = r.spearman_vent_vs_other; return pill(v >= 0.5 ? "ok" : v >= 0.2 ? "mid" : "no", `ρ ${f2(v)}`); }],
+    ["Pathways still linked to age after full adjustment", "pathways at FDR < 5%", (t) => { const r = Rb.ladder.find((x) => x.tissue === t && x.covariates === "+batch+composition+mt"); if (!r) return na; return pill(r.n_sig >= 10 ? "ok" : r.n_sig > 0 ? "mid" : "no", `${r.n_sig} of ${r.n_pathways}`); }],
+    ["Works on living people", "GTEx model on GSE97084, MitoCarta genes", (t) => { if (t !== "muscle_skeletal") return na; const r = Rb.external.find((x) => x.features === "mito_genes" && !x.restandardised_in_GSE97084); return r ? pill(r.ci_low > 0.6 ? "ok" : "mid", `AUC ${f2(r.external_auc)}`) : na; }],
+  ];
+  $("#scorecard").innerHTML = `<table class="scorecard"><thead><tr><th>Check</th>${tis.map((t) => `<th>${L[t].replace(/ \(.*\)/, "")}</th>`).join("")}</tr></thead><tbody>${rows
+    .map(([h, sub, f]) => `<tr><td style="white-space:normal;min-width:200px"><b style="font-weight:500">${h}</b><span class="v">${sub}</span></td>${tis.map((t) => `<td>${f(t)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+
+  // external validation: AUC with 95% CI per feature set
+  (function ext() {
+    const FS = [["pathways", "MitoPathway scores"], ["mito_genes", "MitoCarta genes"], ["all_genes", "All expressed genes"]];
+    const items = FS.map(([k, lab]) => [lab, Rb.external.find((r) => r.features === k && !r.restandardised_in_GSE97084)]).filter((d) => d[1]);
+    const W = 520, rowH = 40, left = 170, right = 50, top = 26, H = top + items.length * rowH + 6, lo = 0.5, hi = 1;
+    const x = (v) => left + ((Math.max(lo, Math.min(hi, v)) - lo) / (hi - lo)) * (W - left - right);
+    const svg = svgRoot(W, H, "External validation ROC AUC with 95% confidence intervals");
+    const g = S("g", { class: "grid" }, svg);
+    [0.5, 0.6, 0.7, 0.8, 0.9, 1].forEach((v) => { S("line", { x1: x(v), x2: x(v), y1: top - 8, y2: H - 2 }, g); T(svg, x(v), top - 14, v.toFixed(1), { "text-anchor": "middle", class: "t-muted t-mono", "font-size": 10 }); });
+    items.forEach(([lab, r], i) => {
+      const cy = top + i * rowH + rowH / 2;
+      T(svg, 0, cy + 4, lab, { class: "t-ink" });
+      S("line", { x1: x(r.ci_low), x2: x(r.ci_high), y1: cy, y2: cy, stroke: "var(--accent)", "stroke-width": 2 }, svg);
+      [r.ci_low, r.ci_high].forEach((v) => S("line", { x1: x(v), x2: x(v), y1: cy - 5, y2: cy + 5, stroke: "var(--accent)", "stroke-width": 2 }, svg));
+      const c = S("circle", { cx: x(r.external_auc), cy, r: 6.5, fill: "var(--accent)", stroke: "var(--paper)", "stroke-width": 2, tabindex: 0 }, svg);
+      hover(c, `<b>${lab}</b><br>External AUC ${f2(r.external_auc)} (95% CI ${f2(r.ci_low)}–${f2(r.ci_high)})<br>${r.n_young} young · ${r.n_old} older living adults`);
+      T(svg, W - right + 8, cy + 4, f2(r.external_auc), { class: "t-mono t-ink" });
+    });
+    $("#chart-external").appendChild(svg);
+  })();
+
+  // exercise vs ageing, before/after full adjustment
+  (function adj() {
+    const lab = (k) => (D.human && D.human.rows.find((r) => r.key === k) || {}).label || k;
+    const items = Rb.exercise_adj;
+    const W = 520, rowH = 30, left = 230, right = 20, top = 26, H = top + items.length * rowH + 6, ext = 0.8;
+    const x = (v) => left + ((v + ext) / (2 * ext)) * (W - left - right);
+    const svg = svgRoot(W, H, "Spearman rho with base and fully adjusted ageing direction");
+    const g = S("g", { class: "grid" }, svg);
+    [-0.8, -0.4, 0, 0.4, 0.8].forEach((v) => { S("line", { x1: x(v), x2: x(v), y1: top - 8, y2: H - 2 }, g); T(svg, x(v), top - 14, (v > 0 ? "+" : "") + v.toFixed(1), { "text-anchor": "middle", class: "t-muted t-mono", "font-size": 10 }); });
+    S("line", { x1: x(0), x2: x(0), y1: top - 8, y2: H - 2, stroke: "var(--axis)", "stroke-width": 1.5 }, svg);
+    items.forEach((r, i) => {
+      const cy = top + i * rowH + rowH / 2, a = r.rho_base_ageing, b = r.rho_adjusted_ageing;
+      T(svg, left - 10, cy + 4, lab(r.signature), { "text-anchor": "end", "font-size": 11.5 });
+      S("line", { x1: x(a), x2: x(b), y1: cy, y2: cy, stroke: "var(--axis)", "stroke-width": 2 }, svg);
+      S("circle", { cx: x(a), cy, r: 5, fill: "var(--muted)", stroke: "var(--paper)", "stroke-width": 1.5 }, svg);
+      const c = S("circle", { cx: x(b), cy, r: 5.5, fill: "var(--accent)", stroke: "var(--paper)", "stroke-width": 1.5, tabindex: 0 }, svg);
+      const hit = S("rect", { x: left, y: cy - rowH / 2, width: W - left - right, height: rowH, fill: "transparent" }, svg);
+      hover(hit, `<b>${lab(r.signature)}</b><br>Base ageing: ρ ${signed(a)}<br>Fully adjusted: ρ ${signed(b)}`); hover(c, `<b>${lab(r.signature)}</b><br>Fully adjusted: ρ ${signed(b)}`);
+    });
+    $("#chart-adj").appendChild(svg);
+  })();
+
+  const arms = Rb.sample_perm.filter((r) => r.signature !== "baseline old vs young");
+  const pmin = Math.min(...arms.map((r) => r.p_sample_perm)), pmax = Math.max(...arms.map((r) => r.p_sample_perm));
+  const nsd = Rb.sample_perm.map((r) => r.null_sd);
+  const younger = Rb.training_score.filter((r) => r.p_wilcoxon != null && r.p_wilcoxon < 0.05);
+  $("#robust-notes").innerHTML = `
+    <p><b>One study at a time, exercise effects are weak.</b> Mitochondrial pathways move together, so when people rather than genes are shuffled, a correlation of ±${f2(Math.min(...nsd))}–${f2(Math.max(...nsd))} turns up by chance (1 SD). No single training group in GSE97084 is significant on that test (p ${f2(pmin)}–${f2(pmax)}). What holds is the repetition: ${Rb.sign_hits} of ${Rb.signs.length} independent datasets point the expected way (sign test p = ${f2(Rb.sign_p)}).</p>
+    <p><b>Model choice was not the bottleneck.</b> Tuning hyperparameters and the decision threshold in nested cross-validation moved AUC by at most ${f2(Rb.tuning_max_change)}, and linear models still won ${Rb.tuning_linear_wins} of ${Rb.tuning_cells} tissue and feature-set comparisons.</p>
+    <p><b>Training does not make muscle look younger to the age model.</b> After 12 weeks the model's age score did not drop consistently in any group${younger.length ? `; the only significant change was ${younger.map((r) => `${r.arm} in ${r.age.toLowerCase()} adults (${r.features.replace("_", " ")})`).join(", ")}, which looked older` : ""}.</p>`;
+})();
+
+// ------------------------------------------------------------------ humans vs rats (notebook 05)
+(function humans() {
+  const Hd = D.human; if (!Hd) return;
+  $("#humans").hidden = false;
+  const GROUPS = [["check", "Ageing checks"], ["rat", "Rat training (MoTrPAC)"], ["human", "Human training"]];
+  const byKey = Object.fromEntries(Hd.rows.map((r) => [r.key, r]));
+  const sigLabel = (k) => (byKey[k] ? byKey[k].label + (byKey[k].source.startsWith("GSE97084") ? " · GSE97084" : byKey[k].source.startsWith("MetaMEx") ? " · MetaMEx" : "") : k);
+
+  // ρ vs GTEx ageing, grouped bars
+  (function rhoBars() {
+    const W = 760, rowH = 30, headH = 30, left = 300, right = 50, ext = 0.8;
+    const items = []; GROUPS.forEach(([g, title]) => { const rs = Hd.rows.filter((r) => r.group === g); if (rs.length) { items.push({ head: title }); rs.forEach((r) => items.push(r)); } });
+    const H = 26 + items.reduce((a, it) => a + (it.head ? headH : rowH), 0);
+    const mid = left + (W - left - right) / 2, x = (v) => mid + (Math.max(-ext, Math.min(ext, v)) / ext) * ((W - left - right) / 2);
+    const svg = svgRoot(W, H, "Spearman rho of each signature against GTEx muscle ageing");
+    const g = S("g", { class: "grid" }, svg);
+    [-0.8, -0.4, 0, 0.4, 0.8].forEach((v) => { S("line", { x1: x(v), x2: x(v), y1: 18, y2: H }, g); T(svg, x(v), 12, (v > 0 ? "+" : "") + v.toFixed(1), { "text-anchor": "middle", class: "t-muted t-mono", "font-size": 10 }); });
+    S("line", { x1: mid, x2: mid, y1: 18, y2: H, stroke: "var(--axis)", "stroke-width": 1.5 }, svg);
+    let y = 26;
+    items.forEach((it) => {
+      if (it.head) { T(svg, 0, y + 20, it.head.toUpperCase(), { class: "t-muted t-mono", "font-size": 10.5, "letter-spacing": "0.06em" }); y += headH; return; }
+      const cy = y + rowH / 2, v = it.rho, sig = it.fdr == null || it.fdr < 0.05;
+      T(svg, 0, cy - 1, it.label, { class: "t-ink", "font-size": 12 });
+      T(svg, 0, cy + 11, it.source, { class: "t-muted t-mono", "font-size": 9.5 });
+      const col = v < 0 ? "var(--accent)" : "var(--div-pos)";
+      const x0 = Math.min(x(0), x(v)), w = Math.max(1.5, Math.abs(x(v) - x(0)));
+      const bar = S("rect", { x: x0, y: cy - 7, width: w, height: 14, rx: 3, fill: col, tabindex: 0 }, svg);
+      hover(bar, `<b>${it.label}</b><br>${it.source}<br>ρ vs GTEx ageing = ${signed(v)}`);
+      T(svg, v < 0 ? x0 - 6 : x0 + w + 6, cy + 4, signed(v), { class: "t-mono", "font-size": 10.5, "text-anchor": v < 0 ? "end" : "start" });
+      y += rowH;
+    });
+    $("#chart-human-rho").appendChild(svg);
+    $("#table-human").innerHTML = table([{ h: "Signature", f: (r) => r.label }, { h: "Source", f: (r) => r.source },
+      { h: "ρ vs GTEx ageing", num: 1, f: (r) => signed(r.rho) }], Hd.rows);
+  })();
+
+  // scatter: GTEx ageing vs chosen signature
+  const sel = $("#h-sig");
+  const choices = Hd.rows.filter((r) => r.group !== "rat").map((r) => r.key);
+  sel.innerHTML = choices.map((k) => `<option value="${k}">${sigLabel(k)}</option>`).join("");
+  sel.value = choices.includes("MetaMEx aerobic") ? "MetaMEx aerobic" : choices[0];
+  sel.addEventListener("change", scatter);
+  function scatter() {
+    const k = sel.value, A = Hd.signatures["GTEx ageing"], B = Hd.signatures[k];
+    const pts = Object.keys(A).filter((p) => B[p] != null).map((p) => ({ p, x: A[p], y: B[p] }));
+    const W = 560, H = 380, m = { l: 58, r: 18, t: 16, b: 46 };
+    const xe = Math.max(...pts.map((d) => Math.abs(d.x))) * 1.1, ye = Math.max(...pts.map((d) => Math.abs(d.y))) * 1.1;
+    const X = (v) => m.l + ((v + xe) / (2 * xe)) * (W - m.l - m.r), Y = (v) => H - m.b - ((v + ye) / (2 * ye)) * (H - m.t - m.b);
+    const svg = svgRoot(W, H, "GTEx ageing effect vs human signature per pathway");
+    const g = S("g", { class: "grid" }, svg);
+    const step = (e) => [1, 0.5, 0.2, 0.1, 0.05, 0.02, 0.01, 0.005, 0.002].find((s) => e / s >= 2) || 0.001;
+    const tk = (e) => { const s = step(e), o = []; for (let v = -Math.floor(e / s) * s; v <= e + 1e-9; v += s) o.push(+v.toFixed(4)); return o; };
+    tk(xe).forEach((v) => { S("line", { x1: X(v), x2: X(v), y1: m.t, y2: H - m.b }, g); T(svg, X(v), H - m.b + 16, String(v), { "text-anchor": "middle", class: "t-muted t-mono", "font-size": 10 }); });
+    tk(ye).forEach((v) => { S("line", { x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v) }, g); T(svg, m.l - 6, Y(v) + 3, String(v), { "text-anchor": "end", class: "t-muted t-mono", "font-size": 10 }); });
+    S("line", { x1: X(0), x2: X(0), y1: m.t, y2: H - m.b, stroke: "var(--axis)", "stroke-width": 1.5 }, svg);
+    S("line", { x1: m.l, x2: W - m.r, y1: Y(0), y2: Y(0), stroke: "var(--axis)", "stroke-width": 1.5 }, svg);
+    T(svg, (m.l + W - m.r) / 2, H - 8, "GTEx muscle ageing (score units per decade)", { "text-anchor": "middle", "font-size": 11.5 });
+    T(svg, 14, (m.t + H - m.b) / 2, "Human signature, median log2FC", { "text-anchor": "middle", "font-size": 11.5, transform: `rotate(-90 14 ${(m.t + H - m.b) / 2})` });
+    const lab = [...pts].sort((a, b) => Math.abs(b.x) / xe + Math.abs(b.y) / ye - (Math.abs(a.x) / xe + Math.abs(a.y) / ye)).slice(0, 5).map((d) => d.p);
+    pts.forEach((d) => {
+      const opp = d.x * d.y < 0;
+      const c = S("circle", { cx: X(d.x), cy: Y(d.y), r: 4.5, fill: opp ? "var(--accent)" : "var(--same)", stroke: "var(--paper)", "stroke-width": 1.5, tabindex: 0 }, svg);
+      hover(c, `<b>${pretty(d.p)}</b><br>Ageing: ${signed(d.x, 3)} per decade<br>${byKey[k].label}: ${signed(d.y, 3)} log2FC`);
+    });
+    lab.forEach((p) => { const d = pts.find((q) => q.p === p), t = pretty(p); T(svg, X(d.x) + (d.x > 0 ? -7 : 7), Y(d.y) - 7, t.length > 24 ? t.slice(0, 23) + "…" : t, { "font-size": 10.5, "text-anchor": d.x > 0 ? "end" : "start", class: "t-ink" }); });
+    const el = $("#chart-human-scatter"); el.innerHTML = ""; el.appendChild(svg);
+  }
+  scatter();
+
+  // rat vs human agreement grid
+  (function agree() {
+    const rows = Hd.human_cols, cols = Hd.rat_cols, cw = 52, ch = 26, left = 230, top = 26, W = left + cols.length * cw + 4, H = top + rows.length * ch + 4;
+    const svg = svgRoot(W, H, "Spearman rho between human and rat training signatures");
+    svg.style.minWidth = "420px";
+    const mix = (v) => `color-mix(in oklab, var(${v >= 0 ? "--div-pos" : "--div-neg"}) ${Math.round(Math.min(1, Math.abs(v)) * 100)}%, var(--div-mid))`;
+    cols.forEach((c, j) => T(svg, left + j * cw + cw / 2, top - 9, c.replace("Rat ", "").replace("w", " wk"), { "text-anchor": "middle", class: "t-muted t-mono", "font-size": 10.5 }));
+    rows.forEach((r, i) => {
+      T(svg, left - 8, top + i * ch + ch / 2 + 4, sigLabel(r), { "text-anchor": "end", "font-size": 11 });
+      cols.forEach((c, j) => {
+        const v = Hd.agree[i][j];
+        const cell = S("rect", { x: left + j * cw + 1, y: top + i * ch + 1, width: cw - 2, height: ch - 2, rx: 3, fill: mix(v), tabindex: 0 }, svg);
+        T(svg, left + j * cw + cw / 2, top + i * ch + ch / 2 + 4, f2(v), { "text-anchor": "middle", class: "t-mono", "font-size": 10, fill: Math.abs(v) > 0.55 ? "var(--paper)" : "var(--ink)", "pointer-events": "none" });
+        hover(cell, `<b>${sigLabel(r)}</b><br>vs ${byKey[c] ? byKey[c].label : c}<br>ρ = ${signed(v)}`);
+      });
+    });
+    $("#chart-agree").appendChild(svg);
+  })();
+})();
+
+})();
+</script>

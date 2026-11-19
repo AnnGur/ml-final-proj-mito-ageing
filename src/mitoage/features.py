@@ -24,6 +24,7 @@ class ExpressionFilter(BaseEstimator, TransformerMixin):
 
     def fit(self, X, y=None):
         X = _as_frame(X)
+        X = X[[c for c in X.columns if not str(c).startswith(COV_PREFIX)]]  # never filter covariate columns in
         frac = (X >= self.min_expr).mean(axis=0)
         self.genes_ = list(X.columns[frac >= self.min_frac])
         return self
@@ -90,6 +91,75 @@ class PathwayScorer(BaseEstimator, TransformerMixin):
 
     def get_feature_names_out(self, input_features=None):
         return np.asarray(list(self.members_))
+
+
+COV_PREFIX = "cov__"
+COV_NUM = ["rin", "ischemic_min"]
+COV_CAT = ["sex", "hardy"]
+
+
+def add_covariates(X: pd.DataFrame, meta: pd.DataFrame, extra_num=(), extra_cat=()) -> pd.DataFrame:
+    """Append donor covariates to the expression matrix as 'cov__*' columns (missing hardy -> 'missing').
+
+    extra_num / extra_cat: additional meta columns (e.g. batch, composition) treated as numeric / categorical.
+    """
+    cov = meta[COV_NUM + list(extra_num) + COV_CAT + list(extra_cat)].copy()
+    for c in COV_CAT + list(extra_cat):
+        cov[c] = cov[c].astype(object).where(cov[c].notna(), "missing")
+    cov.columns = [COV_PREFIX + c for c in cov.columns]
+    return X.join(cov)
+
+
+class WithCovariates(BaseEstimator, TransformerMixin):
+    """Apply expression feature steps to gene columns and append encoded covariates.
+
+    Gene columns = everything not starting with 'cov__'. Covariates: numeric ones median-imputed,
+    categorical ones one-hot encoded; all learned on the training fold only.
+    """
+
+    def __init__(self, steps=None):
+        self.steps = steps
+
+    def fit(self, X, y=None):
+        from sklearn.base import clone
+        from sklearn.pipeline import Pipeline
+        X = _as_frame(X)
+        self.cov_cols_ = [c for c in X.columns if c.startswith(COV_PREFIX)]
+        self.gene_cols_ = [c for c in X.columns if not c.startswith(COV_PREFIX)]
+        self.genes_pipe_ = Pipeline([(n, clone(s)) for n, s in self.steps]).fit(X[self.gene_cols_], y) \
+            if self.steps else None
+        cov = X[self.cov_cols_]
+        # categorical = text columns (sex, hardy, any extra like center); numeric = everything else
+        cat = [c for c in self.cov_cols_ if not pd.api.types.is_numeric_dtype(cov[c])]
+        num = [c for c in self.cov_cols_ if c not in cat]
+        self.num_median_ = cov[num].astype(float).median()
+        self.levels_ = {c: sorted(cov[c].astype(str).unique())[1:] for c in cat}  # drop first level
+        return self
+
+    def _cov(self, X):
+        cov = X[self.cov_cols_]
+        out = cov[list(self.num_median_.index)].astype(float).fillna(self.num_median_)
+        for c, levels in self.levels_.items():
+            v = cov[c].astype(str)
+            for lv in levels:
+                out[f"{c}={lv}"] = (v == lv).astype(float)
+        return out
+
+    def transform(self, X):
+        X = _as_frame(X)
+        cov = self._cov(X)
+        if self.genes_pipe_ is None:
+            return cov
+        feats = self.genes_pipe_.transform(X[self.gene_cols_])
+        feats = _as_frame(feats, self.genes_pipe_.get_feature_names_out())
+        feats.index = X.index
+        return pd.concat([feats, cov], axis=1)
+
+    def get_feature_names_out(self, input_features=None):
+        names = list(self.genes_pipe_.get_feature_names_out()) if self.genes_pipe_ is not None else []
+        names += list(self.num_median_.index)
+        names += [f"{c}={lv}" for c, levels in self.levels_.items() for lv in levels]
+        return np.asarray(names)
 
 
 def score_pathways(X: pd.DataFrame, pathways, min_genes: int = C.MIN_PATHWAY_GENES) -> pd.DataFrame:
