@@ -91,6 +91,11 @@ for k in training_aerobic training_resistance training_hit training_combined ina
 done
 echo "Then run (needs R + DESeq2):  Rscript scripts/gse97084_deseq2.R"
 
+echo "== Second external muscle cohort, GSE164471 / GESTALT (notebook 08) =="
+mkdir -p data/raw/external/gse164471
+fetch "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE164nnn/GSE164471/suppl/GSE164471_GESTALT_Muscle_ENSG_counts_annotated.csv.gz" \
+      "data/raw/external/gse164471/GSE164471_GESTALT_Muscle_ENSG_counts_annotated.csv.gz"
+
 echo
 if (( ${#failed[@]} )); then
   echo "Some GTEx tissues failed: ${failed[*]}"

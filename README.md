@@ -42,6 +42,8 @@ skeletal-muscle exercise datasets:
   biopsies from 52 young (18-30) and older (65-80) adults before/after 12 weeks of HIIT, resistance or combined training.
 - `data/raw/human_exercise/metamex/`: **MetaMEx** (Pillon et al. 2020) per-study statistics for aerobic and
   resistance training and inactivity.
+- `data/raw/external/gse164471/`: GEO **GSE164471** (GESTALT, Tumasian et al. 2021), gene counts of vastus lateralis
+  from 53 healthy adults aged 22-83 (second external cohort for the muscle scorer, notebook 08).
 
 Then run the GSE97084 differential expression once (writes `data/processed/gse97084_deseq2.csv`):
 
@@ -68,6 +70,7 @@ Run the notebooks in order:
 | `05_human_exercise_vs_ageing` | Human muscle training (GSE97084 own DESeq2 run; MetaMEx random-effects meta-analysis) and inactivity vs GTEx ageing, living-muscle ageing check, rat vs human training agreement. Needs `Rscript scripts/gse97084_deseq2.R` first (R + DESeq2) |
 | `06_robustness_batch_composition` | Covariate ladder: + batch (centre, exonic rate, batch dates), + cell-composition marker scores, + mtDNA transcript share. Re-checks pathway associations, prediction gain, ventilator-only prediction and exercise-vs-ageing |
 | `07_tuning_and_external_validation` | Nested CV with hyperparameter and threshold tuning; GTEx muscle classifier applied to living muscle (GSE97084); does training change the model's age score |
+| `08_scorer_and_second_cohort` | Reusable saved muscle scorer (`models/`); reproduces notebook 07; second external cohort GSE164471 (ages 22-83): age-group AUC, correlation with age, by sex |
 
 Tables go to `results/tables/`, figures to `results/figures/`. Each notebook ends with a
 **Reading the results** section summarising its findings.
@@ -78,6 +81,30 @@ small explorer / guess-the-age models; open `web/index.html` in a browser.
 **Runtime:** notebook 02 with all models and all feature sets is the slow one (all-genes
 models with ~15k features). For a first pass set `FEATURE_SETS = ["pathways", "mito_genes"]`
 or a shorter `MODELS` list in its settings cell.
+
+## Using the muscle age-group scorer on new data
+
+`models/` holds GTEx skeletal-muscle classifiers (young 20-39 vs old 60-79) fitted on all GTEx muscle donors
+(`uv run python scripts/fit_scorers.py` refits them; needs the GTEx data).
+
+```python
+from mitoage import scoring
+scorer = scoring.load_scorer("models/gtex_muscle_skeletal_all_genes.joblib")   # or _mito_genes / _pathways
+out = scoring.score_samples(tpm, scorer)   # tpm: samples x gene symbols, TPM or log2(TPM+1)
+```
+
+External validation on living vastus lateralis (never used in training):
+
+| Scorer | GSE97084, 18-30 vs 65-80 | GSE164471, 20-39 vs 60-79 | GSE164471, ρ with age (22-83) |
+| --- | --- | --- | --- |
+| all genes | 1.00 | 0.95 (0.87-1.00) | 0.65 |
+| MitoCarta genes | 0.98 | 0.82 (0.66-0.96) | 0.41 |
+| pathway scores | 0.82 | 0.72 (0.53-0.89) | 0.21 (n.s.) |
+
+Use `score` to rank samples or compare groups within one dataset. Absolute scores and `p_old` shift between labs, so
+they are not individual probabilities. The score rises up to about age 60 and then flattens: it separates young from
+older adults, it is not an age clock. Validated for skeletal muscle only; it did not detect change after 12 weeks of
+training (notebook 07).
 
 ## Design choices
 
@@ -117,10 +144,11 @@ models (no image or sequence input).
 `features.py` (leakage-safe transformers), `modeling.py` (model zoo, pipelines, CV, importance),
 `explore.py` (unsupervised), `stats.py` (associations), `motrpac.py` (rat exercise data),
 `human_exercise.py` (GSE97084 + MetaMEx loaders, random-effects meta-analysis, permutation nulls),
-`robust.py` (batch fields, cell-composition and mtDNA-share covariates).
+`robust.py` (batch fields, cell-composition and mtDNA-share covariates),
+`scoring.py` (fit / save / apply the GTEx muscle age-group scorer to new data).
 
 `scripts/`: `download_data.sh`, `gse97084_deseq2.R` (paired DESeq2), `export_web_data.py` (web page data),
-`download_motrpac_standard_da.R` (fallback export).
+`download_motrpac_standard_da.R` (fallback export), `fit_scorers.py` (refit the saved scorers in `models/`).
 
 ## Limitations
 

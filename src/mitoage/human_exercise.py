@@ -62,6 +62,32 @@ def gse97084_expression() -> tuple[pd.DataFrame, pd.DataFrame]:
     return np.log2(tpm + 1).astype("float32"), meta
 
 
+def gse164471_expression() -> tuple[pd.DataFrame, pd.DataFrame]:
+    """GSE164471 (GESTALT, Tumasian et al. 2021): vastus lateralis of 53 healthy adults aged 22-83, both sexes.
+
+    Second external cohort for the GTEx muscle scorer. Returns samples x gene symbols, log2(TPM+1) (TPM from raw
+    counts and transcript length, as for GSE97084), and a sample table with age (years), sex, and GTEx-style
+    age_group (young 20-39 / middle 40-59 / old 60-79 / 80+). Age and sex come from the column names.
+    """
+    import re
+    f = C.DATA_RAW / "external" / "gse164471" / "GSE164471_GESTALT_Muscle_ENSG_counts_annotated.csv.gz"
+    df = pd.read_csv(f)
+    counts = df.filter(like="_COUNT")
+    length_kb = df["HG19en82 Gene Length"].clip(lower=1) / 1000
+    rpk = counts.div(length_kb, axis=0)
+    tpm = rpk.div(rpk.sum(axis=0), axis=1) * 1e6
+    tpm.index = df["HG19en82 Gene Name"].astype(str)
+    tpm = tpm.groupby(level=0).sum().T
+    rows = []
+    for c in tpm.index:
+        m = re.match(r"MUSCLE_AGE(\d+)_([MF])_GROUP.*_(T\d+)_", c)
+        rows.append({"sample": c, "age": int(m.group(1)), "sex": {"M": "male", "F": "female"}[m.group(2)],
+                     "tissue_id": m.group(3)})
+    meta = pd.DataFrame(rows).set_index("sample")
+    meta["age_group"] = pd.cut(meta["age"], [19, 39, 59, 79, 120], labels=["young", "middle", "old", "80+"])
+    return np.log2(tpm + 1).astype("float32"), meta
+
+
 # ------------------------------------------------------------------ MetaMEx
 def load_metamex(kind: str) -> tuple[pd.DataFrame, pd.DataFrame]:
     """kind: training_aerobic | training_resistance | training_hit | training_combined | inactivity.
