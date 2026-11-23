@@ -1,0 +1,7 @@
+tissue,winner,runner_up,gap_mean,gap_min_over_splits,winner_first_in_splits,metric_sd_across_splits
+adipose_subcutaneous,ordinal_logistic,ridge,0.23049103235617138,0.06843677682335603,5,0.08931151881787035
+artery_tibial,ordinal_logistic,elastic_net,0.06055201567158708,-0.04461986690502062,3,0.10320072056266894
+heart_left_ventricle,ordinal_logistic,ridge,0.17634547751965232,-0.004109453469911983,4,0.1538709897600193
+lung,ordinal_logistic,ridge,0.2181727389272085,0.06497202943163138,5,0.1011351706823487
+muscle_skeletal,ordinal_logistic,elastic_net,0.36192851308398366,0.31143699026775273,5,0.036243110170977394
+skin_sun_exposed_lower_leg,ordinal_logistic,elastic_net,0.3149368684653561,0.2543478332329645,5,0.10010121383472718
