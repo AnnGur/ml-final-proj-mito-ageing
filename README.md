@@ -87,6 +87,18 @@ small explorer / guess-the-age models; open `web/index.html` in a browser.
 models with ~15k features). For a first pass set `FEATURE_SETS = ["pathways", "mito_genes"]`
 or a shorter `MODELS` list in its settings cell.
 
+## Re-run everything, and tests
+
+```bash
+bash scripts/run_all.sh            # unit tests, notebooks 01-14 (+ DESeq2 step), web data; about 3.5 hours
+FROM=09 bash scripts/run_all.sh    # resume from a later notebook
+uv run pytest -q tests              # unit tests only (seconds, no data needed)
+```
+
+The tests use small synthetic data and check that the leakage-safe transformers learn from training samples only,
+that splits never put one donor on both sides, the ordinal age model, the bootstrap, the death-type joint test and
+the scorer's input handling.
+
 ## Using the muscle age-group scorer on new data
 
 `models/` holds GTEx skeletal-muscle classifiers (young 20-39 vs old 60-79) fitted on all GTEx muscle donors
