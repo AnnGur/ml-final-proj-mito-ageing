@@ -214,7 +214,7 @@ footer { font-size: var(--step--1); color: var(--muted); border-top: 1px solid v
       <p>This is the fitted L2 logistic regression for one tissue, running in your browser. Start from a typical young or old donor, then change the pathway scores or the death type and watch the predicted probability move.</p>
     </div>
     <div class="bench">
-      <p class="caveat">Research models fit on post-mortem tissue from GTEx donors. They describe these donors and cannot say anything about a living person.</p>
+      <p class="caveat">Research models fit on post-mortem tissue from GTEx donors. In living muscle the same kind of model separates young from older groups (two external cohorts, see Robustness), but it does not predict an individual's age.</p>
       <div class="controls">
         <div class="field"><label for="ex-tissue">Tissue</label><select id="ex-tissue"></select></div>
         <div class="field"><span>Start from</span><div class="seg" id="ex-preset"><button type="button" data-v="young">Typical young donor</button><button type="button" data-v="old">Typical old donor</button></div></div>
@@ -355,8 +355,10 @@ footer { font-size: var(--step--1); color: var(--muted); border-top: 1px solid v
     <div class="ex-grid">
       <div class="stack">
         <h3>A post-mortem model on living muscle</h3>
-        <p class="note">Trained on GTEx skeletal muscle from deceased donors, applied to thigh biopsies from 52 living adults (GSE97084, ages 18–30 vs 65–80) it never saw. Living people have no death type or post-mortem RNA decay.</p>
+        <p class="note">Trained on GTEx skeletal muscle from deceased donors, applied to thigh biopsies from living adults it never saw: GSE97084 (52 people, ages 18–30 vs 65–80) and GSE164471 (53 healthy people aged 22–83, another lab and library protocol; scored 20–39 vs 60–79). Living people have no death type or post-mortem RNA decay.</p>
+        <div class="legend"><span><i class="sw" style="background:var(--accent);border-radius:50%"></i>GSE97084</span><span><i class="sw" style="background:var(--paper);border:2px solid var(--accent);border-radius:50%"></i>GSE164471</span></div>
         <div class="chart" id="chart-external"></div>
+        <p class="note" id="external-note"></p>
       </div>
       <div class="stack">
         <h3>Exercise vs ageing after adjustment</h3>
@@ -909,6 +911,7 @@ const xs = { tissue: "muscle_skeletal", week: "8w", data: "standard" };
     ["Same age pattern in ventilator and other donors", "Spearman ρ, independent donor groups", (t) => { const r = Rb.vent_split.find((x) => x.tissue === t); if (!r) return na; const v = r.spearman_vent_vs_other; return pill(v >= 0.5 ? "ok" : v >= 0.2 ? "mid" : "no", `ρ ${f2(v)}`); }],
     ["Pathways still linked to age after full adjustment", "pathways at FDR < 5%", (t) => { const r = Rb.ladder.find((x) => x.tissue === t && x.covariates === "+batch+composition+mt"); if (!r) return na; return pill(r.n_sig >= 10 ? "ok" : r.n_sig > 0 ? "mid" : "no", `${r.n_sig} of ${r.n_pathways}`); }],
     ["Works on living people", "GTEx model on GSE97084, MitoCarta genes", (t) => { if (t !== "muscle_skeletal") return na; const r = Rb.external.find((x) => x.features === "mito_genes" && !x.restandardised_in_GSE97084); return r ? pill(r.ci_low > 0.6 ? "ok" : "mid", `AUC ${f2(r.external_auc)}`) : na; }],
+    ["Works on a second living cohort", "GTEx model on GSE164471, MitoCarta genes", (t) => { if (t !== "muscle_skeletal") return na; const r = (Rb.external2 || []).find((x) => x.features === "mito_genes" && x.comparison === "20-39 vs 60-79"); return r ? pill(r.ci_low > 0.6 ? "ok" : "mid", `AUC ${f2(r.auc)}`) : na; }],
   ];
   $("#scorecard").innerHTML = `<table class="scorecard"><thead><tr><th>Check</th>${tis.map((t) => `<th>${L[t].replace(/ \(.*\)/, "")}</th>`).join("")}</tr></thead><tbody>${rows
     .map(([h, sub, f]) => `<tr><td style="white-space:normal;min-width:200px"><b style="font-weight:500">${h}</b><span class="v">${sub}</span></td>${tis.map((t) => `<td>${f(t)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
@@ -916,22 +919,37 @@ const xs = { tissue: "muscle_skeletal", week: "8w", data: "standard" };
   // external validation: AUC with 95% CI per feature set
   (function ext() {
     const FS = [["pathways", "MitoPathway scores"], ["mito_genes", "MitoCarta genes"], ["all_genes", "All expressed genes"]];
-    const items = FS.map(([k, lab]) => [lab, Rb.external.find((r) => r.features === k && !r.restandardised_in_GSE97084)]).filter((d) => d[1]);
-    const W = 520, rowH = 40, left = 170, right = 50, top = 26, H = top + items.length * rowH + 6, lo = 0.5, hi = 1;
+    const E2 = Rb.external2 || [];
+    const items = FS.map(([k, lab]) => {
+      const a = Rb.external.find((r) => r.features === k && !r.restandardised_in_GSE97084);
+      const b = E2.find((r) => r.features === k && r.comparison === "20-39 vs 60-79");
+      return [lab, [
+        a && { cohort: "GSE97084", sub: "ages 18–30 vs 65–80", auc: a.external_auc, lo: a.ci_low, hi: a.ci_high, ny: a.n_young, no: a.n_old, filled: true },
+        b && { cohort: "GSE164471", sub: "ages 20–39 vs 60–79", auc: b.auc, lo: b.ci_low, hi: b.ci_high, ny: b.n_young, no: b.n_old, filled: false },
+      ].filter(Boolean)];
+    }).filter((d) => d[1].length);
+    const W = 520, rowH = 52, left = 170, right = 50, top = 26, H = top + items.length * rowH + 6, lo = 0.5, hi = 1;
     const x = (v) => left + ((Math.max(lo, Math.min(hi, v)) - lo) / (hi - lo)) * (W - left - right);
-    const svg = svgRoot(W, H, "External validation ROC AUC with 95% confidence intervals");
+    const svg = svgRoot(W, H, "External validation ROC AUC with 95% confidence intervals in two living cohorts");
     const g = S("g", { class: "grid" }, svg);
     [0.5, 0.6, 0.7, 0.8, 0.9, 1].forEach((v) => { S("line", { x1: x(v), x2: x(v), y1: top - 8, y2: H - 2 }, g); T(svg, x(v), top - 14, v.toFixed(1), { "text-anchor": "middle", class: "t-muted t-mono", "font-size": 10 }); });
-    items.forEach(([lab, r], i) => {
-      const cy = top + i * rowH + rowH / 2;
-      T(svg, 0, cy + 4, lab, { class: "t-ink" });
-      S("line", { x1: x(r.ci_low), x2: x(r.ci_high), y1: cy, y2: cy, stroke: "var(--accent)", "stroke-width": 2 }, svg);
-      [r.ci_low, r.ci_high].forEach((v) => S("line", { x1: x(v), x2: x(v), y1: cy - 5, y2: cy + 5, stroke: "var(--accent)", "stroke-width": 2 }, svg));
-      const c = S("circle", { cx: x(r.external_auc), cy, r: 6.5, fill: "var(--accent)", stroke: "var(--paper)", "stroke-width": 2, tabindex: 0 }, svg);
-      hover(c, `<b>${lab}</b><br>External AUC ${f2(r.external_auc)} (95% CI ${f2(r.ci_low)}–${f2(r.ci_high)})<br>${r.n_young} young · ${r.n_old} older living adults`);
-      T(svg, W - right + 8, cy + 4, f2(r.external_auc), { class: "t-mono t-ink" });
+    items.forEach(([lab, cs], i) => {
+      const y0 = top + i * rowH + rowH / 2;
+      T(svg, 0, y0 + 4, lab, { class: "t-ink" });
+      cs.forEach((c, j) => {
+        const cy = y0 + (cs.length > 1 ? (j === 0 ? -9 : 9) : 0);
+        S("line", { x1: x(c.lo), x2: x(c.hi), y1: cy, y2: cy, stroke: "var(--accent)", "stroke-width": 2 }, svg);
+        [c.lo, c.hi].forEach((v) => S("line", { x1: x(v), x2: x(v), y1: cy - 4, y2: cy + 4, stroke: "var(--accent)", "stroke-width": 2 }, svg));
+        const dot = S("circle", c.filled
+          ? { cx: x(c.auc), cy, r: 6, fill: "var(--accent)", stroke: "var(--paper)", "stroke-width": 2, tabindex: 0 }
+          : { cx: x(c.auc), cy, r: 5, fill: "var(--paper)", stroke: "var(--accent)", "stroke-width": 2.5, tabindex: 0 }, svg);
+        hover(dot, `<b>${lab} · ${c.cohort}</b><br>AUC ${f2(c.auc)} (95% CI ${f2(c.lo)}–${f2(c.hi)})<br>${c.ny} young · ${c.no} older living adults, ${c.sub}`);
+        T(svg, W - right + 8, cy + 4, f2(c.auc), { class: "t-mono t-ink", "font-size": 12 });
+      });
     });
     $("#chart-external").appendChild(svg);
+    const rho = (k) => (E2.find((r) => r.features === k && r.comparison.startsWith("Spearman")) || {}).rho;
+    if (E2.length) $("#external-note").innerHTML = `The whole-transcriptome model holds in both cohorts; the mitochondrial-only models are weaker in GSE164471, whose older volunteers were unusually healthy and active and whose library protocol differs. Across all ages in GSE164471 the score correlates with age (ρ ${f2(rho("all_genes"))} all genes, ${f2(rho("mito_genes"))} MitoCarta genes) but rises only up to about 60 and then flattens: it separates young from older adults rather than acting as an age clock. Absolute scores shift between labs, so only rankings within one dataset are meaningful.`;
   })();
 
   // exercise vs ageing, before/after full adjustment

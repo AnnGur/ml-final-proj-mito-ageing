@@ -160,6 +160,9 @@ def robustness():
         "tuning_linear_wins": int(tv["family"].isin(["logreg", "svm_linear"]).sum()), "tuning_cells": int(len(tv)),
         "external": records(read("07_external_validation.csv").drop(columns=["params"]), 4),
         "training_score": records(read("07_training_model_score_change.csv"), 4),
+        # notebook 08: second living cohort (GSE164471), GTEx-scale scores only; optional
+        "external2": (None if read("08_external_gse164471.csv") is None else
+                      records(read("08_external_gse164471.csv").query("scale == 'GTEx scale'").drop(columns=["scale"]), 4)),
     }
 
 
