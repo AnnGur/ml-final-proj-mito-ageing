@@ -156,7 +156,9 @@ models (no image or sequence input).
 - Death type is strongly linked to both age and pathway scores; adjusted for, and checked within ventilator donors.
 - Cell-type composition and mitochondrial content change with age; adjusting for them removes most per-pathway
   age effects outside artery and halves the exercise-vs-ageing correlations (signs kept).
-- Heart: small young test set, inconclusive; lung and skin age effects depend on ventilator donors.
+- Heart: small young test set, inconclusive. Lung's age signal is specific to ventilator donors (a model trained on
+  ventilator donors does not transfer to other donors, notebook 06); skin's per-pathway age effects depend on them too,
+  though skin prediction transfers. Other tissues transfer well (MitoCarta genes AUC 0.77-0.98).
 - Mitochondrial pathways are co-regulated, so single exercise-vs-ageing correlations are not significant against a
   sample-level null; the evidence is the consistent direction across independent datasets (8 of 9).
 - Rat vs human, young rats vs ageing humans, gastrocnemius vs vastus lateralis; MoTrPAC n = 5 per sex and time point;
