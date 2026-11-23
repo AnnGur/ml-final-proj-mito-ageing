@@ -1,0 +1,4 @@
+approach,tested_on,metric,value,p,gtex_cv_mae
+"GTEx, consensus MitoCarta genes (n=329, chosen with GSE97084)",GSE164471,rho with age,0.25683569909427195,0.06338474723935479,7.872216512688189
+trained on GSE164471 mito genes (n=738),GSE97084,AUC old vs young,0.9775112443778112,,
+trained on GSE97084 mito genes (n=738),GSE164471,rho with age,0.6078660119041364,1.3839849547266017e-06,

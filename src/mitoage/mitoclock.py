@@ -176,11 +176,14 @@ def fit_variant(genes, norm, X, y, model="ordinal_logistic", inner_splits=3):
 def nested_cv_variant(X, y, brackets, groups, genes, norm, model="ordinal_logistic", n_splits=5, correct_bias=False):
     """Out-of-fold predictions for a gene-set / normalisation variant.
 
-    correct_bias=True also returns bias-corrected predictions. The correction (pred = a + b * age, inverted) is
-    learned only from the outer-training donors' own inner out-of-fold predictions, then applied to the test fold.
+    correct_bias=True returns (pred, corrected, residual). From the outer-training donors' own inner out-of-fold
+    predictions a line pred = a + b * age is fitted; for the test fold:
+      corrected = (pred - a) / b      inverts the compression (unbiased in age, but noise is multiplied by 1 / b)
+      residual  = pred - (a + b * age) the "age gap" used in ageing-clock work: independent of age, noise not inflated
     """
     pred = pd.Series(np.nan, index=X.index)
     corr = pd.Series(np.nan, index=X.index)
+    resid = pd.Series(np.nan, index=X.index)
     for tr, te in M.cv_splitter("classification", n_splits).split(X, brackets, groups):
         fitted, params = fit_variant(genes, norm, X.iloc[tr], y.iloc[tr], model)
         p_te = fitted.predict(X.iloc[te])
@@ -190,7 +193,8 @@ def nested_cv_variant(X, y, brackets, groups, genes, norm, model="ordinal_logist
                                       cv=KFold(3, shuffle=True, random_state=C.RANDOM_STATE))
             b, a = np.polyfit(y.iloc[tr].values, inner, 1)          # inner_pred = a + b * age
             corr.iloc[te] = (p_te - a) / b if b > 1e-3 else p_te
-    return (pred, corr) if correct_bias else pred
+            resid.iloc[te] = p_te - (a + b * y.iloc[te].values)
+    return (pred, corr, resid) if correct_bias else pred
 
 
 def bootstrap_paired(y, pred, base, groups, n_boot: int = 2000, seed: int = C.RANDOM_STATE) -> dict:
