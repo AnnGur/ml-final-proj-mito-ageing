@@ -115,7 +115,8 @@ training (notebook 07).
 - **Splits:** 20% of donors held out per tissue; model selection by 5-fold `StratifiedGroupKFold`
   grouped by donor; identical folds for every model.
 - **Baselines:** majority class and a covariates-only model (sex, death type, RIN, ischemic time).
-  The key number is the **gain over covariates** (paired, same folds), plus the same task within ventilator donors.
+  The key number is the **gain over covariates** (paired, same folds), plus the same task within ventilator donors,
+  without ventilator donors (train on ventilator, test on the rest) and with young/old matched 1:1 within each death type.
 - **Robustness:** extended covariates (centre, exonic rate, batch dates, cell-composition marker scores,
   mtDNA transcript share), nested-CV tuning, external validation on living muscle (GSE97084), and
   sample-level permutation nulls for exercise-vs-ageing correlations.

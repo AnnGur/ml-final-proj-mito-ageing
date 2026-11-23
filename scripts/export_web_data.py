@@ -163,6 +163,8 @@ def robustness():
         # notebook 06 section 4b: train on ventilator donors, test on all other donors; optional
         "vent_transfer": (None if read("06_ventilator_to_other_transfer.csv") is None else
                           records(read("06_ventilator_to_other_transfer.csv"), 4)),
+        # notebook 06 section 4c: young/old matched 1:1 within each death type; optional
+        "hardy_matched": (None if read("06_hardy_matched.csv") is None else records(read("06_hardy_matched.csv"), 4)),
         # notebook 08: second living cohort (GSE164471), GTEx-scale scores only; optional
         "external2": (None if read("08_external_gse164471.csv") is None else
                       records(read("08_external_gse164471.csv").query("scale == 'GTEx scale'").drop(columns=["scale"]), 4)),
