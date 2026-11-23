@@ -71,6 +71,8 @@ Run the notebooks in order:
 | `06_robustness_batch_composition` | Covariate ladder: + batch (centre, exonic rate, batch dates), + cell-composition marker scores, + mtDNA transcript share. Re-checks pathway associations, prediction gain, ventilator-only prediction and exercise-vs-ageing |
 | `07_tuning_and_external_validation` | Nested CV with hyperparameter and threshold tuning; GTEx muscle classifier applied to living muscle (GSE97084); does training change the model's age score |
 | `08_scorer_and_second_cohort` | Reusable saved muscle scorer (`models/`); reproduces notebook 07; second external cohort GSE164471 (ages 22-83): age-group AUC, correlation with age, by sex |
+| `09_mitochondrial_age_estimate` | Age estimate from mitochondrial genes only, all donors 20-79: ordinal logistic vs ridge, elastic net, SVR, boosting (nested CV); death-type check; compression; living muscle; driving pathways |
+| `10_mito_age_robustness` | Why the mitochondrial age transfers poorly to GSE164471 (normalisation variants, within-cohort signal, gene-trend agreement, living-trained models); bias correction and mitochondrial age gap; bootstrap CIs |
 
 Tables go to `results/tables/`, figures to `results/figures/`. Each notebook ends with a
 **Reading the results** section summarising its findings.
@@ -146,7 +148,8 @@ models (no image or sequence input).
 `explore.py` (unsupervised), `stats.py` (associations), `motrpac.py` (rat exercise data),
 `human_exercise.py` (GSE97084 + MetaMEx loaders, random-effects meta-analysis, permutation nulls),
 `robust.py` (batch fields, cell-composition and mtDNA-share covariates),
-`scoring.py` (fit / save / apply the GTEx muscle age-group scorer to new data).
+`scoring.py` (fit / save / apply the GTEx muscle age-group scorer to new data),
+`mitoclock.py` (ordinal mitochondrial age model, within-sample normalisation, bias correction, donor bootstrap).
 
 `scripts/`: `download_data.sh`, `gse97084_deseq2.R` (paired DESeq2), `export_web_data.py` (web page data),
 `download_motrpac_standard_da.R` (fallback export), `fit_scorers.py` (refit the saved scorers in `models/`).

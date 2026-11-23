@@ -370,6 +370,30 @@ footer { font-size: var(--step--1); color: var(--muted); border-top: 1px solid v
     <div class="stack col" id="robust-notes"></div>
   </section>
 
+  <section class="stack-lg" id="mitoage" hidden>
+    <div class="stack col">
+      <span class="eyebrow">Mitochondrial age</span>
+      <h2>Can mitochondria estimate age itself?</h2>
+      <p>Everything above compares young with old donors and leaves out everyone aged 40–59. Here every donor aged 20–79 is used, and age is estimated from about 1,000 mitochondrial (MitoCarta) genes alone. GTEx gives age in 10-year brackets, so the best model is an <b>ordinal</b> one: it estimates the chance of being past each bracket boundary and reports the expected age.</p>
+    </div>
+    <div class="ex-grid">
+      <div class="stack">
+        <h3>Error in years, per tissue</h3>
+        <p class="note">Average distance between estimated and true age (bracket midpoint), cross-validated. Lower is better.</p>
+        <div class="legend"><span><i class="sw" style="background:var(--paper);border:2px solid var(--muted)"></i>Guess the median bracket</span><span><i class="sw" style="background:var(--accent)"></i>Mitochondrial genes</span><span><i class="sw sq" style="background:var(--ink-2)"></i>All genes (reference)</span></div>
+        <div class="chart" id="chart-ma-err"></div>
+      </div>
+      <div class="stack">
+        <h3>Estimated vs true age</h3>
+        <div class="controls"><div class="field"><label for="ma-tissue">Tissue</label><select id="ma-tissue"></select></div></div>
+        <p class="note">Average estimate for each true age bracket. The dashed line is a perfect estimate.</p>
+        <div class="chart" id="chart-ma-cal"></div>
+      </div>
+    </div>
+    <div class="stack col" id="ma-notes"></div>
+    <details class="table-view"><summary>All models tried (mitochondrial genes, error in years)</summary><div class="scroll-x" id="table-ma"></div></details>
+  </section>
+
   <section class="stack-lg">
     <div class="stack col"><span class="eyebrow">Read with care</span><h2>Limits of the data</h2></div>
     <div class="limits">
@@ -1073,6 +1097,81 @@ const xs = { tissue: "muscle_skeletal", week: "8w", data: "standard" };
     });
     $("#chart-agree").appendChild(svg);
   })();
+})();
+
+// ---------------------------------------------------------------- mitochondrial age (notebook 09)
+(function mitoAge() {
+  const A = D.mito_age; if (!A) return;
+  $("#mitoage").hidden = false;
+  const short = (t) => L[t].replace(/ \(.*\)/, "");
+  const rows = [...A.summary].sort((a, b) => a.mae_best_mito - b.mae_best_mito);
+
+  // error per tissue: baseline (hollow), mitochondrial genes (filled), all genes (square)
+  (function err() {
+    const W = 520, rowH = 34, left = 120, right = 20, top = 26, H = top + rows.length * rowH + 6, lo = 5, hi = 10.5;
+    const x = (v) => left + ((Math.max(lo, Math.min(hi, v)) - lo) / (hi - lo)) * (W - left - right);
+    const svg = svgRoot(W, H, "Mean absolute error in years per tissue: median guess, mitochondrial genes, all genes");
+    const g = S("g", { class: "grid" }, svg);
+    [5, 6, 7, 8, 9, 10].forEach((v) => { S("line", { x1: x(v), x2: x(v), y1: top - 8, y2: H - 2 }, g); T(svg, x(v), top - 14, `${v} y`, { "text-anchor": "middle", class: "t-muted t-mono", "font-size": 10 }); });
+    rows.forEach((r, i) => {
+      const cy = top + i * rowH + rowH / 2;
+      T(svg, 0, cy + 4, short(r.tissue), { class: "t-ink", "font-size": 12 });
+      S("line", { x1: x(r.mae_best_mito), x2: x(r.mae_baseline), y1: cy, y2: cy, stroke: "var(--axis)", "stroke-width": 2 }, svg);
+      S("circle", { cx: x(r.mae_baseline), cy, r: 5, fill: "var(--paper)", stroke: "var(--muted)", "stroke-width": 2 }, svg);
+      S("rect", { x: x(r.mae_all_genes) - 4.5, y: cy - 4.5, width: 9, height: 9, rx: 1.5, fill: "var(--ink-2)", stroke: "var(--paper)", "stroke-width": 1.5 }, svg);
+      S("circle", { cx: x(r.mae_best_mito), cy, r: 6, fill: "var(--accent)", stroke: "var(--paper)", "stroke-width": 2 }, svg);
+      const hit = S("rect", { x: left, y: cy - rowH / 2, width: W - left - right, height: rowH, fill: "transparent", tabindex: 0 }, svg);
+      hover(hit, `<b>${short(r.tissue)}</b><br>Mitochondrial genes: ${f2(r.mae_best_mito)} years (ρ ${f2(r.spearman_best_mito)})<br>Guess the median: ${f2(r.mae_baseline)} years<br>All genes: ${f2(r.mae_all_genes)} years<br>Right bracket: ${Math.round(r.exact_best * 100)}% vs ${Math.round(r.exact_baseline * 100)}% for the guess`);
+    });
+    $("#chart-ma-err").appendChild(svg);
+  })();
+
+  // estimated vs true age for one tissue
+  const sel = $("#ma-tissue");
+  sel.innerHTML = rows.map((r) => `<option value="${r.tissue}">${short(r.tissue)}</option>`).join("");
+  function cal() {
+    const t = sel.value, pts = A.calib[t] || [];
+    const W = 420, H = 320, m = { l: 44, r: 14, t: 14, b: 38 }, lo = 20, hi = 80;
+    const x = (v) => m.l + ((v - lo) / (hi - lo)) * (W - m.l - m.r), y = (v) => H - m.b - ((v - lo) / (hi - lo)) * (H - m.t - m.b);
+    const svg = svgRoot(W, H, `Mean estimated age by true age bracket, ${short(t)}`);
+    const g = S("g", { class: "grid" }, svg);
+    [20, 30, 40, 50, 60, 70, 80].forEach((v) => {
+      S("line", { x1: x(v), x2: x(v), y1: m.t, y2: H - m.b }, g); S("line", { x1: m.l, x2: W - m.r, y1: y(v), y2: y(v) }, g);
+      T(svg, x(v), H - m.b + 16, v, { "text-anchor": "middle", class: "t-muted t-mono", "font-size": 10 });
+      T(svg, m.l - 8, y(v) + 4, v, { "text-anchor": "end", class: "t-muted t-mono", "font-size": 10 });
+    });
+    T(svg, (m.l + W - m.r) / 2, H - 6, "true age (bracket midpoint)", { "text-anchor": "middle", class: "t-muted", "font-size": 11 });
+    S("line", { x1: x(lo), y1: y(lo), x2: x(hi), y2: y(hi), stroke: "var(--muted)", "stroke-width": 1.5, "stroke-dasharray": "5 4" }, svg);
+    S("path", { d: pts.map((p, i) => `${i ? "L" : "M"}${x(p.age)},${y(p.pred)}`).join(""), fill: "none", stroke: "var(--accent)", "stroke-width": 2 }, svg);
+    pts.forEach((p) => {
+      const c = S("circle", { cx: x(p.age), cy: y(p.pred), r: 5.5, fill: "var(--accent)", stroke: "var(--paper)", "stroke-width": 2, tabindex: 0 }, svg);
+      hover(c, `<b>${p.age - 4.5}–${p.age + 4.5} years</b> (${p.n} donors)<br>Average estimate: ${p.pred.toFixed(1)} years`);
+    });
+    const box = $("#chart-ma-cal"); box.innerHTML = ""; box.appendChild(svg);
+  }
+  sel.addEventListener("change", cal); cal();
+
+  const best3 = rows.slice(0, 3), worst = rows.filter((r) => r.mae_baseline - r.mae_best_mito < 1);
+  const conf = A.conf, cmin = (k) => f2(Math.min(...conf.map((r) => r[k]))), cmax = (k) => f2(Math.max(...conf.map((r) => r[k])));
+  const ratio = conf.map((r) => r.age_coef_adjusted / r.age_coef_unadjusted);
+  const em = A.external.find((r) => r.features === "mito_genes" && r.model === "ordinal_logistic");
+  const ea = A.external.find((r) => r.features === "all_genes");
+  const pw = Object.values(A.pathway_mae);
+  const tp = A.top_pathways.muscle_skeletal || [];
+  const names = (arr) => arr.map((p) => pretty(p.pathway).toLowerCase()).join(", ");
+  const edge = (t, i) => { const c = A.calib[t]; const p = c[i < 0 ? c.length + i : i]; return p.pred - p.age; };
+  const rng = (v) => `${Math.round(Math.min(...v))}–${Math.round(Math.max(...v))}`;
+  $("#ma-notes").innerHTML = `
+    <p><b>It works inside GTEx in artery, muscle and skin.</b> ${best3.map((r) => `${short(r.tissue)} ${f2(r.mae_best_mito)} years vs ${f2(r.mae_baseline)} for guessing`).join(", ")}. ${worst.length ? `${worst.map((r) => short(r.tissue)).join(", ").replace(/, ([^,]*)$/, " and $1")} improve on guessing by less than a year.` : ""} Mitochondrial genes must be used directly: averaged into pathway scores they reach only ${f2(Math.min(...pw))}–${f2(Math.max(...pw))} years.</p>
+    <p><b>It is not a death-type score.</b> Sex, death type and sample quality alone are no better than guessing across all ages. The estimate still follows age within ventilator donors (ρ ${cmin("rho_ventilator")}–${cmax("rho_ventilator")}) and within everyone else (ρ ${cmin("rho_other")}–${cmax("rho_other")}), and adjusting for those covariates keeps ${Math.round(Math.min(...ratio) * 100)}–${Math.round(Math.max(...ratio) * 100)}% of its slope with age.</p>
+    <p><b>It squeezes towards the middle.</b> The order is right, but in ${best3.map((r) => short(r.tissue).toLowerCase()).join(", ")} donors in their 20s are estimated ${rng(best3.map((r) => edge(r.tissue, 0)))} years too old and those in their 70s ${rng(best3.map((r) => -edge(r.tissue, -1)))} years too young: the signal is modest, so the model hedges towards the average.</p>
+    <p><b>It does not carry over to every living cohort.</b> A GTEx muscle version separates young from older adults in GSE97084 (AUC ${f2(em.GSE97084_auc_old_vs_young)}) but barely tracks exact age in GSE164471, ages 22–83 (ρ ${f2(em.GSE164471_rho)}, not significant), where the whole-transcriptome estimate holds (ρ ${f2(ea.GSE164471_rho)}). Absolute levels shift between labs.</p>
+    <p><b>What drives it in muscle.</b> Higher in older donors: ${names(tp.filter((p) => p.coef > 0).reverse())}. Lower: ${names(tp.filter((p) => p.coef < 0))}.</p>
+    <p><b>Verdict:</b> a defensible research measure of the mitochondrial part of ageing in artery, muscle and skin, not a standalone age clock. The whole transcriptome is still 1–1.5 years more accurate.</p>`;
+
+  const MN = { median_baseline: "Guess the median", ordinal_logistic: "Ordinal logistic", ridge: "Ridge", elastic_net: "Elastic net", svr_rbf: "RBF support vectors", hist_gbm: "Gradient boosting" };
+  const mm = A.mito_models, order = ["ordinal_logistic", "ridge", "elastic_net", "svr_rbf", "hist_gbm", "median_baseline"].filter((k) => mm.models.includes(k));
+  $("#table-ma").innerHTML = table([{ h: "Model", f: (k) => MN[k] || k }, ...mm.tissues.map((t, j) => ({ h: short(t), num: true, f: (k) => f2(mm.mae[mm.models.indexOf(k)][j]) }))], order);
 })();
 
 })();

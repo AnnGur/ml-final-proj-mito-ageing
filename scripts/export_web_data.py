@@ -171,6 +171,39 @@ def robustness():
     }
 
 
+def mito_age():
+    """Notebook 09: mitochondrial age estimate (all donors 20-79). None if 09 has not been run."""
+    names = ["09_age_models_cv.csv", "09_best_mito_age_model.csv", "09_confounding_check.csv",
+             "09_external_living_muscle.csv", "09_pathway_coefficients.csv", "09_oof_predictions.csv"]
+    if any(read(n) is None for n in names):
+        return None
+    cv, best = read(names[0]), read(names[1]).rename(columns={"Unnamed: 0": "tissue"})
+    conf = read(names[2])
+    ext = read(names[3]).drop(columns=["params"], errors="ignore")
+    coefs = read(names[4]).set_index("Unnamed: 0")
+    oof = read(names[5]).set_index("Unnamed: 0")
+    age = io.load_subjects().set_index("donor")["age_mid"]
+    sample_age = pd.Series([age.get(io.donor_id(s)) for s in oof.index], index=oof.index, dtype=float)
+    calib = {}
+    for _, b in best.iterrows():
+        fs, m = b["best_mito_model"].split(" · ")
+        pred = oof[f"{b['tissue']}|{fs}|{m}"].dropna()
+        g = pd.DataFrame({"age": sample_age.loc[pred.index], "pred": pred}).groupby("age")["pred"].agg(["mean", "size"])
+        calib[b["tissue"]] = [{"age": float(a), "pred": r(v["mean"], 2), "n": int(v["size"])} for a, v in g.iterrows()]
+    top = {}
+    for t in coefs.columns:
+        c = coefs[t].dropna()
+        c = c[c.abs() > 1e-3].sort_values()
+        top[t] = [{"pathway": k, "coef": r(v, 3)} for k, v in pd.concat([c.head(4), c.tail(4)]).drop_duplicates().items()]
+    mito_models = cv[cv["features"] == "mito_genes"].pivot(index="model", columns="tissue", values="mae_years")
+    return {"summary": records(best, 4), "conf": records(conf, 4), "calib": calib, "external": records(ext, 4),
+            "top_pathways": top,
+            "mito_models": {"models": list(mito_models.index), "tissues": list(mito_models.columns),
+                            "mae": [[r(v, 2) for v in row] for row in mito_models.values]},
+            "pathway_mae": {t: r(v, 2) for t, v in cv[(cv["features"] == "pathways") & (cv["model"] != "median_baseline")]
+                            .groupby("tissue")["mae_years"].min().items()}}
+
+
 def nb02_results():
     """Notebook 02's new tables; None if 02 has not been re-run with the new sections."""
     gain, vent, hold = read("02_gain_over_covariates.csv"), read("02_cv_ventilator_only.csv"), read("02_holdout_results.csv")
@@ -248,7 +281,7 @@ def models():
 def main():
     explorer, game = models()
     data = {"labels": LABEL, "model_tissues": MODEL_TISSUES, "confounding": confounding(), "ageing": ageing(),
-            "exercise": exercise(), "nb02": nb02_results(), "human": human(), "robust": robustness(), "explorer": explorer, "game": game}
+            "exercise": exercise(), "nb02": nb02_results(), "human": human(), "robust": robustness(), "mito_age": mito_age(), "explorer": explorer, "game": game}
     OUT.parent.mkdir(exist_ok=True)
     OUT.write_text("window.MITO_DATA = " + json.dumps(data, separators=(",", ":"), allow_nan=False) + ";\n")
     print(f"wrote {OUT} ({OUT.stat().st_size / 1e6:.2f} MB) | nb02 section: {'yes' if data['nb02'] else 'pending'}")
