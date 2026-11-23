@@ -74,6 +74,7 @@ Run the notebooks in order:
 | `09_mitochondrial_age_estimate` | Age estimate from mitochondrial genes only, all donors 20-79: ordinal logistic vs ridge, elastic net, SVR, boosting (nested CV); death-type check; compression; living muscle; driving pathways |
 | `10_mito_age_robustness` | Why the mitochondrial age transfers poorly to GSE164471 (normalisation variants, within-cohort signal, gene-trend agreement, living-trained models); bias correction and mitochondrial age gap; bootstrap CIs |
 | `11_tissues_in_step` | Do a donor's tissues share their mitochondrial age gap? Pairwise correlations adjusted for death type, sample quality and technical batch; different-batch check; shared donor-level factor |
+| `12_training_and_mito_age` | Does 12 weeks of training lower mitochondrial age (GSE97084, pre/post)? GTEx-trained and living-muscle-trained mitochondrial age models, paired tests per arm and age group |
 
 Tables go to `results/tables/`, figures to `results/figures/`. Each notebook ends with a
 **Reading the results** section summarising its findings.
