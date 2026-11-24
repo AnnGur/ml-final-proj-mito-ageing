@@ -1,0 +1,295 @@
+model,study,subject,age_group,training,drug,sex,change_pct
+living (leave-one-cohort-out),GSE97084,1,older,CT,none,male,-57.090693968416055
+living (leave-one-cohort-out),GSE97084,10,young,CT,none,female,-13.641550429571774
+living (leave-one-cohort-out),GSE97084,11,young,HIIT,none,female,-4.797371038045581
+living (leave-one-cohort-out),GSE97084,13,young,RT,none,female,-53.613474127270095
+living (leave-one-cohort-out),GSE97084,14,young,CT,none,male,-54.44664766550247
+living (leave-one-cohort-out),GSE97084,15,young,RT,none,male,-45.19335324217966
+living (leave-one-cohort-out),GSE97084,16,young,RT,none,male,-7.101083194360301
+living (leave-one-cohort-out),GSE97084,17,young,HIIT,none,male,-46.71633915184074
+living (leave-one-cohort-out),GSE97084,18,young,HIIT,none,female,-0.19264011712825527
+living (leave-one-cohort-out),GSE97084,19,young,RT,none,female,-21.32335452902993
+living (leave-one-cohort-out),GSE97084,2,young,CT,none,female,-53.40434714304182
+living (leave-one-cohort-out),GSE97084,20,older,CT,none,female,-30.03488990013095
+living (leave-one-cohort-out),GSE97084,21,young,CT,none,female,-6.743062831731067
+living (leave-one-cohort-out),GSE97084,22,older,HIIT,none,female,-32.7507622564524
+living (leave-one-cohort-out),GSE97084,23,young,HIIT,none,male,-13.348995889625494
+living (leave-one-cohort-out),GSE97084,24,young,HIIT,none,male,90.67073703477715
+living (leave-one-cohort-out),GSE97084,25,young,RT,none,male,-4.288921167499897
+living (leave-one-cohort-out),GSE97084,26,young,HIIT,none,male,-16.510109231916218
+living (leave-one-cohort-out),GSE97084,28,older,RT,none,male,-57.515690084309945
+living (leave-one-cohort-out),GSE97084,29,young,RT,none,female,-14.46952304708721
+living (leave-one-cohort-out),GSE97084,3,young,RT,none,female,20.445207076062054
+living (leave-one-cohort-out),GSE97084,30,young,RT,none,male,-15.599193267934421
+living (leave-one-cohort-out),GSE97084,31,young,CT,none,male,-26.777468246294873
+living (leave-one-cohort-out),GSE97084,32,young,HIIT,none,male,-36.429720587964084
+living (leave-one-cohort-out),GSE97084,33,young,RT,none,male,-54.47769592223269
+living (leave-one-cohort-out),GSE97084,34,older,RT,none,female,-36.95984474696945
+living (leave-one-cohort-out),GSE97084,35,young,HIIT,none,female,6.042217570144654
+living (leave-one-cohort-out),GSE97084,36,young,CT,none,female,-69.49955153258821
+living (leave-one-cohort-out),GSE97084,37,older,CT,none,female,-3.7801918574554185
+living (leave-one-cohort-out),GSE97084,38,young,RT,none,male,-21.083252454011614
+living (leave-one-cohort-out),GSE97084,39,young,HIIT,none,male,7.9968292707550255
+living (leave-one-cohort-out),GSE97084,4,older,HIIT,none,male,-59.11239523999699
+living (leave-one-cohort-out),GSE97084,40,young,HIIT,none,female,18.022617981146066
+living (leave-one-cohort-out),GSE97084,41,young,CT,none,male,0.09388570609987519
+living (leave-one-cohort-out),GSE97084,42,older,HIIT,none,male,3.4498580919237862
+living (leave-one-cohort-out),GSE97084,43,older,RT,none,female,3.9243573970550623
+living (leave-one-cohort-out),GSE97084,44,older,RT,none,male,-12.605423595416845
+living (leave-one-cohort-out),GSE97084,45,older,HIIT,none,male,-27.40752536113716
+living (leave-one-cohort-out),GSE97084,46,older,CT,none,female,-66.86145976115098
+living (leave-one-cohort-out),GSE97084,47,older,HIIT,none,male,7.69256493951763
+living (leave-one-cohort-out),GSE97084,48,older,CT,none,male,-46.08055499419946
+living (leave-one-cohort-out),GSE97084,49,older,RT,none,female,-33.194147454622154
+living (leave-one-cohort-out),GSE97084,5,older,CT,none,male,-36.60922314705795
+living (leave-one-cohort-out),GSE97084,50,older,RT,none,male,-20.933116880455128
+living (leave-one-cohort-out),GSE97084,51,older,HIIT,none,male,-50.79605857631636
+living (leave-one-cohort-out),GSE97084,52,older,HIIT,none,female,-21.753178078464845
+living (leave-one-cohort-out),GSE97084,53,older,HIIT,none,female,-34.533242108156145
+living (leave-one-cohort-out),GSE97084,6,young,HIIT,none,female,54.574351924428065
+living (leave-one-cohort-out),GSE97084,7,older,CT,none,female,-53.15294747592279
+living (leave-one-cohort-out),GSE97084,8,older,RT,none,female,-30.390834043986995
+living (leave-one-cohort-out),GSE97084,9,older,RT,none,male,-81.65557798188674
+living (leave-one-cohort-out),MASTERS,M_018,older,RT,metformin,male,-13.545987815980666
+living (leave-one-cohort-out),MASTERS,M_063,older,RT,metformin,male,-43.29951185556494
+living (leave-one-cohort-out),MASTERS,M_065,older,RT,metformin,female,-18.246967932889362
+living (leave-one-cohort-out),MASTERS,M_10,older,RT,metformin,male,13.38944183364626
+living (leave-one-cohort-out),MASTERS,M_13,older,RT,metformin,male,24.41436095897147
+living (leave-one-cohort-out),MASTERS,M_14,older,RT,metformin,female,-32.452868206933104
+living (leave-one-cohort-out),MASTERS,M_157,older,RT,metformin,female,9.864185040072172
+living (leave-one-cohort-out),MASTERS,M_159,older,RT,metformin,female,-45.52265265885812
+living (leave-one-cohort-out),MASTERS,M_20,older,RT,metformin,female,-23.120673276266025
+living (leave-one-cohort-out),MASTERS,M_21,older,RT,metformin,female,9.988231263051121
+living (leave-one-cohort-out),MASTERS,M_22,older,RT,metformin,female,8.003647914352804
+living (leave-one-cohort-out),MASTERS,M_24,older,RT,metformin,male,-65.38552498878835
+living (leave-one-cohort-out),MASTERS,M_240,older,RT,metformin,female,18.915568993029286
+living (leave-one-cohort-out),MASTERS,M_25,older,RT,metformin,male,-19.964012222967018
+living (leave-one-cohort-out),MASTERS,M_30,older,RT,metformin,male,6.857320271815042
+living (leave-one-cohort-out),MASTERS,M_302,older,RT,metformin,male,-27.539242868515853
+living (leave-one-cohort-out),MASTERS,M_33,older,RT,metformin,male,15.975440864955097
+living (leave-one-cohort-out),MASTERS,M_334,older,RT,metformin,male,-28.81083363353037
+living (leave-one-cohort-out),MASTERS,M_392,older,RT,metformin,female,-42.56512126551664
+living (leave-one-cohort-out),MASTERS,M_427,older,RT,metformin,male,-44.77364312616171
+living (leave-one-cohort-out),MASTERS,M_454,older,RT,metformin,male,1.6980624333090766
+living (leave-one-cohort-out),MASTERS,M_460,older,RT,metformin,male,-37.905293215214236
+living (leave-one-cohort-out),MASTERS,M_7,older,RT,metformin,female,-22.512588410604543
+living (leave-one-cohort-out),MASTERS,P_012,older,RT,placebo,male,-15.963733569287573
+living (leave-one-cohort-out),MASTERS,P_013,older,RT,placebo,male,-17.38028338789416
+living (leave-one-cohort-out),MASTERS,P_048,older,RT,placebo,male,-20.418492216813338
+living (leave-one-cohort-out),MASTERS,P_080,older,RT,placebo,female,-64.25563216689686
+living (leave-one-cohort-out),MASTERS,P_081,older,RT,placebo,female,-45.443578967799205
+living (leave-one-cohort-out),MASTERS,P_086,older,RT,placebo,male,-22.007840930438594
+living (leave-one-cohort-out),MASTERS,P_1,older,RT,placebo,male,8.13521042856937
+living (leave-one-cohort-out),MASTERS,P_11,older,RT,placebo,female,-45.050706901217666
+living (leave-one-cohort-out),MASTERS,P_12,older,RT,placebo,female,-31.4503945405331
+living (leave-one-cohort-out),MASTERS,P_17,older,RT,placebo,male,7.490959442583381
+living (leave-one-cohort-out),MASTERS,P_18,older,RT,placebo,female,-19.019634328226907
+living (leave-one-cohort-out),MASTERS,P_26,older,RT,placebo,female,-78.07739688405422
+living (leave-one-cohort-out),MASTERS,P_27,older,RT,placebo,female,-56.11249744480251
+living (leave-one-cohort-out),MASTERS,P_284,older,RT,placebo,female,-5.3121853401729675
+living (leave-one-cohort-out),MASTERS,P_29,older,RT,placebo,male,4.099035686848454
+living (leave-one-cohort-out),MASTERS,P_31,older,RT,placebo,female,-8.607051807209618
+living (leave-one-cohort-out),MASTERS,P_36,older,RT,placebo,male,-45.44645351195846
+living (leave-one-cohort-out),MASTERS,P_37,older,RT,placebo,male,-35.01913457353607
+living (leave-one-cohort-out),MASTERS,P_38,older,RT,placebo,female,-3.249807369000601
+living (leave-one-cohort-out),MASTERS,P_394,older,RT,placebo,female,-32.59764856737955
+living (leave-one-cohort-out),MASTERS,P_410,older,RT,placebo,male,-21.912852882478333
+living (leave-one-cohort-out),MASTERS,P_412,older,RT,placebo,female,0.9898486741059791
+living (leave-one-cohort-out),MASTERS,P_413,older,RT,placebo,male,-51.4392233005199
+living (leave-one-cohort-out),MASTERS,P_464,older,RT,placebo,male,-31.43791579700861
+GTEx mitochondrial age,GSE97084,1,older,CT,none,male,-37.64884279117074
+GTEx mitochondrial age,GSE97084,10,young,CT,none,female,-26.93137513587683
+GTEx mitochondrial age,GSE97084,11,young,HIIT,none,female,-1.9673688102512894
+GTEx mitochondrial age,GSE97084,13,young,RT,none,female,-13.050888229212305
+GTEx mitochondrial age,GSE97084,14,young,CT,none,male,-8.867130365343009
+GTEx mitochondrial age,GSE97084,15,young,RT,none,male,-0.49066473800349497
+GTEx mitochondrial age,GSE97084,16,young,RT,none,male,-23.49482061719948
+GTEx mitochondrial age,GSE97084,17,young,HIIT,none,male,1.178611192277647
+GTEx mitochondrial age,GSE97084,18,young,HIIT,none,female,-7.9912335082743615
+GTEx mitochondrial age,GSE97084,19,young,RT,none,female,-4.797770742562381
+GTEx mitochondrial age,GSE97084,2,young,CT,none,female,24.756845591378124
+GTEx mitochondrial age,GSE97084,20,older,CT,none,female,-25.220223599271453
+GTEx mitochondrial age,GSE97084,21,young,CT,none,female,-23.94532658265157
+GTEx mitochondrial age,GSE97084,22,older,HIIT,none,female,-8.479478952050531
+GTEx mitochondrial age,GSE97084,23,young,HIIT,none,male,8.610915600735874
+GTEx mitochondrial age,GSE97084,24,young,HIIT,none,male,52.45146822427226
+GTEx mitochondrial age,GSE97084,25,young,RT,none,male,0.6485238611185594
+GTEx mitochondrial age,GSE97084,26,young,HIIT,none,male,-11.875603298151269
+GTEx mitochondrial age,GSE97084,28,older,RT,none,male,-63.31060246298306
+GTEx mitochondrial age,GSE97084,29,young,RT,none,female,-41.72296226549455
+GTEx mitochondrial age,GSE97084,3,young,RT,none,female,-0.886280072923009
+GTEx mitochondrial age,GSE97084,30,young,RT,none,male,2.9665814495211227
+GTEx mitochondrial age,GSE97084,31,young,CT,none,male,-15.585584779329652
+GTEx mitochondrial age,GSE97084,32,young,HIIT,none,male,-2.2388243907285283
+GTEx mitochondrial age,GSE97084,33,young,RT,none,male,-3.099310833223124
+GTEx mitochondrial age,GSE97084,34,older,RT,none,female,36.505828140849985
+GTEx mitochondrial age,GSE97084,35,young,HIIT,none,female,-4.6914027102044376
+GTEx mitochondrial age,GSE97084,36,young,CT,none,female,-49.355344802055704
+GTEx mitochondrial age,GSE97084,37,older,CT,none,female,7.7249876354928695
+GTEx mitochondrial age,GSE97084,38,young,RT,none,male,-1.3472434185450917
+GTEx mitochondrial age,GSE97084,39,young,HIIT,none,male,-21.046878848574643
+GTEx mitochondrial age,GSE97084,4,older,HIIT,none,male,-54.27936451948124
+GTEx mitochondrial age,GSE97084,40,young,HIIT,none,female,11.86847211983765
+GTEx mitochondrial age,GSE97084,41,young,CT,none,male,-25.34875590689029
+GTEx mitochondrial age,GSE97084,42,older,HIIT,none,male,32.364694324767946
+GTEx mitochondrial age,GSE97084,43,older,RT,none,female,-33.47758383841226
+GTEx mitochondrial age,GSE97084,44,older,RT,none,male,-52.14817665256271
+GTEx mitochondrial age,GSE97084,45,older,HIIT,none,male,-8.191117849162792
+GTEx mitochondrial age,GSE97084,46,older,CT,none,female,-77.99329483776083
+GTEx mitochondrial age,GSE97084,47,older,HIIT,none,male,5.727477875949789
+GTEx mitochondrial age,GSE97084,48,older,CT,none,male,-99.67334773590372
+GTEx mitochondrial age,GSE97084,49,older,RT,none,female,-76.56333727190774
+GTEx mitochondrial age,GSE97084,5,older,CT,none,male,-44.58289136951199
+GTEx mitochondrial age,GSE97084,50,older,RT,none,male,-15.903275562555178
+GTEx mitochondrial age,GSE97084,51,older,HIIT,none,male,-10.214918429991023
+GTEx mitochondrial age,GSE97084,52,older,HIIT,none,female,-24.490325097127254
+GTEx mitochondrial age,GSE97084,53,older,HIIT,none,female,4.96412559715047
+GTEx mitochondrial age,GSE97084,6,young,HIIT,none,female,1.6277149612535535
+GTEx mitochondrial age,GSE97084,7,older,CT,none,female,-65.21897451187456
+GTEx mitochondrial age,GSE97084,8,older,RT,none,female,-66.58408452888445
+GTEx mitochondrial age,GSE97084,9,older,RT,none,male,-48.64814160820351
+GTEx mitochondrial age,MASTERS,M_018,older,RT,metformin,male,-54.29972319667324
+GTEx mitochondrial age,MASTERS,M_063,older,RT,metformin,male,-73.41797467068893
+GTEx mitochondrial age,MASTERS,M_065,older,RT,metformin,female,-6.909554286260216
+GTEx mitochondrial age,MASTERS,M_10,older,RT,metformin,male,-2.924851985876342
+GTEx mitochondrial age,MASTERS,M_13,older,RT,metformin,male,40.95053101251759
+GTEx mitochondrial age,MASTERS,M_14,older,RT,metformin,female,-24.419511218108763
+GTEx mitochondrial age,MASTERS,M_157,older,RT,metformin,female,36.768952233239155
+GTEx mitochondrial age,MASTERS,M_159,older,RT,metformin,female,-68.72092089913062
+GTEx mitochondrial age,MASTERS,M_20,older,RT,metformin,female,-43.6183694076407
+GTEx mitochondrial age,MASTERS,M_21,older,RT,metformin,female,-5.781871150710389
+GTEx mitochondrial age,MASTERS,M_22,older,RT,metformin,female,-15.887460972962252
+GTEx mitochondrial age,MASTERS,M_24,older,RT,metformin,male,-82.19133962029429
+GTEx mitochondrial age,MASTERS,M_240,older,RT,metformin,female,-21.973306618657293
+GTEx mitochondrial age,MASTERS,M_25,older,RT,metformin,male,27.430947855185106
+GTEx mitochondrial age,MASTERS,M_30,older,RT,metformin,male,0.6442520624703498
+GTEx mitochondrial age,MASTERS,M_302,older,RT,metformin,male,-24.75091388475629
+GTEx mitochondrial age,MASTERS,M_33,older,RT,metformin,male,13.370817190338474
+GTEx mitochondrial age,MASTERS,M_334,older,RT,metformin,male,-38.50409209746897
+GTEx mitochondrial age,MASTERS,M_392,older,RT,metformin,female,-28.248928750592412
+GTEx mitochondrial age,MASTERS,M_427,older,RT,metformin,male,-34.351534060150016
+GTEx mitochondrial age,MASTERS,M_454,older,RT,metformin,male,-5.3137425079981515
+GTEx mitochondrial age,MASTERS,M_460,older,RT,metformin,male,-86.64189953000788
+GTEx mitochondrial age,MASTERS,M_7,older,RT,metformin,female,-70.45639112239674
+GTEx mitochondrial age,MASTERS,P_012,older,RT,placebo,male,-22.888711150139365
+GTEx mitochondrial age,MASTERS,P_013,older,RT,placebo,male,-53.98519426345493
+GTEx mitochondrial age,MASTERS,P_048,older,RT,placebo,male,-14.834504922424024
+GTEx mitochondrial age,MASTERS,P_080,older,RT,placebo,female,-68.57534037288879
+GTEx mitochondrial age,MASTERS,P_081,older,RT,placebo,female,-56.189268439355786
+GTEx mitochondrial age,MASTERS,P_086,older,RT,placebo,male,-25.090694985948
+GTEx mitochondrial age,MASTERS,P_1,older,RT,placebo,male,2.7017826305776858
+GTEx mitochondrial age,MASTERS,P_11,older,RT,placebo,female,-45.459646504798236
+GTEx mitochondrial age,MASTERS,P_12,older,RT,placebo,female,-42.54103857763523
+GTEx mitochondrial age,MASTERS,P_17,older,RT,placebo,male,-84.43715201881768
+GTEx mitochondrial age,MASTERS,P_18,older,RT,placebo,female,-28.221275989381756
+GTEx mitochondrial age,MASTERS,P_26,older,RT,placebo,female,-37.05672528976573
+GTEx mitochondrial age,MASTERS,P_27,older,RT,placebo,female,-14.115001677127866
+GTEx mitochondrial age,MASTERS,P_284,older,RT,placebo,female,-6.516160943376618
+GTEx mitochondrial age,MASTERS,P_29,older,RT,placebo,male,-11.47192917482324
+GTEx mitochondrial age,MASTERS,P_31,older,RT,placebo,female,2.817580915732904
+GTEx mitochondrial age,MASTERS,P_36,older,RT,placebo,male,-42.16546332852053
+GTEx mitochondrial age,MASTERS,P_37,older,RT,placebo,male,25.761783719536318
+GTEx mitochondrial age,MASTERS,P_38,older,RT,placebo,female,-8.343604485629072
+GTEx mitochondrial age,MASTERS,P_394,older,RT,placebo,female,-45.036383210354856
+GTEx mitochondrial age,MASTERS,P_410,older,RT,placebo,male,-57.15459797495469
+GTEx mitochondrial age,MASTERS,P_412,older,RT,placebo,female,-35.99972714452959
+GTEx mitochondrial age,MASTERS,P_413,older,RT,placebo,male,-49.61476990381661
+GTEx mitochondrial age,MASTERS,P_464,older,RT,placebo,male,-19.156120120955816
+"GTEx, amount-blind",GSE97084,1,older,CT,none,male,-18.133769235432126
+"GTEx, amount-blind",GSE97084,10,young,CT,none,female,-39.99677336872309
+"GTEx, amount-blind",GSE97084,11,young,HIIT,none,female,-2.446423875577674
+"GTEx, amount-blind",GSE97084,13,young,RT,none,female,-19.58823458536617
+"GTEx, amount-blind",GSE97084,14,young,CT,none,male,-14.344197658077162
+"GTEx, amount-blind",GSE97084,15,young,RT,none,male,-0.5334290402434753
+"GTEx, amount-blind",GSE97084,16,young,RT,none,male,-20.788969387718495
+"GTEx, amount-blind",GSE97084,17,young,HIIT,none,male,0.2629532976232818
+"GTEx, amount-blind",GSE97084,18,young,HIIT,none,female,-9.750411638322092
+"GTEx, amount-blind",GSE97084,19,young,RT,none,female,-5.736299811997112
+"GTEx, amount-blind",GSE97084,2,young,CT,none,female,6.58380427917742
+"GTEx, amount-blind",GSE97084,20,older,CT,none,female,28.161266444786005
+"GTEx, amount-blind",GSE97084,21,young,CT,none,female,-35.7390299293837
+"GTEx, amount-blind",GSE97084,22,older,HIIT,none,female,-20.228157776533827
+"GTEx, amount-blind",GSE97084,23,young,HIIT,none,male,19.75588322904892
+"GTEx, amount-blind",GSE97084,24,young,HIIT,none,male,77.68286960414954
+"GTEx, amount-blind",GSE97084,25,young,RT,none,male,1.413098918901469
+"GTEx, amount-blind",GSE97084,26,young,HIIT,none,male,-19.926596595534033
+"GTEx, amount-blind",GSE97084,28,older,RT,none,male,-80.833510098844
+"GTEx, amount-blind",GSE97084,29,young,RT,none,female,-68.86370640160331
+"GTEx, amount-blind",GSE97084,3,young,RT,none,female,-1.2190757328347888
+"GTEx, amount-blind",GSE97084,30,young,RT,none,male,5.239415239915971
+"GTEx, amount-blind",GSE97084,31,young,CT,none,male,-13.607200065703623
+"GTEx, amount-blind",GSE97084,32,young,HIIT,none,male,6.020529105842986
+"GTEx, amount-blind",GSE97084,33,young,RT,none,male,-3.791981804251877
+"GTEx, amount-blind",GSE97084,34,older,RT,none,female,19.913384908868696
+"GTEx, amount-blind",GSE97084,35,young,HIIT,none,female,-10.663005934083705
+"GTEx, amount-blind",GSE97084,36,young,CT,none,female,-72.4956475977089
+"GTEx, amount-blind",GSE97084,37,older,CT,none,female,10.95164938927831
+"GTEx, amount-blind",GSE97084,38,young,RT,none,male,-0.3989813784400736
+"GTEx, amount-blind",GSE97084,39,young,HIIT,none,male,-24.498194311254938
+"GTEx, amount-blind",GSE97084,4,older,HIIT,none,male,-32.48302354268421
+"GTEx, amount-blind",GSE97084,40,young,HIIT,none,female,22.61122912125406
+"GTEx, amount-blind",GSE97084,41,young,CT,none,male,0.06498807624630831
+"GTEx, amount-blind",GSE97084,42,older,HIIT,none,male,49.09786508701065
+"GTEx, amount-blind",GSE97084,43,older,RT,none,female,-20.854606906569582
+"GTEx, amount-blind",GSE97084,44,older,RT,none,male,-44.17761415951717
+"GTEx, amount-blind",GSE97084,45,older,HIIT,none,male,-4.5890475977774265
+"GTEx, amount-blind",GSE97084,46,older,CT,none,female,-57.24320324550056
+"GTEx, amount-blind",GSE97084,47,older,HIIT,none,male,6.99846750543972
+"GTEx, amount-blind",GSE97084,48,older,CT,none,male,-122.46895184992795
+"GTEx, amount-blind",GSE97084,49,older,RT,none,female,-70.04246269269696
+"GTEx, amount-blind",GSE97084,5,older,CT,none,male,-22.090990233489023
+"GTEx, amount-blind",GSE97084,50,older,RT,none,male,-7.499317900421586
+"GTEx, amount-blind",GSE97084,51,older,HIIT,none,male,-7.145408597979196
+"GTEx, amount-blind",GSE97084,52,older,HIIT,none,female,-8.484869754695227
+"GTEx, amount-blind",GSE97084,53,older,HIIT,none,female,-9.611143438097645
+"GTEx, amount-blind",GSE97084,6,young,HIIT,none,female,-2.6462085472683388
+"GTEx, amount-blind",GSE97084,7,older,CT,none,female,-33.943821187780465
+"GTEx, amount-blind",GSE97084,8,older,RT,none,female,-55.37981740668743
+"GTEx, amount-blind",GSE97084,9,older,RT,none,male,-36.82394391913773
+"GTEx, amount-blind",MASTERS,M_018,older,RT,metformin,male,-55.39000238089487
+"GTEx, amount-blind",MASTERS,M_063,older,RT,metformin,male,-85.86316973338819
+"GTEx, amount-blind",MASTERS,M_065,older,RT,metformin,female,-4.491277657965561
+"GTEx, amount-blind",MASTERS,M_10,older,RT,metformin,male,-1.6941418830911699
+"GTEx, amount-blind",MASTERS,M_13,older,RT,metformin,male,55.20718243990634
+"GTEx, amount-blind",MASTERS,M_14,older,RT,metformin,female,-39.854885644021635
+"GTEx, amount-blind",MASTERS,M_157,older,RT,metformin,female,33.99986584162861
+"GTEx, amount-blind",MASTERS,M_159,older,RT,metformin,female,-65.14014780452436
+"GTEx, amount-blind",MASTERS,M_20,older,RT,metformin,female,-46.26472198004391
+"GTEx, amount-blind",MASTERS,M_21,older,RT,metformin,female,-2.4325206258145173
+"GTEx, amount-blind",MASTERS,M_22,older,RT,metformin,female,-18.684432641871734
+"GTEx, amount-blind",MASTERS,M_24,older,RT,metformin,male,-72.1847524633272
+"GTEx, amount-blind",MASTERS,M_240,older,RT,metformin,female,-17.781624256180795
+"GTEx, amount-blind",MASTERS,M_25,older,RT,metformin,male,31.805093784824287
+"GTEx, amount-blind",MASTERS,M_30,older,RT,metformin,male,3.5001697210223077
+"GTEx, amount-blind",MASTERS,M_302,older,RT,metformin,male,-14.01792880087824
+"GTEx, amount-blind",MASTERS,M_33,older,RT,metformin,male,27.40938021812493
+"GTEx, amount-blind",MASTERS,M_334,older,RT,metformin,male,-35.43711448193144
+"GTEx, amount-blind",MASTERS,M_392,older,RT,metformin,female,-23.24661258447157
+"GTEx, amount-blind",MASTERS,M_427,older,RT,metformin,male,-27.143180360735766
+"GTEx, amount-blind",MASTERS,M_454,older,RT,metformin,male,-0.04009652184647756
+"GTEx, amount-blind",MASTERS,M_460,older,RT,metformin,male,-82.57066611683155
+"GTEx, amount-blind",MASTERS,M_7,older,RT,metformin,female,-81.78196936643866
+"GTEx, amount-blind",MASTERS,P_012,older,RT,placebo,male,-22.180605648193954
+"GTEx, amount-blind",MASTERS,P_013,older,RT,placebo,male,-59.948981247018615
+"GTEx, amount-blind",MASTERS,P_048,older,RT,placebo,male,-9.128054139422044
+"GTEx, amount-blind",MASTERS,P_080,older,RT,placebo,female,-72.16773450074207
+"GTEx, amount-blind",MASTERS,P_081,older,RT,placebo,female,-51.54496465637862
+"GTEx, amount-blind",MASTERS,P_086,older,RT,placebo,male,-16.17593602262091
+"GTEx, amount-blind",MASTERS,P_1,older,RT,placebo,male,2.1991586333585182
+"GTEx, amount-blind",MASTERS,P_11,older,RT,placebo,female,-39.31604596771873
+"GTEx, amount-blind",MASTERS,P_12,older,RT,placebo,female,-24.749905799077656
+"GTEx, amount-blind",MASTERS,P_17,older,RT,placebo,male,-90.36220569638199
+"GTEx, amount-blind",MASTERS,P_18,older,RT,placebo,female,-23.365964525255027
+"GTEx, amount-blind",MASTERS,P_26,older,RT,placebo,female,-22.662639692197583
+"GTEx, amount-blind",MASTERS,P_27,older,RT,placebo,female,-9.07628578159251
+"GTEx, amount-blind",MASTERS,P_284,older,RT,placebo,female,-9.464809913876827
+"GTEx, amount-blind",MASTERS,P_29,older,RT,placebo,male,-5.997343228480712
+"GTEx, amount-blind",MASTERS,P_31,older,RT,placebo,female,5.916718347894485
+"GTEx, amount-blind",MASTERS,P_36,older,RT,placebo,male,-43.13943340605462
+"GTEx, amount-blind",MASTERS,P_37,older,RT,placebo,male,32.28302170697877
+"GTEx, amount-blind",MASTERS,P_38,older,RT,placebo,female,-4.4887193878449265
+"GTEx, amount-blind",MASTERS,P_394,older,RT,placebo,female,-27.50628797056178
+"GTEx, amount-blind",MASTERS,P_410,older,RT,placebo,male,-49.39634672541584
+"GTEx, amount-blind",MASTERS,P_412,older,RT,placebo,female,-25.45905449047906
+"GTEx, amount-blind",MASTERS,P_413,older,RT,placebo,male,-35.1145704412985
+"GTEx, amount-blind",MASTERS,P_464,older,RT,placebo,male,-15.835581617492986

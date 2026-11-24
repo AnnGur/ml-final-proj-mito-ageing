@@ -91,6 +91,13 @@ for k in training_aerobic training_resistance training_hit training_combined ina
 done
 echo "Then run (needs R + DESeq2):  Rscript scripts/gse97084_deseq2.R"
 
+echo "== MoTrPAC per-animal muscle RNA-seq + phenotypes (notebook 18) =="
+PA=data/raw/motrpac/per_animal; mkdir -p "$PA"
+for obj in TRNSCRPT_SKMGN_NORM_DATA TRNSCRPT_SKMVL_NORM_DATA PHENO TRNSCRPT_META; do
+  fetch "$GH_RAW/$obj.rda" "$PA/$obj.rda" || true
+  if [[ -s "$PA/$obj.rda" ]] && head -c 40 "$PA/$obj.rda" | grep -q "git-lfs"; then rm -f "$PA/$obj.rda"; fetch "$GH_LFS/$obj.rda" "$PA/$obj.rda"; fi
+done
+
 echo "== Interventions: MASTERS (GSE157585) and nicotinamide riboside (GSE133261), notebook 16 =="
 mkdir -p data/raw/interventions/gse157585 data/raw/interventions/gse133261
 G1=https://ftp.ncbi.nlm.nih.gov/geo/series/GSE157nnn/GSE157585

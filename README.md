@@ -41,7 +41,7 @@ Final project, KSE · Machine Learning for Bioinformatics.
 - The GTEx muscle classifier works on living biopsies from two independent cohorts: all genes AUC 0.95–1.00,
   MitoCarta genes 0.82–0.98.
 
-**Mitochondrial age (notebooks 09–16).**
+**Mitochondrial age (notebooks 09–18).**
 - An ordinal model on about 1,000 MitoCarta genes estimates age from 20 to 79 better than guessing:
   - artery 6.7 years error (3.1 better, 95% CI 2.4–3.8);
   - muscle 7.5 (2.2 better);
@@ -60,6 +60,15 @@ Final project, KSE · Machine Learning for Bioinformatics.
   significant), and an NAD⁺ precursor (nicotinamide riboside) changes nothing.
 - A third living cohort (MASTERS: 21 young vs 36 older adults) confirms the models: mitochondrial age and the MitoCarta
   classifier separate them at AUC 1.00.
+- A **living-muscle model trained across cohorts** transfers far better than GTEx: leave-one-cohort-out AUC 0.91–1.00,
+  and ρ 0.67 with exact age in GSE164471 (GTEx model 0.41). Saved as `models/living_muscle_mito_combined.joblib`.
+- **Pooled across both training studies**, older adults' mitochondrial age fell by 30% of the older−young gap (95% CI
+  22–37%, no heterogeneity), more than in young adults and less with HIIT; sex made no difference (notebook 17).
+- **Metformin** pushes the mitochondrial programme against the training response and towards the ageing direction
+  (ρ −0.68 and +0.67 across pathways, permutation p = 0.04 and 0.003), although no single pathway stands out.
+- **Rats with a sedentary control group** (MoTrPAC per-animal data): the human living-muscle model scores trained rats
+  as younger than sedentary controls in both leg muscles (vastus lateralis d −0.83, FDR 0.008; 8 weeks d −1.0 to −1.3).
+  This is the project's only test against an untrained control (notebook 18).
 - A person's tissues share their mitochondrial age gap (ρ about 0.2 after adjusting for death type, sample quality
   and batch; one shared factor carries 37.5% of the variance vs 23% by chance).
 - Men and women show the same mitochondrial ageing pattern.
@@ -98,6 +107,8 @@ skeletal-muscle exercise datasets:
   biopsies from 52 young (18-30) and older (65-80) adults before/after 12 weeks of HIIT, resistance or combined training.
 - `data/raw/human_exercise/metamex/`: **MetaMEx** (Pillon et al. 2020) per-study statistics for aerobic and
   resistance training and inactivity.
+- `data/raw/motrpac/per_animal/`: MoTrPAC per-animal normalised RNA-seq of gastrocnemius and vastus lateralis, plus
+  phenotypes (notebook 18).
 - `data/raw/interventions/`: GEO **GSE157585** (MASTERS trial: older adults, 14 weeks resistance training with
   metformin or placebo, plus 21 young adults) and **GSE133261** (nicotinamide riboside vs placebo crossover, 12 older
   men), notebook 16.
@@ -138,6 +149,8 @@ Run the notebooks in order:
 | `14_repeated_splits` | Stability of model rankings over 5 random CV splits: mitochondrial age models and young-vs-old classifiers (linear vs random forest / LightGBM) |
 | `15_mito_age_adjustment` | Mitochondrial age vs batch, cell composition and mtDNA share (adjustment ladder, gain over extended covariates); is the training effect just more mitochondria (amount-blind models)? |
 | `16_interventions_metformin_nr` | Every model on every sample of two more studies: MASTERS (GSE157585, older adults' resistance training ± metformin, plus young adults) and nicotinamide riboside vs placebo (GSE133261); third young-vs-old validation; replication of the training effect; pathway signatures vs ageing |
+| `17_pooled_training_living_model` | Living-muscle mitochondrial model across three cohorts (leave-one-cohort-out); both training studies pooled (meta-analysis, effect moderators); metformin vs placebo at pathway level |
+| `18_rat_training_vs_sedentary` | MoTrPAC per-animal muscle (gastrocnemius, vastus lateralis): trained vs sedentary control rats scored with the human living-muscle model; dose-response |
 
 Tables go to `results/tables/`, figures to `results/figures/`. Each notebook ends with a
 **Reading the results** section summarising its findings.
@@ -152,7 +165,7 @@ or a shorter `MODELS` list in its settings cell.
 ## Re-run everything, and tests
 
 ```bash
-bash scripts/run_all.sh            # unit tests, notebooks 01-16 (+ DESeq2 step), web data; about 3.5 hours
+bash scripts/run_all.sh            # unit tests, notebooks 01-18 (+ DESeq2 step), web data; about 3.5 hours
 FROM=09 bash scripts/run_all.sh    # resume from a later notebook
 uv run pytest -q tests              # unit tests only (seconds, no data needed)
 ```
@@ -243,7 +256,11 @@ models (no image or sequence input).
 
 `scripts/`: `download_data.sh`, `gse97084_deseq2.R` (paired DESeq2), `export_web_data.py` (web page data),
 `download_motrpac_standard_da.R` (fallback export), `fit_scorers.py` (refit the saved scorers in `models/`),
-`run_all.sh` (tests + all notebooks + web data). `tests/`: unit tests (pytest).
+`run_all.sh` (tests + all notebooks + web data). `tests/`: unit tests (pytest), run on every push by GitHub
+Actions (`.github/workflows/tests.yml`).
+
+**Not used:** CALERIE calorie-restriction muscle RNA-seq. The summary files on Dryad (doi:10.5061/dryad.pzgmsbcxh,
+547 MB) cannot be downloaded by script; they would need a manual browser download.
 
 ## Limitations
 
@@ -260,8 +277,8 @@ models (no image or sequence input).
   human training arms n = 7-11.
 - Mitochondrial age is compressed towards the middle (about 0.3 estimated years per true year); its absolute level
   shifts between labs, and GTEx's mitochondrial ageing pattern only partly matches living muscle (notebook 10).
-- The training effect on mitochondrial age comes from two studies (GSE97084, MASTERS), neither with an untrained
-  control group (repeat biopsies without intervention in the NR study did not lower it);
+- The human training effect comes from two studies (GSE97084, MASTERS), neither with an untrained control group;
+  the controlled evidence comes from young rats scored with a human model (notebook 18);
   "younger" describes the muscle's mitochondrial programme, not the person.
 - The shared mitochondrial age gap across tissues may be a donor-level mitochondrial state (fitness, body composition,
   agonal duration) rather than a rate of ageing; open-access GTEx cannot separate them.
