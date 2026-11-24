@@ -1,7 +1,7 @@
 # Mitochondrial ageing signatures in human tissues, and how exercise relates to them
 
 *Final project · Machine Learning for Bioinformatics, KSE. Code, notebooks and all result tables:
-this repository (`notebooks/01`–`21`, `results/`). Interactive summary: `web/index.html`.*
+this repository (`notebooks/01`–`22`, `results/`). Interactive summary: `web/index.html`.*
 
 ## Abstract
 
@@ -33,7 +33,8 @@ nothing. In rats with a sedentary control group, the same human model scores tra
 within GTEx and do not transfer to living people, so the estimate ranks people and tracks change rather than giving
 an individual age. Sarcopenic older men look older in only one of four cohorts (pooled d = 0.45, p = 0.08). Bed rest
 raises mitochondrial age within days, and exercise during bed rest prevented the rise in a controlled study
-(7.6 years between arms).
+(7.6 years between arms). A fibre-type check leaves the ageing separation and the training effect intact (pooled
+−31% raw, −29% fibre-adjusted).
 
 **Systemic component.** A donor's tissues deviate from their age-expected mitochondrial profile together (ρ ≈ 0.2
 after adjustment for death type, sample quality and batch). Men and women show the same mitochondrial ageing pattern.
@@ -108,6 +109,11 @@ expression features over a covariates-only model on the same folds. Four further
 **Exercise comparison.** Each signature is reduced to the median log fold-change per MitoPathway and compared with the
 GTEx muscle ageing direction by Spearman ρ across pathways. Rat genes are mapped to human orthologs. GSE97084 was
 analysed with paired DESeq2 per arm and age group; MetaMEx with a random-effects meta-analysis.
+
+**Fibre type.** A within-sample fibre-type score (type I minus type II marker expression) is added to every
+contrast: as a covariate for group comparisons, and for before/after comparisons by regressing each person's change
+on their fibre-score change (intercept = adjusted effect). All contrasts are summarised as standardised effects
+with bootstrap intervals (evidence map).
 
 **Calibrated ranges.** Split conformal prediction on the ordinal model's bracket probabilities, nested in the
 donor-grouped CV (a quarter of each training fold calibrates). Four set constructions: uncalibrated, probability
@@ -365,7 +371,46 @@ and GSE186045 (35 days; randomised to bed rest only, 6 people, or bed rest with 
 
 ![Bed rest and mitochondrial age](../results/figures/21_bed_rest_effects.png)
 
-### 4.12 A person's tissues move together
+### 4.12 Fibre type, and every study on one scale
+
+**Is it fibre type?** Slow (type I) muscle fibres are packed with mitochondria; fast (type II) fibres have fewer.
+Ageing loses type II fibres, training and disuse shift the mix, and sarcopenia changes it. A shift in the fibre mix
+alone would move every mitochondrial score without any change inside the fibres. Notebook 22 adds a fibre-type score to
+every dataset: the mean log expression of type I markers (MYH7, TNNT1, TNNI1, TNNC1, MYL3, MYL2) minus that of type II
+markers (MYH2, MYH1, MYH4, TNNT3, TNNI2, TNNC2, MYL1, MYLPF, ACTN3). It is a within-sample difference, so it does not
+depend on a laboratory's scale.
+
+How each contrast was adjusted:
+- **Before/after contrasts:** each person's change in score is regressed on their change in fibre score. The
+  intercept, the change expected with no fibre shift, is the adjusted effect.
+- **Group contrasts:** the fibre score is added as a covariate.
+
+Results:
+- **The fibre mix changes with age as expected.** Older adults have relatively more type I transcripts in three of
+  five living cohorts (d 0.7–1.3). In GTEx muscle the fibre score is unrelated to age and to the mitochondrial age
+  estimate (ρ 0.00), and adjusting for it keeps 100% of the age slope.
+- **The ageing signal is not fibre type.** Removing the fibre score within each living cohort leaves the living
+  model's older-vs-young AUC at 0.85–1.00 (raw 0.91–1.00).
+- **The training effect is not fibre type.** Training barely shifts the fibre score. Adjusted effects keep 83–101% of
+  their size in older adults. The **pooled effect in older adults is −31% of the older−young gap raw and −29%
+  fibre-adjusted** (95% CI −37% to −21%). The rat result keeps 90–102%.
+- **Bed rest is partly fibre type.** Bed rest shifts muscle towards fast fibres (older −0.8 SD, p = 0.005; young −1.4
+  SD, p = 0.01), the known slow-to-fast shift of disuse. In older adults, the 5-day rise on the living model keeps 79%
+  (p = 0.014). In young adults it falls to 32% on the living model but not on the GTEx model. So the direction holds,
+  but part of the short-term effect is a change in fibre mix.
+
+**Evidence map.** Every contrast on one scale: a standardised effect (dz for before/after, d for groups) with a 95%
+bootstrap interval, positive = older-looking. Each study is scored by models that never saw it.
+- All training rows point younger: three human studies and two rat muscles.
+- All bed-rest rows without exercise point older.
+- Nicotinamide riboside sits at zero; metformin sits between placebo and no effect.
+- Sarcopenia is positive in one of four cohorts.
+
+Fibre-adjusted estimates sit close to the raw ones, except in short-term bed rest.
+
+![Evidence map](../results/figures/22_evidence_map.png)
+
+### 4.13 A person's tissues move together
 Each tissue's mitochondrial age gap was adjusted for sex, death type, RIN, ischemic time, collection centre, exonic rate
 and batch dates.
 - Gaps still correlate between tissues of the same donor: muscle–artery ρ 0.24, artery–skin 0.24, muscle–skin 0.23
@@ -378,7 +423,7 @@ donor-level mitochondrial state, not only a rate of ageing.
 
 ![Mitochondrial age gap between tissues](../results/figures/11_tissue_gap_correlation.png)
 
-### 4.13 Men and women
+### 4.14 Men and women
 Per-gene mitochondrial age trends agree between the sexes (ρ 0.76–0.86) as well as two random groups of men of the
 same size agree (0.67–0.85). Sex-specific models never beat the pooled model, and accuracy is similar for both sexes.
 
@@ -428,6 +473,8 @@ same size agree (0.67–0.85). Sex-specific models never beat the pooled model, 
   - the GTEx pattern only partly matches living muscle.
 - **Training effect:** two human studies (7–11 and 23–24 people per arm), neither with an untrained control group.
   The controlled evidence comes from young rats scored with a human model (5 per sex per group, ortholog-mapped).
+- **Fibre type** is measured with a marker score, a coarse proxy for fibre proportions. Single-nucleus deconvolution
+  would be a stronger test.
 - **Bed rest and sarcopenia:** 6–19 people per bed-rest group and 4–24 sarcopenic people per cohort; most bed-rest
   FDRs are 0.02–0.15, and one bed-rest dataset has coding-gene TPM only (changes within a person are unaffected).
 - **CALERIE** (calorie restriction) could not be included. Its public release has only per-gene summaries pooled over both trial arms. Per-sample data
@@ -450,15 +497,17 @@ same size agree (0.67–0.85). Sex-specific models never beat the pooled model, 
    older adults, 12 weeks of training shifted mitochondrial age about a third of the way towards young adults. The
    shift is in the programme's composition, not just more mitochondria. It replicated in an independent trial (pooled
    −30%) and against a sedentary control in rats. Metformin pushes against it; an NAD⁺ precursor did not reproduce it.
-   Bed rest moves it the other way, and exercise during bed rest prevented that.
+   Bed rest moves it the other way, and exercise during bed rest prevented that. The training shift is not a change in
+   fibre-type mix (−29% after adjustment); part of the short-term bed-rest effect is.
 4. The estimate is for ranking people within a cohort and following change within a person. Calibrated individual
    ranges are wide and do not survive a change of laboratory, and it is not a reliable marker of sarcopenia.
 
 ## 8. Reproducibility
 
-`bash scripts/download_data.sh`, then `bash scripts/run_all.sh` re-runs the unit tests, notebooks 01–21 (with the
+`bash scripts/download_data.sh`, then `bash scripts/run_all.sh` re-runs the unit tests, notebooks 01–22 (with the
 GSE97084 DESeq2 step) and the web page data, in about 3.5 hours. Each notebook ends with a "Reading the results"
-section. All numbers in this report come from `results/tables/`.
+section. All numbers in this report come from `results/tables/`; `scripts/check_numbers.py` checks the key
+quoted numbers against those tables.
 
 ## References
 

@@ -75,7 +75,7 @@ Final project, KSE · Machine Learning for Bioinformatics.
   and batch; one shared factor carries 37.5% of the variance vs 23% by chance).
 - Men and women show the same mitochondrial ageing pattern.
 
-**Precision, clinical value and inactivity (notebooks 19–21).**
+**Precision, clinical value and inactivity (notebooks 19–22).**
 - **Calibrated age ranges (conformal prediction).** Within GTEx, calibrated 90% ranges contain the true bracket for
   90–92% of donors, while the model's own probabilities manage only 73–86%. The honest ranges are wide (about 3.5 of
   6 brackets), and they do not transfer to living people: coverage is 18–62%, and recalibrating or training on living
@@ -89,6 +89,11 @@ Final project, KSE · Machine Learning for Bioinformatics.
   older−young gap (living model, FDR 0.02). In a controlled 35-day study, bed rest alone raised it and bed rest with exercise lowered it;
   the arms differ by about 8 years on the GTEx models (p = 0.01–0.02, FDR 0.09). This mirrors training, also in the
   amount-blind model.
+- **Not fibre type (notebook 22).** Slow (type I) fibres carry more mitochondria than fast ones, and the fibre mix
+  shifts with age, training and disuse. Adding a fibre-type score barely changes the ageing separation or the
+  training effect: the pooled effect in older adults is −31% of the older−young gap raw and −29% fibre-adjusted.
+  Part of the short-term bed-rest effect is the known shift to fast fibres. An **evidence map** puts every study on
+  one scale: all training rows point younger, all bed-rest rows without exercise point older.
 
 All results are associations in open-access data with age in 10-year brackets; see Limitations.
 
@@ -176,6 +181,7 @@ Run the notebooks in order:
 | `19_conformal_age_ranges` | Conformal prediction: calibrated age-bracket ranges per person (four methods, nested CV, coverage per bracket); transfer to five living cohorts; recalibration on living data |
 | `20_sarcopenia_and_function` | Four sarcopenia cohorts: sarcopenic vs healthy (age-adjusted, meta-analysis), low mass vs low function, strength and walking, leave-one-cohort-out classification, pathway signatures vs ageing |
 | `21_bed_rest_inactivity` | 5-day bed rest (young, older; muscle-loss susceptibility) and 35-day bed rest with or without exercise: per-person change in mitochondrial age, pathway signatures |
+| `22_fibre_type_and_evidence_map` | Fibre-type score (type I vs type II markers) in every dataset; ageing, training, rats, bed rest and sarcopenia with and without it; pooled training effect fibre-adjusted; evidence map of all contrasts on one standardised scale |
 
 Tables go to `results/tables/`, figures to `results/figures/`. Each notebook ends with a
 **Reading the results** section summarising its findings.
@@ -190,7 +196,7 @@ or a shorter `MODELS` list in its settings cell.
 ## Re-run everything, and tests
 
 ```bash
-bash scripts/run_all.sh            # unit tests, notebooks 01-21 (+ DESeq2 step), web data; about 3.5 hours
+bash scripts/run_all.sh            # unit tests, notebooks 01-22 (+ DESeq2 step), web data, number check; about 3.5 hours
 FROM=09 bash scripts/run_all.sh    # resume from a later notebook
 uv run pytest -q tests              # unit tests only (seconds, no data needed)
 ```
@@ -282,7 +288,8 @@ models (no image or sequence input).
 
 `scripts/`: `download_data.sh`, `gse97084_deseq2.R` (paired DESeq2), `export_web_data.py` (web page data),
 `download_motrpac_standard_da.R` (fallback export), `fit_scorers.py` (refit the saved scorers in `models/`),
-`run_all.sh` (tests + all notebooks + web data). `tests/`: unit tests (pytest), run on every push by GitHub
+`run_all.sh` (tests + all notebooks + web data + number check), `check_numbers.py` (checks that key numbers quoted
+in this README and the report match `results/tables/`). `tests/`: unit tests (pytest), run on every push by GitHub
 Actions (`.github/workflows/tests.yml`).
 
 **Not used:** CALERIE calorie-restriction muscle RNA-seq. The public Dryad release (doi:10.5061/dryad.pzgmsbcxh)

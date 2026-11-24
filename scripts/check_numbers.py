@@ -1,0 +1,120 @@
+"""Check that key numbers quoted in README.md and report/report.md match results/tables/.
+
+Each check recomputes a number (or range) from a result table, formats it the way the documents write it, and
+looks for that text in the documents (whitespace-normalised). Run after re-running notebooks:
+
+    uv run python scripts/check_numbers.py
+
+Exit code 1 if any quoted number is missing (stale text or changed results).
+"""
+from __future__ import annotations
+
+import re
+import sys
+from pathlib import Path
+
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parents[1]
+T = ROOT / "results" / "tables"
+DOCS = {"README": ROOT / "README.md", "report": ROOT / "report" / "report.md"}
+TEXT = {k: re.sub(r"\s+", " ", p.read_text()) for k, p in DOCS.items()}
+
+
+def t(name):
+    return pd.read_csv(T / name)
+
+
+def m(v, d=0):
+    """Number with a real minus sign, as the documents write it."""
+    s = f"{abs(v):.{d}f}"
+    return ("−" if round(v, d) < 0 else "") + s
+
+
+def rng(vals, d=0, pct=False, signed=False):
+    lo, hi = min(vals), max(vals)
+    f = (lambda v: m(v, d)) if signed else (lambda v: f"{v:.{d}f}")
+    u = "%" if pct else ""
+    return f"{f(lo)}–{f(hi)}{u}"
+
+
+checks = []   # (description, expected text, documents)
+
+
+def add(desc, text, docs=("README", "report")):
+    checks.append((desc, text, docs))
+
+
+# notebook 09/10: mitochondrial age error and gain over guessing
+b = t("09_best_mito_age_model.csv").set_index("tissue")
+ci = t("10_bootstrap_ci.csv").query("compared_with == 'median guess'").set_index("tissue")
+add("nb09 artery MAE + gain + CI",
+    f"artery {b.loc['artery_tibial', 'mae_best_mito']:.1f} years error ({ci.loc['artery_tibial', 'gain_years']:.1f} better, "
+    f"95% CI {ci.loc['artery_tibial', 'gain_lo']:.1f}–{ci.loc['artery_tibial', 'gain_hi']:.1f})", ("README",))
+add("nb09 muscle MAE + gain", f"muscle {b.loc['muscle_skeletal', 'mae_best_mito']:.1f} ({ci.loc['muscle_skeletal', 'gain_years']:.1f} better)", ("README",))
+add("nb09 skin MAE + gain", f"skin {b.loc['skin_sun_exposed_lower_leg', 'mae_best_mito']:.1f} ({ci.loc['skin_sun_exposed_lower_leg', 'gain_years']:.1f} better)", ("README",))
+add("nb09 report abstract", f"artery (error {b.loc['artery_tibial', 'mae_best_mito']:.1f} years, {ci.loc['artery_tibial', 'gain_years']:.1f} better)", ("report",))
+
+# notebook 11: shared factor
+f11 = t("11_shared_factor.csv").iloc[0]
+add("nb11 shared factor", f"{100 * f11['pc1_share']:.1f}% of the variance vs {100 * f11['null_mean']:.0f}% by chance", ("README",))
+
+# notebook 12: training effect in older adults, both models, all arms
+tr = t("12_training_mito_age_change.csv").query("arm == 'all arms' and age == 'Old'")
+add("nb12 older all arms (% of gap)", f"{rng(-tr['change_pct_of_old_young_gap'])}% of the way to young adults", ("README",))
+
+# notebook 15: slope kept after full adjustment
+lad = t("15_mito_age_ladder.csv")
+full = lad[lad["covariates"] == lad.groupby("tissue")["covariates"].transform("last")]
+add("nb15 slope kept (all six tissues)", f"keeps {rng(100 * full['share_of_unadjusted'])}% of its age slope", ("README",))
+
+# notebook 16: MASTERS placebo, mitochondrial age models
+ie = t("16_intervention_effects.csv")
+FIVE = ["age_gtex_mito", "age_gtex_mito_relative", "age_gtex_nuclear_relative", "age_living_mito", "age_living_mito_relative"]
+pl = ie[(ie["contrast"] == "placebo + training: post − pre") & ie["prediction"].isin(FIVE)]
+add("nb16 MASTERS placebo range (five mitochondrial models)", f"{m(pl['pct_of_older_young_gap'].max())}% to {m(pl['pct_of_older_young_gap'].min())}%")
+
+# notebook 17: pooled training effect, living model, older without metformin
+pm = t("17_pooled_meta.csv").query("pooled == 'older adults, no metformin' and model == 'living (leave-one-cohort-out)'").iloc[0]
+add("nb17 pooled effect + CI", f"{abs(pm['pooled_change_pct']):.0f}% of the older−young gap (95% CI {abs(pm['ci_hi']):.0f}–{abs(pm['ci_lo']):.0f}%", ("README",))
+add("nb17 pooled (report abstract)", f"it is −{abs(pm['pooled_change_pct']):.0f}% (95% CI {abs(pm['ci_hi']):.0f}–{abs(pm['ci_lo']):.0f}%)", ("report",))
+lo = t("17_living_model_loco.csv").query("held_out == 'GSE164471' and model.str.startswith('living')", engine="python").iloc[0]
+add("nb17 LOCO GSE164471 rho", f"ρ {lo['rho_exact_age']:.2f} with exact age in GSE164471", ("README",))
+
+# notebook 18: rats
+r18 = t("18_rat_trained_vs_control.csv").query("model == 'living model' and muscle == 'vastus lateralis' and trained == 'any (sex-adjusted)'").iloc[0]
+add("nb18 rat VL", f"d {m(r18['cohens_d'], 2)}, FDR {r18['fdr']:.3f}", ("README",))
+
+# notebook 19: conformal coverage
+cg = t("19_conformal_gtex_coverage.csv").query("alpha == 0.1")
+add("nb19 calibrated coverage", f"{rng(100 * cg.query('method == \"ordinal\"')['coverage'])}%")
+add("nb19 naive coverage", f"{rng(100 * cg.query('method == \"naive\"')['coverage'])}%")
+cl = t("19_conformal_living_transfer.csv").query("alpha == 0.1 and method == 'ordinal'")
+add("nb19 living transfer coverage", f"{rng(100 * cl['coverage'])}%")
+
+# notebook 20: sarcopenia
+sa = t("20_sarcopenia_effects.csv").query("score == 'living model'").set_index("cohort")
+add("nb20 Singapore living d", f"d = {sa.loc['Singapore', 'd_age_adjusted']:.2f}, p < 0.001", ("README",))
+add("nb20 pooled living d", f"d = {sa.loc['pooled (random effects)', 'd_age_adjusted']:.2f}, p = {sa.loc['pooled (random effects)', 'p']:.2f}", ("README",))
+
+# notebook 21: bed rest
+br = t("21_bed_rest_effects.csv")
+o = br.query("contrast == 'older: after − before 5 d' and score == 'living model'").iloc[0]
+add("nb21 older 5 d living", f"{o['pct_of_older_young_gap']:.0f}% of the cohort's older−young gap", ("README",))
+add("nb21 older 5 d living (report table)", f"+{o['pct_of_older_young_gap']:.0f}% of the older−young gap", ("report",))
+arm = br[br["contrast"].str.startswith("bed rest only − ") & (br["score"] == "GTEx mito age")].iloc[0]
+add("nb21 arm difference (years)", f"{arm['mean_change']:.1f} years", ("report",))
+
+# notebook 22: fibre type
+pf = t("22_pooled_training_fibre.csv").query("score == 'GTEx mito age'").set_index("version")
+add("nb22 pooled raw → adjusted", f"−{abs(pf.loc['raw', 'pooled_pct_of_gap']):.0f}% of the older−young gap raw and −{abs(pf.loc['fibre-adjusted', 'pooled_pct_of_gap']):.0f}% fibre-adjusted")
+
+bad = 0
+for desc, text, docs in checks:
+    norm = re.sub(r"\s+", " ", text)
+    missing = [d for d in docs if norm not in TEXT[d]]
+    status = "ok " if not missing else "MISSING in " + ", ".join(missing)
+    bad += bool(missing)
+    print(f"[{status}] {desc}: “{norm}”")
+print(f"\n{len(checks) - bad} of {len(checks)} quoted numbers found")
+sys.exit(1 if bad else 0)

@@ -402,6 +402,13 @@ footer { font-size: var(--step--1); color: var(--muted); border-top: 1px solid v
       <div class="legend"><span><i class="sw" style="background:var(--accent)"></i>Vastus lateralis (thigh, as in the human biopsies)</span><span><i class="sw sq" style="background:var(--ink-2)"></i>Gastrocnemius (calf, as in GTEx)</span></div>
       <div class="chart scroll-x" id="chart-ma-rats"></div>
     </div>
+    <div class="stack" id="ma-map-wrap" hidden>
+      <h3>Everything on one scale</h3>
+      <p class="note">Every study scored by models that never saw it. Points show a standardised effect with a 95% bootstrap interval: the change per person divided by the spread of changes, or the group difference divided by the reference group's spread. Above zero = older-looking. Rings show the living-muscle model after removing muscle fibre type (slow vs fast fibre markers), which shifts with age, training and disuse and could fake a mitochondrial change. Read the map for direction and consistency; the two kinds of effect are not exactly the same scale.</p>
+      <div class="legend" id="ma-map-legend"></div>
+      <div class="chart scroll-x" id="chart-ma-map"></div>
+      <p class="note" id="ma-map-note"></p>
+    </div>
     <div class="stack" id="ma-bed-wrap" hidden>
       <h3>The other direction: bed rest</h3>
       <p class="note">Two bed-rest studies, thigh biopsies before and after. 5 days: 19 older and 9 young adults. 35 days: randomised to bed rest only (6 people) or bed rest with rowing and resistance exercise (7). Points show the standardised change per person (mean change ÷ SD of changes); above zero = older-looking after bed rest.</p>
@@ -1311,6 +1318,47 @@ const xs = { tissue: "muscle_skeletal", week: "8w", data: "standard" };
     $(box).appendChild(svg);
   }
   const pTxt = (p) => (p < 0.001 ? "p < 0.001" : `p = ${p < 0.01 ? (+p).toFixed(3) : f2(p)}`);
+
+  // evidence map: every contrast, standardised, raw and fibre-adjusted
+  (function mapChart() {
+    const EV = A.evidence_map; if (!EV || !EV.length) return;
+    $("#ma-map-wrap").hidden = false;
+    const BLK = { "Ageing: older vs young": "Ageing: older vs young adults, before any intervention", Training: "Training", Supplement: "Supplement",
+                  Inactivity: "Inactivity", "Sarcopenia: sarcopenic vs healthy": "Sarcopenia: sarcopenic vs healthy older men" };
+    const NICE = { "GSE97084 older, 12 wk": "Older, 12 wk (GSE97084)", "GSE97084 young, 12 wk": "Young, 12 wk (GSE97084)",
+                   "MASTERS older, 14 wk + placebo": "Older, 14 wk + placebo (MASTERS)", "MASTERS older, 14 wk + metformin": "Older, 14 wk + metformin (MASTERS)",
+                   "Rats, vastus lateralis: trained vs sedentary": "Rats vs sedentary, thigh", "Rats, gastrocnemius: trained vs sedentary": "Rats vs sedentary, calf",
+                   "Nicotinamide riboside vs placebo": "Nicotinamide riboside vs placebo", "Bed rest 5 d, older": "Bed rest 5 days, older",
+                   "Bed rest 5 d, young": "Bed rest 5 days, young", "Bed rest 35 d, alone": "Bed rest 35 days, alone",
+                   "Bed rest 35 d, with exercise": "Bed rest 35 days + exercise", GSE167186: "GSE167186 (US)", Hertfordshire: "Hertfordshire (UK)" };
+    const seen = new Set(), rows = [];
+    EV.forEach((r) => {
+      if (seen.has(r.contrast + r.block)) return; seen.add(r.contrast + r.block);
+      const first = !rows.some((x) => x.block === r.block);
+      rows.push({ c: r.contrast, block: r.block, label: `${NICE[r.contrast] || r.contrast} (n=${r.n})`, head: first ? BLK[r.block] : null });
+    });
+    const series = [
+      { key: "living model", adj: false, label: "Living-muscle model", shape: "circle" },
+      { key: "living model", adj: true, label: "Living-muscle model, fibre type removed", shape: "ring" },
+      { key: "GTEx mito age", adj: false, label: "GTEx mitochondrial age", shape: "square" },
+    ];
+    const lo = -2.5, hi = 3;
+    dotRows({
+      box: "#chart-ma-map", legend: "#ma-map-legend", rows, series, lo, hi, ref: 0, left: 260,
+      ticks: [-2, -1, 0, 1, 2, 3], tickFmt: (v) => `${v > 0 ? "+" : ""}${v}`,
+      label: "Evidence map: standardised effect on mitochondrial age for every study", foot: "older-looking →",
+      get: (row, s) => {
+        const r = EV.find((x) => x.contrast === row.c && x.block === row.block && x.score === s.key); if (!r) return null;
+        const v = s.adj ? r.effect_fibre_adjusted : r.effect, l = s.adj ? r.adj_lo : r.lo, h = s.adj ? r.adj_hi : r.hi, p = s.adj ? r.p_fibre_adjusted : r.p;
+        const off = v > hi ? ` (beyond the axis)` : "";
+        return { v, lo: Math.max(lo, l), hi: Math.min(hi, h),
+                 tip: `<b>${NICE[row.c] || row.c}</b><br>${s.label}<br>${r.kind}: ${signed(v)}${off} (95% ${signed(l)} to ${signed(h)})<br>${pTxt(p)}${s.adj ? "" : `<br>fibre type removed: keeps ${Math.round(r.kept_pct)}%`}` };
+      },
+    });
+    const pf = (A.pooled_fibre || []).filter((r) => r.score === "living model");
+    const raw = pf.find((r) => r.version === "raw"), adj = pf.find((r) => r.version === "fibre-adjusted");
+    $("#ma-map-note").textContent = `Every training row points younger and every bed-rest row without exercise points older. Ageing rows run off the right edge (values in the tooltips).${raw && adj ? ` Removing fibre type barely changes the pooled training effect in older adults: ${signed(raw.pooled_pct_of_gap, 0)}% → ${signed(adj.pooled_pct_of_gap, 0)}% of the older–young gap.` : ""} Part of the short-term bed-rest effect is the known shift to fast fibres.`;
+  })();
 
   // bed rest: standardised change per contrast
   (function bedChart() {

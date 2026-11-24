@@ -229,6 +229,8 @@ def mito_age():
             "sarcopenia": None if read("20_sarcopenia_effects.csv") is None else records(read("20_sarcopenia_effects.csv"), 4),
             "sarcopenia_loco": None if read("20_sarcopenia_loco.csv") is None else records(read("20_sarcopenia_loco.csv"), 4),
             "bed_rest": None if read("21_bed_rest_effects.csv") is None else records(read("21_bed_rest_effects.csv"), 4),
+            "evidence_map": None if read("22_evidence_map.csv") is None else records(read("22_evidence_map.csv"), 4),
+            "pooled_fibre": None if read("22_pooled_training_fibre.csv") is None else records(read("22_pooled_training_fibre.csv"), 4),
             "interventions": None if read("16_intervention_effects.csv") is None else
                 records(read("16_intervention_effects.csv"), 4),
             "adjusted": None if read("15_mito_age_vs_extended_covariates.csv") is None else
