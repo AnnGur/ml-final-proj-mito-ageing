@@ -172,6 +172,7 @@ def robustness():
         # notebook 06 section 4c: young/old matched 1:1 within each death type; optional
         "hardy_matched": (None if read("06_hardy_matched.csv") is None else records(read("06_hardy_matched.csv"), 4)),
         # notebook 08: second living cohort (GSE164471), GTEx-scale scores only; optional
+        "loco": (None if read("17_living_model_loco.csv") is None else records(read("17_living_model_loco.csv"), 4)),
         "external3": (None if read("16_masters_young_vs_older.csv") is None else
                       records(read("16_masters_young_vs_older.csv"), 4)),
         "external2": (None if read("08_external_gse164471.csv") is None else
@@ -216,6 +217,11 @@ def mito_age():
                 records(read("12_training_mito_age_change.csv").query("age != 'both'"), 4),
             "training_relative": None if read("15_training_amount_vs_composition.csv") is None else
                 records(read("15_training_amount_vs_composition.csv"), 4),
+            "pooled": None if read("17_pooled_meta.csv") is None else records(read("17_pooled_meta.csv"), 4),
+            "moderators": None if read("17_effect_moderators.csv") is None else records(read("17_effect_moderators.csv"), 4),
+            "met_vs_training": None if read("17_metformin_vs_training.csv") is None else records(read("17_metformin_vs_training.csv"), 4),
+            "rats": None if read("18_rat_trained_vs_control.csv") is None else records(read("18_rat_trained_vs_control.csv"), 4),
+            "rat_dose": None if read("18_rat_dose_response.csv") is None else records(read("18_rat_dose_response.csv"), 4),
             "interventions": None if read("16_intervention_effects.csv") is None else
                 records(read("16_intervention_effects.csv"), 4),
             "adjusted": None if read("15_mito_age_vs_extended_covariates.csv") is None else
