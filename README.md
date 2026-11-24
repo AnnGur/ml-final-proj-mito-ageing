@@ -9,6 +9,55 @@ Final project, KSE · Machine Learning for Bioinformatics.
 4. Does endurance training (MoTrPAC, rat) move the same pathways in the opposite direction to ageing?
 5. Does the same hold for human training, and does inactivity look like ageing?
 6. Are the results robust to batch, cell composition, mitochondrial content, tuning and an external cohort?
+7. Can mitochondrial genes estimate age itself, across all adults? Does that "mitochondrial age" respond to training,
+   move together across a person's tissues, or differ between men and women?
+
+## Key findings
+
+**Age group from mitochondria (notebooks 02, 06, 07, 14).**
+- Mitochondrial programmes separate young (20–39) from old (60–79) donors in every tissue: held-out AUC 0.84–0.92
+  with pathway scores in five tissues. Heart is inconclusive.
+- The signal is not death type. Young donors mostly died on a ventilator, but expression still beats covariates:
+  - within ventilator donors only;
+  - when trained on ventilator donors and tested on all others;
+  - when young and old are matched 1:1 on death type (covariates alone fall to AUC 0.44–0.56; MitoCarta genes reach
+    0.70–0.93).
+- Lung is the exception: its signal is specific to ventilator donors.
+- Simple linear models win, stably across 5 random splits and after nested tuning. Random forest and boosting are
+  never better.
+
+**Which pathways (notebooks 03, 06).**
+- Death type affects most pathways in muscle, heart, artery and lung.
+- After adjusting for cell composition and batch, per-pathway age effects hold firmly only in artery.
+- Pooled across tissues (mixed model), 14 of 114 pathways change with age.
+
+**Exercise against ageing (notebooks 04, 05, 06).**
+- Rat endurance training and human training move muscle mitochondrial pathways against the ageing direction:
+  8 of 9 independent signatures (sign test p = 0.02), while inactivity looks like ageing.
+- Each single study is weak against a sample-level null, and the overlap roughly halves after adjusting for
+  composition and mitochondrial content.
+
+**Living muscle (notebooks 07, 08).**
+- The GTEx muscle classifier works on living biopsies from two independent cohorts: all genes AUC 0.95–1.00,
+  MitoCarta genes 0.82–0.98.
+
+**Mitochondrial age (notebooks 09–14).**
+- An ordinal model on about 1,000 MitoCarta genes estimates age from 20 to 79 better than guessing:
+  - artery 6.7 years error (3.1 better, 95% CI 2.4–3.8);
+  - muscle 7.5 (2.2 better);
+  - skin 8.0 (1.8 better);
+  - not significant in heart.
+- It survives death-type and covariate checks. It is compressed towards the middle, and the whole transcriptome is
+  1–1.5 years more accurate.
+- It transfers best between living cohorts: living muscle shares a mitochondrial ageing pattern that post-mortem
+  GTEx only partly matches.
+- **12 weeks of training moved older adults' mitochondrial age 32–37% of the way to young adults'** (two independent
+  models, p < 0.001; no untrained control group). The whole-transcriptome classifier did not move.
+- A person's tissues share their mitochondrial age gap (ρ about 0.2 after adjusting for death type, sample quality
+  and batch; one shared factor carries 37.5% of the variance vs 23% by chance).
+- Men and women show the same mitochondrial ageing pattern.
+
+All results are associations in open-access data with age in 10-year brackets; see Limitations.
 
 ## Setup (once)
 
@@ -121,13 +170,20 @@ External validation on living vastus lateralis (never used in training):
 
 Use `score` to rank samples or compare groups within one dataset. Absolute scores and `p_old` shift between labs, so
 they are not individual probabilities. The score rises up to about age 60 and then flattens: it separates young from
-older adults, it is not an age clock. Validated for skeletal muscle only; it did not detect change after 12 weeks of
-training (notebook 07).
+older adults, it is not an age clock. Validated for skeletal muscle only; this classifier did not detect change after
+12 weeks of training (notebook 07), unlike the mitochondrial age models below (notebook 12).
+
+**Mitochondrial age models** (`models/mitoage_muscle_*.joblib`, written by notebook 09): GTEx muscle, MitoCarta genes
+or pathway scores, ordinal or ridge; `pipeline.predict` gives an age estimate in years. Apply them through
+`scoring.prepare(tpm, model)` for gene alignment. Their absolute level shifts between labs and they are compressed
+towards the middle, so compare samples within one dataset (e.g. before vs after an intervention). For living muscle,
+notebook 10 shows a model trained on living biopsies transfers better.
 
 ## Design choices
 
 - **Target:** open-access GTEx gives age in 10-year brackets only → binary young vs old (main),
-  3 groups and bracket-midpoint regression (secondary).
+  3 groups and bracket-midpoint regression (secondary); the mitochondrial age estimate (notebooks 09–14) models all
+  brackets 20–79 with an ordinal model.
 - **Leakage-safe:** gene filter, pathway z-scores, scaling, PCA and the model sit in one sklearn
   `Pipeline`; CV refits them per fold.
 - **Splits:** 20% of donors held out per tissue; model selection by 5-fold `StratifiedGroupKFold`
@@ -137,7 +193,8 @@ training (notebook 07).
   without ventilator donors (train on ventilator, test on the rest) and with young/old matched 1:1 within each death type.
 - **Robustness:** extended covariates (centre, exonic rate, batch dates, cell-composition marker scores,
   mtDNA transcript share), nested-CV tuning, external validation on living muscle (GSE97084), and
-  sample-level permutation nulls for exercise-vs-ageing correlations.
+  sample-level permutation nulls for exercise-vs-ageing correlations, donor-level bootstrap CIs, and 5 repeated
+  random CV splits for model rankings.
 - **Feature sets:** all expressed genes · MitoCarta genes · MitoPathway scores.
 
 ## Models (from lectures 2–6)
@@ -145,6 +202,9 @@ training (notebook 07).
 Classification: majority baseline, logistic regression (L2, L1, elastic net), PCA + logistic,
 KNN, SVM (linear, polynomial, RBF), decision tree, bagging, random forest, gradient boosting,
 histogram GBM, XGBoost, LightGBM (optional), MLP, stacking (out-of-fold).
+
+Mitochondrial age: ordinal (cumulative-logit) logistic regression over the age brackets, ridge, elastic net,
+RBF SVR, histogram gradient boosting; residual age gap; donor bootstrap.
 
 Regression check: OLS, ridge, lasso, elastic net, Huber, median (quantile) regression, PLS, PCR,
 spline additive model (GAM-style), Gaussian process, KNN, SVR, tree, bagging, random forest,
@@ -168,7 +228,8 @@ models (no image or sequence input).
 `mitoclock.py` (ordinal mitochondrial age model, within-sample normalisation, bias correction, donor bootstrap).
 
 `scripts/`: `download_data.sh`, `gse97084_deseq2.R` (paired DESeq2), `export_web_data.py` (web page data),
-`download_motrpac_standard_da.R` (fallback export), `fit_scorers.py` (refit the saved scorers in `models/`).
+`download_motrpac_standard_da.R` (fallback export), `fit_scorers.py` (refit the saved scorers in `models/`),
+`run_all.sh` (tests + all notebooks + web data). `tests/`: unit tests (pytest).
 
 ## Limitations
 
@@ -183,4 +244,10 @@ models (no image or sequence input).
   sample-level null; the evidence is the consistent direction across independent datasets (8 of 9).
 - Rat vs human, young rats vs ageing humans, gastrocnemius vs vastus lateralis; MoTrPAC n = 5 per sex and time point;
   human training arms n = 7-11.
+- Mitochondrial age is compressed towards the middle (about 0.3 estimated years per true year); its absolute level
+  shifts between labs, and GTEx's mitochondrial ageing pattern only partly matches living muscle (notebook 10).
+- The training effect on mitochondrial age (notebook 12) comes from one study without an untrained control group, and
+  "younger" largely reflects more mitochondria, not a younger person.
+- The shared mitochondrial age gap across tissues may be a donor-level mitochondrial state (fitness, body composition,
+  agonal duration) rather than a rate of ageing; open-access GTEx cannot separate them.
 - All results are associations, not causal effects.
