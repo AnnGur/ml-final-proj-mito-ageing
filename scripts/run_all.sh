@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Re-run the whole analysis end to end: unit tests, notebooks 01-14 in order (with the GSE97084 DESeq2 step),
+# Re-run the whole analysis end to end: unit tests, notebooks 01-15 in order (with the GSE97084 DESeq2 step),
 # then the web page data. Stops at the first failure. Needs the data (scripts/download_data.sh) and R + DESeq2.
 #
 #   bash scripts/run_all.sh            # everything (about 3.5 hours; notebook 02 alone takes about 2)
@@ -14,7 +14,7 @@ FROM="${FROM:-01}"
 STEPS=(01_data_check_and_eda 02_age_classification 03_sex_and_death_type 04_motrpac_exercise_vs_ageing
        deseq2 05_human_exercise_vs_ageing 06_robustness_batch_composition 07_tuning_and_external_validation
        08_scorer_and_second_cohort 09_mitochondrial_age_estimate 10_mito_age_robustness 11_tissues_in_step
-       12_training_and_mito_age 13_sex_differences 14_repeated_splits)
+       12_training_and_mito_age 13_sex_differences 14_repeated_splits 15_mito_age_adjustment)
 
 echo "== unit tests"
 uv run pytest -q tests

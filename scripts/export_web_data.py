@@ -204,6 +204,13 @@ def mito_age():
                             .groupby("tissue")["mae_years"].min().items()},
             "training": None if read("12_training_mito_age_change.csv") is None else
                 records(read("12_training_mito_age_change.csv").query("arm == 'all arms'"), 4),
+            "training_all": None if read("12_training_mito_age_change.csv") is None else
+                records(read("12_training_mito_age_change.csv").query("age != 'both'"), 4),
+            "training_relative": None if read("15_training_amount_vs_composition.csv") is None else
+                records(read("15_training_amount_vs_composition.csv"), 4),
+            "adjusted": None if read("15_mito_age_vs_extended_covariates.csv") is None else
+                records(read("15_mito_age_vs_extended_covariates.csv"), 4),
+            "ladder15": None if read("15_mito_age_ladder.csv") is None else records(read("15_mito_age_ladder.csv"), 4),
             "in_step": None if read("11_tissue_pairs.csv") is None else {
                 "pairs": records(read("11_tissue_pairs.csv").query("gap == 'adjusted + technical'")
                                  .sort_values("rho", ascending=False)[["pair", "n_donors", "rho", "fdr"]], 3),

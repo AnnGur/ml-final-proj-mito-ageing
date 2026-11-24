@@ -1,0 +1,324 @@
+# Mitochondrial ageing signatures in human tissues, and how exercise relates to them
+
+*Final project · Machine Learning for Bioinformatics, KSE. Code, notebooks and all result tables:
+this repository (`notebooks/01`–`15`, `results/`). Interactive summary: `web/index.html`.*
+
+## Abstract
+
+We asked whether the expression of nuclear and mitochondrial genes encoding mitochondrial proteins (MitoCarta3.0)
+carries information about age in post-mortem human tissue (GTEx v8, seven tissues, about 800 donors), whether that
+signal survives the strong confounding of age with death circumstances in GTEx, and how exercise training relates to it.
+
+**Age group.** Young (20–39) and old (60–79) donors can be told apart from mitochondrial features in every tissue
+(held-out AUC 0.84–0.92 with pathway scores in five tissues). The signal is not a proxy for death type: it persists
+within ventilator donors, transfers from ventilator donors to all others, and remains when young and old donors are
+matched on death type, a setting in which covariates alone fall to chance. The exception is lung.
+
+**Age itself.** An ordinal model on about 1,000 MitoCarta genes estimates age across 20–79 better than guessing in
+artery (error 6.7 years, 3.1 better), muscle (7.5, 2.2 better) and skin (8.0, 1.8 better). The estimate survives
+adjustment for death type, sample quality, batch, cell composition and mitochondrial-DNA share, and is stable across
+random splits. It is compressed towards the middle of the age range and is 1–1.5 years less accurate than a
+whole-transcriptome model.
+
+**Exercise.** Rat endurance training and human training move muscle mitochondrial pathways against the ageing
+direction (8 of 9 independent signatures; inactivity goes with ageing). Twelve weeks of training moved older adults'
+muscle mitochondrial age 32–37% of the way to young adults' baseline, according to two independent models. Models
+blind to the total amount of mitochondria show the same shift, so it is a change in the programme's composition.
+
+**Systemic component.** A donor's tissues deviate from their age-expected mitochondrial profile together (ρ ≈ 0.2
+after adjustment for death type, sample quality and batch). Men and women show the same mitochondrial ageing pattern.
+
+All findings are associations in open-access data with age in 10-year brackets.
+
+## 1. Questions
+
+1. Can mitochondrial gene programmes predict a donor's age group (young 20–39 vs old 60–79)?
+2. Which MitoCarta pathways carry the signal, and in which tissues?
+3. Do pathway scores and the age signal differ by sex and death type?
+4. Does endurance training (MoTrPAC, rat) move the same pathways in the opposite direction to ageing?
+5. Does the same hold for human training, and does inactivity look like ageing?
+6. Are the results robust to batch, cell composition, mitochondrial content, tuning and external cohorts?
+7. Can mitochondrial genes estimate age itself? Does this mitochondrial age respond to training, move together
+   across a person's tissues, or differ by sex?
+
+## 2. Data
+
+| Source | Content | Use |
+|---|---|---|
+| GTEx v8, open access | Gene TPM for skeletal muscle, heart (left ventricle), tibial artery, subcutaneous adipose, liver, lung, sun-exposed skin; donor sex, 10-year age bracket, death type (Hardy scale); sample RIN, ischemic time, batch fields | Main data: 226–803 donors per tissue |
+| MitoCarta3.0 | 1,136 human mitochondrial protein genes; 149 MitoPathways | Feature sets |
+| MoTrPAC rat endurance training | Differential expression after 1, 2, 4, 8 weeks, standard and mitochondrial-content-adjusted | Rat exercise signatures |
+| GSE97084 | Vastus lateralis RNA-seq, 52 adults (18–30 and 65–80) before and after 12 weeks of HIIT, resistance or combined training | Human training signatures (own DESeq2); external age validation |
+| MetaMEx | Per-study statistics of human training and inactivity studies | Meta-analysed training and inactivity signatures |
+| GSE164471 (GESTALT) | Vastus lateralis RNA-seq, 53 healthy adults aged 22–83 | Second external cohort, exact ages |
+
+Liver was excluded from prediction (24 young donors) but kept in association analyses. One sample per donor per tissue.
+
+## 3. Methods
+
+**Features.** Expression as log2(TPM + 1). Three feature sets: all expressed genes (about 15,000–20,000), expressed
+MitoCarta genes (about 1,000), and MitoPathway scores (mean z-score of a pathway's genes, pathways with ≥ 5 measured
+genes).
+
+**Leakage-safe pipelines.** The expression filter, gene subsetting, pathway scoring, covariate encoding and imputation,
+scaling and the model sit in one scikit-learn pipeline, refitted inside every training fold. Unit tests check this
+behaviour.
+
+**Splits.** 20% of donors are held out per tissue for the final test. Model selection uses 5-fold
+`StratifiedGroupKFold` grouped by donor, with identical folds for every model; tuning uses nested CV.
+
+**Models.** Logistic regression (L1, L2, elastic net), PCA + logistic, KNN, SVM (linear, polynomial, RBF), decision tree,
+bagging, random forest, gradient boosting, histogram GBM, XGBoost, LightGBM, MLP and stacking for classification.
+About 20 regressors were used for a bracket-midpoint regression check. For mitochondrial age: an ordinal
+(cumulative-logit) logistic model over the six age brackets, plus ridge, elastic net, RBF SVR and histogram gradient
+boosting.
+
+**Confounding strategy.** Covariates: sex, death type, RIN, ischemic time. The key quantity is the paired gain of
+expression features over a covariates-only model on the same folds. Four further tests:
+- prediction within ventilator donors only;
+- training on ventilator donors and testing on all others;
+- young and old subsampled 1:1 within each death type (10 repeats);
+- an extended covariate ladder adding batch (collection centre, exonic rate, isolation and sequencing dates), nine
+  cell-composition marker scores and mitochondrial-DNA transcript share.
+
+**Statistics.**
+- Per-pathway OLS with Benjamini–Hochberg FDR. Death type is tested jointly across categories with an F-test.
+- A mixed model with a random intercept per donor, across tissues.
+- Donor-level bootstrap confidence intervals.
+- Sample-level permutation nulls for signature correlations, and a sign test across independent signatures.
+
+**Exercise comparison.** Each signature is reduced to the median log fold-change per MitoPathway and compared with the
+GTEx muscle ageing direction by Spearman ρ across pathways. Rat genes are mapped to human orthologs. GSE97084 was
+analysed with paired DESeq2 per arm and age group; MetaMEx with a random-effects meta-analysis.
+
+**External validation.** Models fitted on all GTEx muscle were applied unchanged to GSE97084 and GSE164471, with genes
+aligned and missing genes set to the GTEx mean.
+
+## 4. Results
+
+### 4.1 Death type confounds age in GTEx
+63–82% of young donors died on a ventilator, against 23–42% of old donors (Cramér's V 0.45–0.58 in every tissue).
+Death type dominates expression: in muscle it explains 40% of the first principal component, against 1.5% for age. It
+shifts most mitochondrial pathways in muscle, heart, artery and lung (100–111 of about 110; joint F-test, FDR < 5%).
+Sex, death type, RIN and ischemic time alone predict age group with AUC 0.73–0.81.
+
+![Donors by age, sex and death type](../results/figures/01_donors_age_sex_hardy.png)
+
+### 4.2 Mitochondrial features predict age group
+Best cross-validated AUC per feature set: pathway scores 0.77 (heart) to 0.95 (artery), MitoCarta genes 0.80–0.98,
+all genes 0.89–0.99. On held-out donors, pathway scores reach 0.84–0.92 and pathways + covariates beat covariates alone
+in muscle (0.93 vs 0.84), artery (0.94 vs 0.81), adipose (0.91 vs 0.84), lung (0.86 vs 0.77) and skin (0.92 vs 0.85).
+Heart is inconclusive (0.72 vs 0.80, only 10 young test donors).
+
+Linear models win. In nested CV, tuning changed AUC by −0.03 to +0.05, and linear models won 17 of 18 comparisons.
+Across five random splits, L2 logistic regression or a linear SVM won every comparison; random forest and LightGBM
+were never first and trailed by a median of 0.054 AUC. Finer resolution is weak: three age groups reach a balanced
+accuracy of 0.49–0.64 (chance 0.33).
+
+![Best AUC per tissue and feature set](../results/figures/02_best_auc_heatmap.png)
+
+### 4.3 The signal is not death type, except in lung
+
+| Test | Covariates alone | Mitochondrial features |
+|---|---|---|
+| Gain over covariates (pathways, CV) | 0.73–0.81 | +0.09 muscle, +0.14 artery, +0.05 skin (every fold positive); +0.04–0.05 heart, adipose, lung |
+| Ventilator donors only | 0.51–0.61 | pathways 0.65–0.91, MitoCarta genes 0.73–0.92 |
+| Trained on ventilator donors, tested on all others (MitoCarta genes) | — | artery 0.98, muscle 0.89, skin 0.89, heart 0.78, adipose 0.77, **lung 0.62** |
+| Young and old matched 1:1 on death type | **0.44–0.56** | MitoCarta genes 0.70–0.93, all genes 0.77–0.94; gain positive in 10 of 10 draws everywhere |
+
+Lung's model does not transfer to donors who died otherwise. Its age effects in ventilator and other donors are
+uncorrelated (ρ −0.03), so lung's signal is specific to ventilator donors.
+
+### 4.4 Which pathways
+Adjusted for sex, death type, RIN and ischemic time, 59–64 pathways are age-associated in artery, adipose, lung and
+skin, 10 in muscle, and none in heart or liver. Pooled across tissues, 14 of 114 pathways change with age: up are
+sideroflexins, trafficking, folate/1-C metabolism, selenoproteins, urea cycle, mtDNA maintenance and replication,
+coenzyme Q and others; down are ketone metabolism and complex III subunits.
+
+These per-pathway effects are fragile. After adding batch, cell composition and mitochondrial-DNA share, they vanish
+in adipose (64 → 1), skin (64 → 0) and muscle (10 → 0). Artery is the only tissue where they survive this adjustment
+and also agree between ventilator and other donors (ρ 0.82). Sex has small effects, with one age × sex interaction in
+114 pathways × 7 tissues.
+
+![Ageing direction before and after full adjustment](../results/figures/06_ageing_direction_adjusted.png)
+
+### 4.5 Exercise moves muscle mitochondrial pathways against ageing
+- **Rat endurance training** opposes the GTEx muscle ageing direction at every time point (ρ −0.47 to −0.60). This
+  persists in the mitochondrial-content-adjusted results (−0.37 to −0.49), but not in heart, liver or lung.
+- **Human training** gives the same picture: MetaMEx aerobic ρ −0.45; GSE97084 combined training −0.64 (young) and
+  −0.47 (older), HIIT older −0.50, resistance −0.28 to −0.38. HIIT in young adults is the exception (+0.25).
+- **Inactivity** goes with ageing (+0.68).
+
+Mitochondrial pathways are co-regulated, so a sample-level null is wide (SD of ρ about 0.36–0.47) and no single study
+is significant on its own. The direction, however, repeats in 8 of 9 independent signatures (sign test p = 0.02).
+After adjusting the ageing direction for composition and mitochondrial content, correlations roughly halve but keep
+their sign.
+
+![Human training vs ageing](../results/figures/05_ageing_vs_human_training.png)
+
+### 4.6 The muscle age signal is present in living people
+A GTEx muscle classifier, applied unchanged to living vastus lateralis, separates young from older adults:
+
+| Scorer | GSE97084, 18–30 vs 65–80 | GSE164471, 20–39 vs 60–79 |
+|---|---|---|
+| All genes | 1.00 | 0.95 (0.87–1.00) |
+| MitoCarta genes | 0.98 | 0.82 (0.66–0.96) |
+| Pathway scores | 0.82 | 0.72 (0.53–0.89) |
+
+The muscle signal is therefore not a post-mortem artefact. Absolute scores shift between labs, so only rankings within
+a dataset are meaningful.
+
+### 4.7 A mitochondrial age estimate
+Using every donor aged 20–79, the ordinal model on MitoCarta genes was the best mitochondrial model in every tissue
+and in every one of five random splits in four tissues. Its error varied by only 0.04–0.15 years between splits.
+
+| Tissue | Error (years) | Better than guessing (95% CI) | ρ with age | Right bracket (guess) |
+|---|---|---|---|---|
+| Artery | 6.7 | **3.1** (2.4–3.8) | 0.68 | 49% (33%) |
+| Muscle | 7.5 | **2.2** (1.6–2.8) | 0.60 | 41% (32%) |
+| Skin | 8.0 | **1.8** (1.2–2.4) | 0.57 | 39% (31%) |
+| Lung | 8.0 | 0.7 (0.2–1.2) | 0.50 | 37% (35%) |
+| Adipose | 8.8 | 0.7 (0.2–1.3) | 0.45 | 34% (32%) |
+| Heart | 8.2 | 0.2 (−0.4 to 0.8) | 0.37 | 41% (36%) |
+
+- Pathway scores lose most of this information (7.2–9.4 years), and whole-transcriptome models are 1–1.5 years better.
+- Covariates alone are no better than guessing across the whole age range.
+- The estimate follows age within ventilator donors (ρ 0.31–0.68) and within all others (0.28–0.52).
+
+**Adjustment.** Unlike single pathways, the estimate survives the full covariate ladder. After adjusting for sex,
+death type, RIN, ischemic time, batch, nine cell-composition scores and mitochondrial-DNA share, it keeps 62–80% of its
+slope with age in every tissue (artery 79%, muscle 80%, skin 77%; all p < 10⁻⁹). A model given all those covariates
+estimates age with 8.5–9.6 years error, close to guessing. Adding MitoCarta genes improves it by 2.8 years in artery
+(95% CI 2.2–3.3), 2.1 in muscle (1.6–2.5) and 1.6 in skin (1.1–2.0).
+
+**Compression.** Estimates are pulled towards the middle: donors in their 20s are estimated 9–16 years too old, and
+those in their 70s 12–15 years too young. Inverting this with a linear correction removes the tilt but nearly doubles
+the error, so later analyses use the residual age gap instead (estimate minus the expected estimate for that age).
+
+**Living muscle.** The GTEx estimate separates GSE97084's age groups (AUC 0.97) but barely tracks exact age in
+GSE164471 (ρ 0.18). Normalisation does not fix this. Within GSE164471, mitochondrial genes predict age well
+(ρ 0.71), and gene-level mitochondrial age trends agree between the two living cohorts (ρ 0.54) better than with GTEx
+(0.20–0.38). Models trained on one living cohort transfer to the other (ρ 0.61; AUC 0.98). Part of the GTEx pattern is
+therefore specific to post-mortem tissue or to the GTEx donors.
+
+![Mitochondrial age by true bracket](../results/figures/09_calibration_by_bracket.png)
+
+### 4.8 Training lowers mitochondrial age
+GSE97084 biopsies before and after 12 weeks of training were scored by two independent mitochondrial age models: one
+fitted on GTEx and one on GSE164471. Neither saw GSE97084's labels.
+- **Older adults (n = 23):** mitochondrial age moved **32% and 37% of the way to young adults' baseline**
+  (p < 0.001; 78% and 87% of people decreased).
+- **Young adults (n = 28):** 7% and 20%.
+- **By arm:** combined and resistance training gave the largest effects in older adults (−37% to −49%). HIIT barely
+  changed young adults.
+
+The whole-transcriptome classifier did not move with training.
+
+**Is it just more mitochondria?** No. Mean expression of MitoCarta genes barely changed after training (+0.01 log
+units, not significant), although the mitochondrial-DNA transcript share rose. Models that ignore total mitochondrial
+amount still show older adults moving towards the young baseline:
+- −23% (p = 0.005) after subtracting each sample's mitochondrial mean;
+- −29% (p = 0.004) when the mtDNA-encoded genes are also excluded;
+- −47% (p < 0.001) with the living-muscle model.
+
+The per-person change in amount explains about 2% of the change in the estimate. Training therefore shifts the
+*composition* of the mitochondrial programme towards a younger pattern, not only its size.
+
+![Training and mitochondrial age](../results/figures/12_training_mito_age.png)
+
+### 4.9 A person's tissues move together
+Each tissue's mitochondrial age gap was adjusted for sex, death type, RIN, ischemic time, collection centre, exonic rate
+and batch dates.
+- Gaps still correlate between tissues of the same donor: muscle–artery ρ 0.24, artery–skin 0.24, muscle–skin 0.23
+  (FDR < 0.001).
+- This holds among donors whose two samples were processed on different dates (ρ 0.11–0.31).
+- One shared factor carries 37.5% of the variance across five tissues, against 23% by chance (276 donors, p < 0.001).
+
+Heart's gap also correlates with adipose, although heart has no age signal. The shared factor is therefore partly a
+donor-level mitochondrial state, not only a rate of ageing.
+
+![Mitochondrial age gap between tissues](../results/figures/11_tissue_gap_correlation.png)
+
+### 4.10 Men and women
+Per-gene mitochondrial age trends agree between the sexes (ρ 0.76–0.86) as well as two random groups of men of the
+same size agree (0.67–0.85). Sex-specific models never beat the pooled model, and accuracy is similar for both sexes.
+
+## 5. Discussion
+
+**What the data support.**
+- Mitochondrial gene expression carries an age signal in artery, muscle and skin. It survives every confounder check
+  available in open-access GTEx: death type (four tests), sample quality, batch, cell composition and mitochondrial
+  content.
+- In muscle it is present in living people.
+- Training moves the muscle mitochondrial programme towards a younger state, consistently across rat and human data.
+  In older adults the shift equals roughly a third of the young–old difference after 12 weeks, and it concerns the
+  programme's composition, not just the amount of mitochondria.
+- Part of mitochondrial ageing appears systemic, shared across a person's tissues.
+
+**What they do not support.**
+- Claims about individual pathways outside artery: per-pathway effects disappear under composition adjustment, and
+  pathways are co-regulated.
+- Mitochondrial age as a clinical or individual age clock: it is compressed, shifts between labs, and is less accurate
+  than the whole transcriptome.
+- Heart and lung conclusions: heart has no reliable signal, and lung's signal is specific to ventilator donors.
+- Causality: there was no untrained control group, and "younger" describes the muscle's mitochondrial programme,
+  not the person.
+
+**Methodological lessons.**
+- In GTEx, any age model must be judged against covariates, especially death type.
+- Gene-label permutation is far too optimistic for co-regulated pathways; sample-level nulls are needed.
+- With a few hundred donors, regularised linear models are hard to beat.
+
+## 6. Limitations
+
+- **Data limits:**
+  - age in 10-year brackets only;
+  - post-mortem tissue;
+  - one sample per donor and tissue;
+  - open-access covariates only (no fitness, body composition, medication or agonal duration).
+- **Confounding:** death type, cell composition and mitochondrial content are linked to age; adjustment may also remove
+  real ageing biology, so adjusted results are conservative.
+- **Mitochondrial age:**
+  - compressed (about 0.3 estimated years per true year);
+  - its absolute level shifts between labs;
+  - the GTEx pattern only partly matches living muscle.
+- **Training effect:** one study, 7–11 people per arm, no untrained control group.
+- **Exercise comparisons:**
+  - rat vs human, young rats vs ageing humans;
+  - gastrocnemius vs vastus lateralis;
+  - rank-level comparison of pathway medians.
+- **Analysis history:** many analyses were added after seeing earlier results. They are reported with the robustness
+  checks that followed, but effect sizes from later notebooks should be read as exploratory.
+
+## 7. Conclusions
+
+1. Mitochondrial gene programmes distinguish young from old human tissue beyond death circumstances and sample
+   quality, most clearly in artery, muscle and skin, and in living muscle too.
+2. A mitochondrial age estimated from MitoCarta genes is modest but robust within GTEx (3.1, 2.2 and 1.8 years better
+   than guessing in artery, muscle and skin). It survives adjustment for death type, batch, cell composition and
+   mitochondrial content, and is shared across a person's tissues.
+3. Exercise training, in rats and humans, moves the muscle mitochondrial programme against the ageing direction. In
+   older adults, 12 weeks of training shifted mitochondrial age about a third of the way towards young adults. The
+   shift is in the programme's composition, not just more mitochondria.
+
+## 8. Reproducibility
+
+`bash scripts/download_data.sh`, then `bash scripts/run_all.sh` re-runs the unit tests, notebooks 01–15 (with the
+GSE97084 DESeq2 step) and the web page data, in about 3.5 hours. Each notebook ends with a "Reading the results"
+section. All numbers in this report come from `results/tables/`.
+
+## References
+
+- GTEx Consortium. The GTEx Consortium atlas of genetic regulatory effects across human tissues. *Science* 2020.
+- Rath S. et al. MitoCarta3.0: an updated mitochondrial proteome now with sub-organelle localization and pathway
+  annotations. *Nucleic Acids Research* 2021.
+- MoTrPAC Study Group. Temporal dynamics of the multi-omic response to endurance exercise training. *Nature* 2024.
+  Mitochondria-content-adjusted results: Zenodo 10.5281/zenodo.8382114.
+- Robinson M.M. et al. Enhanced protein translation underlies improved metabolic and physical adaptations to different
+  exercise training modes in young and old humans. *Cell Metabolism* 2017 (GSE97084).
+- Pillon N.J. et al. Transcriptomic profiling of skeletal muscle adaptations to exercise and inactivity.
+  *Nature Communications* 2020 (MetaMEx).
+- Tumasian R.A. et al. Skeletal muscle transcriptome in healthy aging. *Nature Communications* 2021 (GSE164471).
+- Love M.I., Huber W., Anders S. Moderated estimation of fold change and dispersion for RNA-seq data with DESeq2.
+  *Genome Biology* 2014.
+- Pedregosa F. et al. Scikit-learn: machine learning in Python. *JMLR* 2011.

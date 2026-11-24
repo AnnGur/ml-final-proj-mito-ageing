@@ -41,18 +41,21 @@ Final project, KSE · Machine Learning for Bioinformatics.
 - The GTEx muscle classifier works on living biopsies from two independent cohorts: all genes AUC 0.95–1.00,
   MitoCarta genes 0.82–0.98.
 
-**Mitochondrial age (notebooks 09–14).**
+**Mitochondrial age (notebooks 09–15).**
 - An ordinal model on about 1,000 MitoCarta genes estimates age from 20 to 79 better than guessing:
   - artery 6.7 years error (3.1 better, 95% CI 2.4–3.8);
   - muscle 7.5 (2.2 better);
   - skin 8.0 (1.8 better);
   - not significant in heart.
-- It survives death-type and covariate checks. It is compressed towards the middle, and the whole transcriptome is
-  1–1.5 years more accurate.
+- It survives death-type and covariate checks, including batch, cell composition and mtDNA share (keeps 62–80% of
+  its age slope; MitoCarta genes still add 1.6–2.8 years in artery, muscle and skin, notebook 15). It is compressed
+  towards the middle, and the whole transcriptome is 1–1.5 years more accurate.
 - It transfers best between living cohorts: living muscle shares a mitochondrial ageing pattern that post-mortem
   GTEx only partly matches.
 - **12 weeks of training moved older adults' mitochondrial age 32–37% of the way to young adults'** (two independent
-  models, p < 0.001; no untrained control group). The whole-transcriptome classifier did not move.
+  models, p < 0.001; no untrained control group). The whole-transcriptome classifier did not move. The shift is in
+  the *composition* of the mitochondrial programme, not just more mitochondria: models blind to total mitochondrial
+  amount still show −23% to −47% (notebook 15).
 - A person's tissues share their mitochondrial age gap (ρ about 0.2 after adjusting for death type, sample quality
   and batch; one shared factor carries 37.5% of the variance vs 23% by chance).
 - Men and women show the same mitochondrial ageing pattern.
@@ -126,6 +129,7 @@ Run the notebooks in order:
 | `12_training_and_mito_age` | Does 12 weeks of training lower mitochondrial age (GSE97084, pre/post)? GTEx-trained and living-muscle-trained mitochondrial age models, paired tests per arm and age group |
 | `13_sex_differences` | Mitochondrial age in men and women: pooled vs sex-specific models, accuracy by sex, per-gene age trends vs a same-sex split-half ceiling |
 | `14_repeated_splits` | Stability of model rankings over 5 random CV splits: mitochondrial age models and young-vs-old classifiers (linear vs random forest / LightGBM) |
+| `15_mito_age_adjustment` | Mitochondrial age vs batch, cell composition and mtDNA share (adjustment ladder, gain over extended covariates); is the training effect just more mitochondria (amount-blind models)? |
 
 Tables go to `results/tables/`, figures to `results/figures/`. Each notebook ends with a
 **Reading the results** section summarising its findings.
@@ -140,7 +144,7 @@ or a shorter `MODELS` list in its settings cell.
 ## Re-run everything, and tests
 
 ```bash
-bash scripts/run_all.sh            # unit tests, notebooks 01-14 (+ DESeq2 step), web data; about 3.5 hours
+bash scripts/run_all.sh            # unit tests, notebooks 01-15 (+ DESeq2 step), web data; about 3.5 hours
 FROM=09 bash scripts/run_all.sh    # resume from a later notebook
 uv run pytest -q tests              # unit tests only (seconds, no data needed)
 ```
@@ -184,6 +188,7 @@ notebook 10 shows a model trained on living biopsies transfers better.
 - **Target:** open-access GTEx gives age in 10-year brackets only → binary young vs old (main),
   3 groups and bracket-midpoint regression (secondary); the mitochondrial age estimate (notebooks 09–14) models all
   brackets 20–79 with an ordinal model.
+- **Report:** `report/report.md` is the full write-up (methods, results 01–15, discussion, limitations).
 - **Leakage-safe:** gene filter, pathway z-scores, scaling, PCA and the model sit in one sklearn
   `Pipeline`; CV refits them per fold.
 - **Splits:** 20% of donors held out per tissue; model selection by 5-fold `StratifiedGroupKFold`
@@ -246,8 +251,8 @@ models (no image or sequence input).
   human training arms n = 7-11.
 - Mitochondrial age is compressed towards the middle (about 0.3 estimated years per true year); its absolute level
   shifts between labs, and GTEx's mitochondrial ageing pattern only partly matches living muscle (notebook 10).
-- The training effect on mitochondrial age (notebook 12) comes from one study without an untrained control group, and
-  "younger" largely reflects more mitochondria, not a younger person.
+- The training effect on mitochondrial age (notebook 12) comes from one study without an untrained control group;
+  "younger" describes the muscle's mitochondrial programme, not the person.
 - The shared mitochondrial age gap across tissues may be a donor-level mitochondrial state (fitness, body composition,
   agonal duration) rather than a rate of ageing; open-access GTEx cannot separate them.
 - All results are associations, not causal effects.

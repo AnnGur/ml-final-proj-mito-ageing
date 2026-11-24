@@ -390,6 +390,12 @@ footer { font-size: var(--step--1); color: var(--muted); border-top: 1px solid v
         <div class="chart" id="chart-ma-cal"></div>
       </div>
     </div>
+    <div class="stack" id="ma-train-wrap" hidden>
+      <h3>Before and after 12 weeks of training</h3>
+      <p class="note">Change in mitochondrial age in GSE97084, as a share of the baseline gap between older (65–80) and young (18–30) adults. −100% would mean an older person's muscle now matches a young person's. Two independent models; neither saw these people's ages during training.</p>
+      <div class="legend" id="ma-train-legend"></div>
+      <div class="chart scroll-x" id="chart-ma-train"></div>
+    </div>
     <div class="stack col" id="ma-notes"></div>
     <details class="table-view"><summary>All models tried (mitochondrial genes, error in years)</summary><div class="scroll-x" id="table-ma"></div></details>
   </section>
@@ -1129,6 +1135,49 @@ const xs = { tissue: "muscle_skeletal", week: "8w", data: "standard" };
     $("#chart-ma-err").appendChild(svg);
   })();
 
+  // before / after training: % of the older-young baseline gap, per group, one marker per model
+  (function trainChart() {
+    const T12 = A.training_all; if (!T12 || !T12.length) return;
+    $("#ma-train-wrap").hidden = false;
+    const rel = (A.training_relative || []).filter((r) => r.measure === "GTEx, relative");
+    const series = [
+      { key: "GTEx model", label: "Trained on GTEx (post-mortem)", shape: "circle", fill: "var(--accent)" },
+      { key: "living-muscle model", label: "Trained on GSE164471 (living)", shape: "square", fill: "var(--ink-2)" },
+    ];
+    if (rel.length) series.push({ key: "relative", label: "GTEx, total mitochondrial amount removed", shape: "ring", fill: "var(--accent)" });
+    $("#ma-train-legend").innerHTML = series.map((s) => `<span><i class="sw${s.shape === "square" ? " sq" : ""}" style="${s.shape === "ring" ? "background:var(--paper);border:2px solid var(--accent)" : `background:${s.fill}`}"></i>${s.label}</span>`).join("");
+    const AGE = { Old: "Older", Young: "Young" }, ARM = { "all arms": "all training", CT: "combined", RT: "resistance", HIIT: "HIIT" };
+    const groups = [];
+    ["Old", "Young"].forEach((age) => ["all arms", "CT", "RT", "HIIT"].forEach((arm) => groups.push({ age, arm })));
+    const val = (s, g) => {
+      if (s.key === "relative") return g.arm === "all arms" ? rel.find((r) => r.age === g.age) : null;
+      return T12.find((r) => r.model === s.key && r.age === g.age && r.arm === g.arm);
+    };
+    const W = 560, rowH = 30, left = 170, right = 24, top = 26, gapH = 14, H = top + groups.length * rowH + gapH + 26, lo = -70, hi = 20;
+    const x = (v) => left + ((Math.max(lo, Math.min(hi, v)) - lo) / (hi - lo)) * (W - left - right);
+    const svg = svgRoot(W, H, "Change in mitochondrial age after training, percent of the older-young baseline gap");
+    const g0 = S("g", { class: "grid" }, svg);
+    [-60, -40, -20, 0, 20].forEach((v) => { S("line", { x1: x(v), x2: x(v), y1: top - 8, y2: H - 22 }, g0); T(svg, x(v), top - 14, `${v > 0 ? "+" : ""}${v}%`, { "text-anchor": "middle", class: "t-muted t-mono", "font-size": 10 }); });
+    S("line", { x1: x(0), x2: x(0), y1: top - 8, y2: H - 22, stroke: "var(--axis)", "stroke-width": 1.5 }, svg);
+    groups.forEach((g, i) => {
+      const cy = top + i * rowH + rowH / 2 + (g.age === "Young" ? gapH : 0);
+      const n = (T12.find((r) => r.age === g.age && r.arm === g.arm) || {}).n;
+      T(svg, left - 10, cy + 4, `${AGE[g.age]}, ${ARM[g.arm]}${n ? ` (n=${n})` : ""}`, { "text-anchor": "end", "font-size": 11.5, "font-weight": g.arm === "all arms" ? 600 : 400 });
+      series.forEach((s, j) => {
+        const r = val(s, g); if (!r) return;
+        const v = r.change_pct_of_old_young_gap, cyj = cy + (j - (series.length - 1) / 2) * 7;
+        let m;
+        if (s.shape === "square") m = S("rect", { x: x(v) - 4.5, y: cyj - 4.5, width: 9, height: 9, rx: 1.5, fill: s.fill, stroke: "var(--paper)", "stroke-width": 1.5, tabindex: 0 }, svg);
+        else if (s.shape === "ring") m = S("circle", { cx: x(v), cy: cyj, r: 4.5, fill: "var(--paper)", stroke: s.fill, "stroke-width": 2, tabindex: 0 }, svg);
+        else m = S("circle", { cx: x(v), cy: cyj, r: 5, fill: s.fill, stroke: "var(--paper)", "stroke-width": 1.5, tabindex: 0 }, svg);
+        hover(m, `<b>${AGE[g.age]} adults, ${ARM[g.arm]}</b><br>${s.label}<br>${v > 0 ? "+" : ""}${Math.round(v)}% of the older–young gap<br>${Math.round(r.share_lower_after * 100)}% of people lower after training · p = ${f2(r.p_wilcoxon)}`);
+      });
+    });
+    T(svg, x(0) - 6, H - 6, "← looks younger after training", { "text-anchor": "end", class: "t-muted", "font-size": 10.5 });
+    svg.style.minWidth = "500px"; svg.style.maxWidth = "680px";
+    $("#chart-ma-train").appendChild(svg);
+  })();
+
   // estimated vs true age for one tissue
   const sel = $("#ma-tissue");
   sel.innerHTML = rows.map((r) => `<option value="${r.tissue}">${short(r.tissue)}</option>`).join("");
@@ -1169,11 +1218,15 @@ const xs = { tissue: "muscle_skeletal", week: "8w", data: "standard" };
   const tr = A.training || [], trOld = tr.filter((r) => r.age === "Old"), trYoung = tr.filter((r) => r.age === "Young");
   const pct = (rs) => andList(rs.map((r) => `${Math.round(-r.change_pct_of_old_young_gap)}%`));
   const st = A.in_step, core = st ? st.pairs.slice(0, 3) : [];
+  const relOld = (A.training_relative || []).filter((r) => r.age === "Old" && r.change_pct_of_old_young_gap != null && r.measure !== "GTEx, absolute");
+  const adjT = (A.ladder15 || []).filter((r) => r.covariates === "+batch+composition+mt");
+  const adj3 = best3.map((b) => (A.adjusted || []).find((r) => r.tissue === b.tissue)).filter(Boolean);
   $("#ma-notes").innerHTML = `
     <p><b>It works inside GTEx in ${andList(best3.map((r) => short(r.tissue).toLowerCase()))}.</b> Average error ${andList(best3.map((r) => `${fmt1(r.mae_best_mito)} years in ${short(r.tissue).toLowerCase()}`))}, against ${fmt1(Math.min(...best3.map((r) => r.mae_baseline)))}–${fmt1(Math.max(...best3.map((r) => r.mae_baseline)))} for guessing. ${worst.length ? `${andList(worst.map((r, i) => (i ? short(r.tissue).toLowerCase() : short(r.tissue))))} improve on guessing by less than a year.` : ""} Mitochondrial genes must be used directly: averaged into pathway scores they reach only ${fmt1(Math.min(...pw))}–${fmt1(Math.max(...pw))} years.</p>
     <p><b>It is not a death-type score.</b> Sex, death type and sample quality alone are no better than guessing across all ages. The estimate still follows age within ventilator donors (ρ ${cmin("rho_ventilator")}–${cmax("rho_ventilator")}) and within everyone else (ρ ${cmin("rho_other")}–${cmax("rho_other")}), and adjusting for those covariates keeps ${Math.round(Math.min(...ratio) * 100)}–${Math.round(Math.max(...ratio) * 100)}% of its slope with age.</p>
+    ${adjT.length ? `<p><b>It survives batch, cell mix and mitochondrial content.</b> Adjusted for all of them, the estimate keeps ${rng(adjT.map((r) => 100 * r.share_of_unadjusted))}% of its slope with age in every tissue. Unlike single pathways, it does not fade. Given those covariates, MitoCarta genes still improve the age estimate by ${andList(adj3.map((r) => `${fmt1(r.gain_years)} years in ${short(r.tissue).toLowerCase()}`))}.</p>` : ""}
     <p><b>It squeezes towards the middle.</b> The order is right, but in ${andList(best3.map((r) => short(r.tissue).toLowerCase()))}, donors in their 20s are estimated ${rng(best3.map((r) => edge(r.tissue, 0)))} years too old and those in their 70s ${rng(best3.map((r) => -edge(r.tissue, -1)))} years too young: the signal is modest, so the model hedges towards the average.</p>
-    ${tr.length ? `<p><b>Training lowers it, most in older adults.</b> After 12 weeks of training (GSE97084), older adults' mitochondrial age moved ${pct(trOld)} of the way to young adults' baseline, by two independent models (one trained on GTEx, one on living muscle; p &lt; 0.001). Young adults moved ${pct(trYoung)}. This is a more youthful mitochondrial programme, largely more mitochondria, not a younger person; the study had no untrained control group.</p>` : ""}
+    ${tr.length ? `<p><b>Training lowers it, most in older adults.</b> After 12 weeks of training (GSE97084), older adults' mitochondrial age moved ${pct(trOld)} of the way to young adults' baseline, by two independent models (one trained on GTEx, one on living muscle; p &lt; 0.001). Young adults moved ${pct(trYoung)}. ${relOld.length ? `It is not just more mitochondria: models blind to the total amount, or without the mitochondrial-DNA genes, still show older adults moving ${andList(relOld.map((r) => `${Math.round(-r.change_pct_of_old_young_gap)}%`))}. Training shifts the programme's composition towards a younger pattern.` : ""} This describes the muscle, not the person, and the study had no untrained control group.</p>` : ""}
     ${st ? `<p><b>A person's tissues move together.</b> Adjusted for death type, sample quality and processing batch, the mitochondrial age gap still correlates between tissues of the same donor (${andList(core.map((r) => `${r.pair.replace(" – ", "–")} ρ ${f2(r.rho)}`))}). One shared factor carries ${Math.round(st.factor.pc1_share * 100)}% of the variation across five tissues, against ${Math.round(st.factor.null_mean * 100)}% by chance (${st.factor.n_donors} donors). Part of it is a whole-body mitochondrial state rather than a rate of ageing.</p>` : ""}
     <p><b>It transfers best between living cohorts.</b> A GTEx muscle version separates young from older adults in GSE97084 (AUC ${f2(em.GSE97084_auc_old_vs_young)}) but barely tracks exact age in GSE164471, ages 22–83 (ρ ${f2(em.GSE164471_rho)}), where the whole-transcriptome estimate holds (ρ ${f2(ea.GSE164471_rho)}). A mitochondrial model trained on one living cohort does transfer to the other, so living muscle shares a mitochondrial ageing pattern that post-mortem GTEx only partly matches.</p>
     <p><b>What drives it in muscle.</b> Higher in older donors: ${names(tp.filter((p) => p.coef > 0).reverse())}. Lower: ${names(tp.filter((p) => p.coef < 0))}.</p>
