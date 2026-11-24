@@ -343,7 +343,8 @@ same size agree (0.67–0.85). Sex-specific models never beat the pooled model, 
   - the GTEx pattern only partly matches living muscle.
 - **Training effect:** two human studies (7–11 and 23–24 people per arm), neither with an untrained control group.
   The controlled evidence comes from young rats scored with a human model (5 per sex per group, ortholog-mapped).
-- **CALERIE** (calorie restriction) could not be included: its Dryad files require a manual download.
+- **CALERIE** (calorie restriction) could not be included. Its public release has only per-gene summaries pooled over both trial arms. Per-sample data
+  requires an application to the NIA Aging Research Biobank.
 - **Exercise comparisons:**
   - rat vs human, young rats vs ageing humans;
   - gastrocnemius vs vastus lateralis;

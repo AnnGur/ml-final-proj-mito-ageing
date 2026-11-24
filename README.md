@@ -259,8 +259,10 @@ models (no image or sequence input).
 `run_all.sh` (tests + all notebooks + web data). `tests/`: unit tests (pytest), run on every push by GitHub
 Actions (`.github/workflows/tests.yml`).
 
-**Not used:** CALERIE calorie-restriction muscle RNA-seq. The summary files on Dryad (doi:10.5061/dryad.pzgmsbcxh,
-547 MB) cannot be downloaded by script; they would need a manual browser download.
+**Not used:** CALERIE calorie-restriction muscle RNA-seq. The public Dryad release (doi:10.5061/dryad.pzgmsbcxh)
+has only per-gene summaries (mean, SD, median, range of counts) for each time point, pooled over the calorie-restriction
+and control arms. There are no per-sample values and no split by arm. Per-sample data needs an application to the NIA
+Aging Research Biobank, including IRB approval.
 
 ## Limitations
 
