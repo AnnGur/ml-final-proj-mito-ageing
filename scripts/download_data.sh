@@ -91,6 +91,15 @@ for k in training_aerobic training_resistance training_hit training_combined ina
 done
 echo "Then run (needs R + DESeq2):  Rscript scripts/gse97084_deseq2.R"
 
+echo "== Interventions: MASTERS (GSE157585) and nicotinamide riboside (GSE133261), notebook 16 =="
+mkdir -p data/raw/interventions/gse157585 data/raw/interventions/gse133261
+G1=https://ftp.ncbi.nlm.nih.gov/geo/series/GSE157nnn/GSE157585
+fetch "$G1/suppl/GSE157585_Kulkarni_Peck_et_al_MASTERS_raw_counts.txt.gz" "data/raw/interventions/gse157585/GSE157585_Kulkarni_Peck_et_al_MASTERS_raw_counts.txt.gz"
+fetch "$G1/soft/GSE157585_family.soft.gz" "data/raw/interventions/gse157585/GSE157585_family.soft.gz"
+G2=https://ftp.ncbi.nlm.nih.gov/geo/series/GSE133nnn/GSE133261
+fetch "$G2/suppl/GSE133261_Lavery_Normalised_counts_Deseq2.txt.gz" "data/raw/interventions/gse133261/GSE133261_Lavery_Normalised_counts_Deseq2.txt.gz"
+fetch "$G2/soft/GSE133261_family.soft.gz" "data/raw/interventions/gse133261/GSE133261_family.soft.gz"
+
 echo "== Second external muscle cohort, GSE164471 / GESTALT (notebook 08) =="
 mkdir -p data/raw/external/gse164471
 fetch "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE164nnn/GSE164471/suppl/GSE164471_GESTALT_Muscle_ENSG_counts_annotated.csv.gz" \

@@ -1,7 +1,7 @@
 # Mitochondrial ageing signatures in human tissues, and how exercise relates to them
 
 *Final project · Machine Learning for Bioinformatics, KSE. Code, notebooks and all result tables:
-this repository (`notebooks/01`–`15`, `results/`). Interactive summary: `web/index.html`.*
+this repository (`notebooks/01`–`16`, `results/`). Interactive summary: `web/index.html`.*
 
 ## Abstract
 
@@ -21,9 +21,11 @@ random splits. It is compressed towards the middle of the age range and is 1–1
 whole-transcriptome model.
 
 **Exercise.** Rat endurance training and human training move muscle mitochondrial pathways against the ageing
-direction (8 of 9 independent signatures; inactivity goes with ageing). Twelve weeks of training moved older adults'
+direction (9 of 10 independent signatures; inactivity goes with ageing). Twelve weeks of training moved older adults'
 muscle mitochondrial age 32–37% of the way to young adults' baseline, according to two independent models. Models
-blind to the total amount of mitochondria show the same shift, so it is a change in the programme's composition.
+blind to the total amount of mitochondria show the same shift, so it is a change in the programme's composition. The
+effect replicates in an independent trial (resistance training, placebo arm: −25% to −31%). It is somewhat smaller with
+metformin (not significant), and absent for an NAD⁺ precursor.
 
 **Systemic component.** A donor's tissues deviate from their age-expected mitochondrial profile together (ρ ≈ 0.2
 after adjustment for death type, sample quality and batch). Men and women show the same mitochondrial ageing pattern.
@@ -51,6 +53,8 @@ All findings are associations in open-access data with age in 10-year brackets.
 | GSE97084 | Vastus lateralis RNA-seq, 52 adults (18–30 and 65–80) before and after 12 weeks of HIIT, resistance or combined training | Human training signatures (own DESeq2); external age validation |
 | MetaMEx | Per-study statistics of human training and inactivity studies | Meta-analysed training and inactivity signatures |
 | GSE164471 (GESTALT) | Vastus lateralis RNA-seq, 53 healthy adults aged 22–83 | Second external cohort, exact ages |
+| GSE157585 (MASTERS) | Vastus lateralis RNA-seq, adults ≥ 65 before/after 14 weeks of resistance training with metformin (23) or placebo (24), plus 21 young adults | Replication of the training effect; metformin; third young-vs-old cohort |
+| GSE133261 | Vastus lateralis RNA-seq, 12 older men: baseline, placebo, nicotinamide riboside 21 days (crossover) | Placebo-controlled supplement test |
 
 Liver was excluded from prediction (24 young donors) but kept in association analyses. One sample per donor per tissue.
 
@@ -150,7 +154,8 @@ and also agree between ventilator and other donors (ρ 0.82). Sex has small effe
 - **Inactivity** goes with ageing (+0.68).
 
 Mitochondrial pathways are co-regulated, so a sample-level null is wide (SD of ρ about 0.36–0.47) and no single study
-is significant on its own. The direction, however, repeats in 8 of 9 independent signatures (sign test p = 0.02).
+is significant on its own. The direction, however, repeats in 8 of 9 independent signatures (sign test p = 0.02),
+and in 9 of 10 once the MASTERS trial is added (p = 0.011, section 4.9).
 After adjusting the ageing direction for composition and mitochondrial content, correlations roughly halve but keep
 their sign.
 
@@ -226,7 +231,26 @@ The per-person change in amount explains about 2% of the change in the estimate.
 
 ![Training and mitochondrial age](../results/figures/12_training_mito_age.png)
 
-### 4.9 A person's tissues move together
+### 4.9 Replication, metformin and an NAD⁺ precursor
+Every model was applied to every sample of two further studies (notebook 16). Sample identity was checked by
+predicted sex: no person's biopsies disagreed.
+- **Third living cohort.** MASTERS young vs older adults (one sequencing batch, 21 vs 36): AUC 1.00 for mitochondrial
+  age and the MitoCarta classifier, 0.97–0.99 for living-muscle models, 0.90–0.92 for pathway scores. The cohort's
+  older-vs-young pathway signature matches the GTEx ageing direction (ρ 0.68, sample-level p = 0.03).
+- **Replication of the training effect.** Placebo + 14 weeks of resistance training (n = 24) lowered mitochondrial age
+  by 25–31% of the cohort's older−young gap in all five mitochondrial models, including the amount-blind ones (dz
+  about −1.0, FDR ≤ 0.002).
+- **Metformin.** Drops are smaller with metformin (−19% to −29%), but not significantly different from placebo. At the
+  pathway level, placebo + training opposes ageing (ρ −0.50), metformin + training barely (−0.13).
+- **Nicotinamide riboside.** No change in any prediction against placebo (all FDR ≥ 0.74), and no pathway-level
+  relation to ageing (ρ −0.01).
+- **Repeat sampling.** Placebo vs untreated baseline in the same men, weeks apart, did not lower mitochondrial age.
+  This is indirect evidence that the training effect is not a repeated-biopsy artefact.
+- **Cross-dataset sign test.** It now stands at 9 of 10 independent signatures (p = 0.011).
+
+![Intervention effects](../results/figures/16_intervention_effects.png)
+
+### 4.10 A person's tissues move together
 Each tissue's mitochondrial age gap was adjusted for sex, death type, RIN, ischemic time, collection centre, exonic rate
 and batch dates.
 - Gaps still correlate between tissues of the same donor: muscle–artery ρ 0.24, artery–skin 0.24, muscle–skin 0.23
@@ -239,7 +263,7 @@ donor-level mitochondrial state, not only a rate of ageing.
 
 ![Mitochondrial age gap between tissues](../results/figures/11_tissue_gap_correlation.png)
 
-### 4.10 Men and women
+### 4.11 Men and women
 Per-gene mitochondrial age trends agree between the sexes (ρ 0.76–0.86) as well as two random groups of men of the
 same size agree (0.67–0.85). Sex-specific models never beat the pooled model, and accuracy is similar for both sexes.
 
@@ -251,8 +275,9 @@ same size agree (0.67–0.85). Sex-specific models never beat the pooled model, 
   content.
 - In muscle it is present in living people.
 - Training moves the muscle mitochondrial programme towards a younger state, consistently across rat and human data.
-  In older adults the shift equals roughly a third of the young–old difference after 12 weeks, and it concerns the
-  programme's composition, not just the amount of mitochondria.
+  In older adults the shift equals roughly a third of the young–old difference after 12–14 weeks, it concerns the
+  programme's composition, not just the amount of mitochondria, and it replicated in an independent trial. An NAD⁺
+  precursor did not reproduce it.
 - Part of mitochondrial ageing appears systemic, shared across a person's tissues.
 
 **What they do not support.**
@@ -282,7 +307,8 @@ same size agree (0.67–0.85). Sex-specific models never beat the pooled model, 
   - compressed (about 0.3 estimated years per true year);
   - its absolute level shifts between labs;
   - the GTEx pattern only partly matches living muscle.
-- **Training effect:** one study, 7–11 people per arm, no untrained control group.
+- **Training effect:** two studies (7–11 and 23–24 people per arm), neither with an untrained control group. Repeat
+  biopsies without intervention (NR study) did not lower mitochondrial age, but that comes from a different study.
 - **Exercise comparisons:**
   - rat vs human, young rats vs ageing humans;
   - gastrocnemius vs vastus lateralis;
@@ -299,11 +325,12 @@ same size agree (0.67–0.85). Sex-specific models never beat the pooled model, 
    mitochondrial content, and is shared across a person's tissues.
 3. Exercise training, in rats and humans, moves the muscle mitochondrial programme against the ageing direction. In
    older adults, 12 weeks of training shifted mitochondrial age about a third of the way towards young adults. The
-   shift is in the programme's composition, not just more mitochondria.
+   shift is in the programme's composition, not just more mitochondria, and it replicated in an independent trial.
+   Metformin may blunt it (not significant); an NAD⁺ precursor did not reproduce it.
 
 ## 8. Reproducibility
 
-`bash scripts/download_data.sh`, then `bash scripts/run_all.sh` re-runs the unit tests, notebooks 01–15 (with the
+`bash scripts/download_data.sh`, then `bash scripts/run_all.sh` re-runs the unit tests, notebooks 01–16 (with the
 GSE97084 DESeq2 step) and the web page data, in about 3.5 hours. Each notebook ends with a "Reading the results"
 section. All numbers in this report come from `results/tables/`.
 
@@ -319,6 +346,10 @@ section. All numbers in this report come from `results/tables/`.
 - Pillon N.J. et al. Transcriptomic profiling of skeletal muscle adaptations to exercise and inactivity.
   *Nature Communications* 2020 (MetaMEx).
 - Tumasian R.A. et al. Skeletal muscle transcriptome in healthy aging. *Nature Communications* 2021 (GSE164471).
+- Kulkarni A.S. et al. Metformin alters skeletal muscle transcriptome adaptations to resistance training in older
+  adults. *Aging* 2020 (GSE157585, MASTERS trial).
+- Elhassan Y.S. et al. Nicotinamide riboside augments the aged human skeletal muscle NAD+ metabolome and induces
+  transcriptomic and anti-inflammatory signatures. *Cell Reports* 2019 (GSE133261).
 - Love M.I., Huber W., Anders S. Moderated estimation of fold change and dispersion for RNA-seq data with DESeq2.
   *Genome Biology* 2014.
 - Pedregosa F. et al. Scikit-learn: machine learning in Python. *JMLR* 2011.
