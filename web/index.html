@@ -402,6 +402,27 @@ footer { font-size: var(--step--1); color: var(--muted); border-top: 1px solid v
       <div class="legend"><span><i class="sw" style="background:var(--accent)"></i>Vastus lateralis (thigh, as in the human biopsies)</span><span><i class="sw sq" style="background:var(--ink-2)"></i>Gastrocnemius (calf, as in GTEx)</span></div>
       <div class="chart scroll-x" id="chart-ma-rats"></div>
     </div>
+    <div class="stack" id="ma-bed-wrap" hidden>
+      <h3>The other direction: bed rest</h3>
+      <p class="note">Two bed-rest studies, thigh biopsies before and after. 5 days: 19 older and 9 young adults. 35 days: randomised to bed rest only (6 people) or bed rest with rowing and resistance exercise (7). Points show the standardised change per person (mean change ÷ SD of changes); above zero = older-looking after bed rest.</p>
+      <div class="legend" id="ma-bed-legend"></div>
+      <div class="chart scroll-x" id="chart-ma-bed"></div>
+      <p class="note" id="ma-bed-note"></p>
+    </div>
+    <div class="stack" id="ma-sarc-wrap" hidden>
+      <h3>Sarcopenia: do weaker muscles look older?</h3>
+      <p class="note">Four cohorts of older men, sarcopenic vs healthy, compared at the same age. Points show the difference in standard deviations of the healthy group, with 95% intervals; above zero = sarcopenic muscle looks older.</p>
+      <div class="legend" id="ma-sarc-legend"></div>
+      <div class="chart scroll-x" id="chart-ma-sarc"></div>
+      <p class="note" id="ma-sarc-note"></p>
+    </div>
+    <div class="stack" id="ma-conf-wrap" hidden>
+      <h3>How precise is one person's estimate?</h3>
+      <p class="note">Conformal prediction turns the model's bracket probabilities into a range of age brackets meant to contain the true bracket 90% of the time. Points show how often it actually does, for the model's own probabilities and for the calibrated range. In GTEx this is measured on held-out donors; in living cohorts the range is still calibrated on GTEx.</p>
+      <div class="legend" id="ma-conf-legend"></div>
+      <div class="chart scroll-x" id="chart-ma-conf"></div>
+      <p class="note" id="ma-conf-note"></p>
+    </div>
     <div class="stack col" id="ma-notes"></div>
     <details class="table-view"><summary>All models tried (mitochondrial genes, error in years)</summary><div class="scroll-x" id="table-ma"></div></details>
   </section>
@@ -413,6 +434,8 @@ footer { font-size: var(--step--1); color: var(--muted); border-top: 1px solid v
       <div><b>Post-mortem tissue</b><p class="note">Death type, ischemic time and RNA quality all shape expression and are linked to age.</p></div>
       <div><b>Cell composition</b><p class="note">Tissues change their cell mix with age; a pathway score can follow that rather than the cells themselves.</p></div>
       <div><b>Small training studies</b><p class="note">Human training arms have 7–24 people (GSE97084, MASTERS), and neither study had an untrained group. The sedentary control comes from young adult rats, 5 per sex per group, scored through human orthologs with a human model.</p></div>
+      <div><b>Not an individual age clock</b><p class="note">Calibrated 90% ranges for one person span about 3.5 of 6 age brackets, and they fail in other laboratories. Mitochondrial age is for ranking people within a study and following change within a person.</p></div>
+      <div><b>Small clinical cohorts</b><p class="note">Bed-rest groups have 6–19 people; sarcopenia cohorts have 4–24 sarcopenic men each, all men.</p></div>
       <div><b>No calorie restriction</b><p class="note">CALERIE's public release has only per-gene summaries pooled over both trial arms. Per-person data needs an application to the NIA Aging Research Biobank.</p></div>
       <div><b>Associations</b><p class="note">Nothing here is a causal effect. Nested and overlapping pathways share credit.</p></div>
       <div><b>Pathways move together</b><p class="note">Mitochondrial genes rise and fall as one programme, so pathway-level correlations mostly reflect that shared axis, not separate pathways.</p></div>
@@ -421,7 +444,7 @@ footer { font-size: var(--step--1); color: var(--muted); border-top: 1px solid v
 
   <footer>
     <span>Final project · Machine Learning for Bioinformatics, KSE.</span>
-    <span>Data: GTEx v8 open access (gene TPM, 7 tissues), MitoCarta3.0 MitoPathways, MoTrPAC rat endurance training transcriptomics (standard and mitochondria-content-adjusted results), MoTrPAC per-animal muscle RNA-seq, human muscle training (GSE97084, MetaMEx, MASTERS GSE157585), nicotinamide riboside (GSE133261) and living-muscle ageing (GSE97084, GSE164471, GSE157585).</span>
+    <span>Data: GTEx v8 open access (gene TPM, 7 tissues), MitoCarta3.0 MitoPathways, MoTrPAC rat endurance training transcriptomics (standard and mitochondria-content-adjusted results), MoTrPAC per-animal muscle RNA-seq, human muscle training (GSE97084, MetaMEx, MASTERS GSE157585), nicotinamide riboside (GSE133261), living-muscle ageing (GSE97084, GSE164471, GSE157585), sarcopenia (GSE111016, GSE111010, GSE111006, GSE167186) and bed rest (GSE113165, GSE186045).</span>
   </footer>
 </div>
 <div id="tip" role="tooltip"></div>
@@ -1249,6 +1272,131 @@ const xs = { tissue: "muscle_skeletal", week: "8w", data: "standard" };
     T(svg, x(0) - 6, H - 6, "← trained rats look younger", { "text-anchor": "end", class: "t-muted", "font-size": 10.5 });
     svg.style.minWidth = "500px"; svg.style.maxWidth = "680px";
     $("#chart-ma-rats").appendChild(svg);
+  })();
+
+  // shared dot-row chart: rows (with optional block headings) x series (circle / square / ring), optional CI whiskers
+  const SHAPES = {
+    circle: { fill: "var(--accent)", sw: "background:var(--accent)" },
+    square: { fill: "var(--ink-2)", sw: "background:var(--ink-2)", sq: true },
+    ring: { fill: "var(--accent)", sw: "background:var(--paper);border:2px solid var(--accent)" },
+  };
+  function dotRows({ box, legend, rows, series, get, lo, hi, ticks, tickFmt, ref, foot, label, left = 230 }) {
+    $(legend).innerHTML = series.map((s) => `<span><i class="sw${SHAPES[s.shape].sq ? " sq" : ""}" style="${SHAPES[s.shape].sw}"></i>${s.label}</span>`).join("");
+    const W = 620, rowH = 30, right = 24, top = 26, headH = 22;
+    const nHead = rows.filter((r) => r.head).length, H = top + rows.length * rowH + nHead * headH + 30;
+    const x = (v) => left + ((Math.max(lo, Math.min(hi, v)) - lo) / (hi - lo)) * (W - left - right);
+    const svg = svgRoot(W, H, label);
+    const g0 = S("g", { class: "grid" }, svg);
+    ticks.forEach((v) => { S("line", { x1: x(v), x2: x(v), y1: top - 8, y2: H - 22 }, g0); T(svg, x(v), top - 14, tickFmt(v), { "text-anchor": "middle", class: "t-muted t-mono", "font-size": 10 }); });
+    S("line", { x1: x(ref), x2: x(ref), y1: top - 8, y2: H - 22, stroke: "var(--axis)", "stroke-width": 1.5, "stroke-dasharray": ref === 0 ? null : "5 4" }, svg);
+    let off = 0;
+    rows.forEach((row, i) => {
+      if (row.head) { off += headH; T(svg, 0, top + i * rowH + off - 6, row.head, { class: "t-muted", "font-size": 10.5 }); }
+      const cy = top + i * rowH + rowH / 2 + off;
+      T(svg, left - 10, cy + 4, row.label, { "text-anchor": "end", "font-size": 11.5, "font-weight": row.bold ? 600 : 400 });
+      series.forEach((s, j) => {
+        const r = get(row, s); if (!r || r.v == null || Number.isNaN(r.v)) return;
+        const cyj = cy + (j - (series.length - 1) / 2) * 8, sh = SHAPES[s.shape];
+        if (r.lo != null) S("line", { x1: x(r.lo), x2: x(r.hi), y1: cyj, y2: cyj, stroke: sh.fill, "stroke-width": 1.5, opacity: 0.8 }, svg);
+        const m = sh.sq
+          ? S("rect", { x: x(r.v) - 4.5, y: cyj - 4.5, width: 9, height: 9, rx: 1.5, fill: sh.fill, stroke: "var(--paper)", "stroke-width": 1.5, tabindex: 0 }, svg)
+          : s.shape === "ring"
+            ? S("circle", { cx: x(r.v), cy: cyj, r: 4.5, fill: "var(--paper)", stroke: sh.fill, "stroke-width": 2, tabindex: 0 }, svg)
+            : S("circle", { cx: x(r.v), cy: cyj, r: 5, fill: sh.fill, stroke: "var(--paper)", "stroke-width": 1.5, tabindex: 0 }, svg);
+        hover(m, r.tip);
+      });
+    });
+    if (foot) T(svg, x(ref) + (foot.startsWith("←") ? -6 : 6), H - 6, foot, { "text-anchor": foot.startsWith("←") ? "end" : "start", class: "t-muted", "font-size": 10.5 });
+    svg.style.minWidth = "540px"; svg.style.maxWidth = "740px";
+    $(box).appendChild(svg);
+  }
+  const pTxt = (p) => (p < 0.001 ? "p < 0.001" : `p = ${p < 0.01 ? (+p).toFixed(3) : f2(p)}`);
+
+  // bed rest: standardised change per contrast
+  (function bedChart() {
+    const BR = A.bed_rest; if (!BR || !BR.length) return;
+    $("#ma-bed-wrap").hidden = false;
+    const rows = [
+      { c: "older: after − before 5 d", label: "Older adults", head: "5 days of bed rest (GSE113165)", bold: true },
+      { c: "young: after − before 5 d", label: "Young adults" },
+      { c: "bed rest only: after − before 35 d", label: "Bed rest only", head: "35 days, randomised (GSE186045)", bold: true },
+      { c: "bed rest + exercise: after − before 35 d", label: "Bed rest + exercise" },
+    ];
+    const series = [
+      { key: "living model", label: "Living-muscle model", shape: "circle" },
+      { key: "GTEx mito age", label: "GTEx mitochondrial age", shape: "square" },
+      { key: "GTEx amount-blind age", label: "GTEx, total mitochondrial amount removed", shape: "ring" },
+    ];
+    dotRows({
+      box: "#chart-ma-bed", legend: "#ma-bed-legend", rows, series, lo: -1.5, hi: 1.8, ref: 0,
+      ticks: [-1, -0.5, 0, 0.5, 1, 1.5], tickFmt: (v) => `${v > 0 ? "+" : ""}${v}`,
+      label: "Standardised change in mitochondrial age after bed rest", foot: "older-looking after bed rest →",
+      get: (row, s) => {
+        const r = BR.find((x) => x.contrast === row.c && x.score === s.key); if (!r) return null;
+        const years = s.key.startsWith("GTEx") ? `<br>${signed(r.mean_change, 1)} years` : "";
+        const pct = r.pct_of_older_young_gap != null && !Number.isNaN(r.pct_of_older_young_gap) ? `<br>${r.pct_of_older_young_gap > 0 ? "+" : "−"}${Math.abs(Math.round(r.pct_of_older_young_gap))}% of the cohort's older–young gap` : "";
+        return { v: r.dz, tip: `<b>${row.label}</b> (n=${r.n})<br>${s.label}<br>standardised change ${signed(r.dz)}${years}${pct}<br>${pTxt(r.p)} · FDR = ${f2(r.fdr)}` };
+      },
+    });
+    const diff = BR.filter((r) => r.contrast.startsWith("bed rest only − ") && r.score.startsWith("GTEx"));
+    if (diff.length) $("#ma-bed-note").textContent = `With exercise the rise did not happen: the two 35-day arms differ by ${diff.map((r) => (+r.mean_change).toFixed(1)).join(" and ")} years on the two GTEx models (${diff.map((r) => pTxt(r.p)).join(", ")}). Both studies are small and already part of the MetaMEx inactivity pool, so they confirm the inactivity direction rather than add independent evidence.`;
+  })();
+
+  // sarcopenia: age-adjusted difference per cohort, pooled
+  (function sarcChart() {
+    const SA = A.sarcopenia; if (!SA || !SA.length) return;
+    $("#ma-sarc-wrap").hidden = false;
+    const NAME = { Singapore: "Singapore", Jamaica: "Jamaica", Hertfordshire: "Hertfordshire (UK)", GSE167186: "GSE167186 (US)", "pooled (random effects)": "Pooled, 4 cohorts" };
+    const rows = ["Singapore", "Jamaica", "Hertfordshire", "GSE167186", "pooled (random effects)"].map((c) => {
+      const r = SA.find((x) => x.cohort === c) || {};
+      return { c, label: `${NAME[c]} (${r.n_sarcopenic} vs ${r.n_healthy})`, bold: c.startsWith("pooled"), head: c.startsWith("pooled") ? "Random-effects meta-analysis" : null };
+    });
+    const series = [
+      { key: "living model", label: "Living-muscle model", shape: "circle" },
+      { key: "GTEx mito age", label: "GTEx mitochondrial age", shape: "square" },
+    ];
+    dotRows({
+      box: "#chart-ma-sarc", legend: "#ma-sarc-legend", rows, series, lo: -1.8, hi: 2, ref: 0,
+      ticks: [-1.5, -1, -0.5, 0, 0.5, 1, 1.5], tickFmt: (v) => `${v > 0 ? "+" : ""}${v}`,
+      label: "Sarcopenic vs healthy older men, age-adjusted difference in mitochondrial age", foot: "sarcopenic looks older →",
+      get: (row, s) => {
+        const r = SA.find((x) => x.cohort === row.c && x.score === s.key); if (!r) return null;
+        return { v: r.d_age_adjusted, lo: r.d_age_adjusted - 1.96 * r.se, hi: r.d_age_adjusted + 1.96 * r.se,
+                 tip: `<b>${NAME[row.c]}</b><br>${s.label}<br>difference ${signed(r.d_age_adjusted)} SD (95% ${signed(r.d_age_adjusted - 1.96 * r.se)} to ${signed(r.d_age_adjusted + 1.96 * r.se)})<br>${pTxt(r.p)}` };
+      },
+    });
+    const L = A.sarcopenia_loco || [];
+    const w = (k) => { const d = L.filter((r) => r.inputs === k); const n = d.reduce((a, r) => a + r.n, 0); return n ? d.reduce((a, r) => a + r.auc * r.n, 0) / n : null; };
+    const ag = w("age only"), mg = w("MitoCarta genes");
+    $("#ma-sarc-note").textContent = `Only Singapore shows a clear difference. Strength and walking tests in GSE167186 point the expected way but are not significant.${ag != null && mg != null ? ` Trained on three cohorts and tested on the fourth, MitoCarta genes recognise sarcopenia no better than age alone (AUC ${mg.toFixed(2)} vs ${ag.toFixed(2)}).` : ""}`;
+  })();
+
+  // conformal ranges: coverage of the 90% range, GTEx CV and living cohorts
+  (function confChart() {
+    const CG = A.conformal_gtex, CL = A.conformal_living; if (!CG || !CL) return;
+    $("#ma-conf-wrap").hidden = false;
+    const tissues = [...new Set(CG.map((r) => r.tissue))];
+    const cohorts = ["GSE164471", "GSE167186", "Singapore", "Jamaica", "Hertfordshire"];
+    const rows = tissues.map((t, i) => ({ src: "gtex", k: t, label: short(t), head: i === 0 ? "GTEx, held-out donors (nested CV)" : null }))
+      .concat(cohorts.map((c, i) => ({ src: "living", k: c, label: c, head: i === 0 ? "Living muscle, amount-blind model calibrated on GTEx" : null })));
+    const series = [
+      { key: "naive", label: "Model's own probabilities", shape: "square" },
+      { key: "ordinal", label: "Calibrated range (conformal)", shape: "circle" },
+    ];
+    dotRows({
+      box: "#chart-ma-conf", legend: "#ma-conf-legend", rows, series, lo: 0, hi: 1, ref: 0.9, left: 250,
+      ticks: [0, 0.25, 0.5, 0.75, 1], tickFmt: (v) => `${Math.round(v * 100)}%`,
+      label: "Coverage of 90% age-bracket ranges", foot: "← misses more often than promised",
+      get: (row, s) => {
+        const r = row.src === "gtex" ? CG.find((x) => x.tissue === row.k && x.method === s.key)
+                                     : CL.find((x) => x.cohort === row.k && x.model === "amount-blind" && x.method === s.key);
+        if (!r) return null;
+        const size = r.mean_brackets ?? r.mean_size;
+        return { v: r.coverage, tip: `<b>${row.label}</b><br>${s.label}<br>contains the true bracket for ${Math.round(r.coverage * 100)}% (target 90%)<br>average width ${(+size).toFixed(1)} of 6 brackets` };
+      },
+    });
+    const g = CG.filter((r) => r.method === "ordinal");
+    $("#ma-conf-note").textContent = `Within GTEx the calibrated range keeps its promise, but it is wide: ${Math.min(...g.map((r) => r.mean_brackets)).toFixed(1)}–${Math.max(...g.map((r) => r.mean_brackets)).toFixed(1)} of the 6 brackets. In living people it misses most of the time, because the GTEx models place living adults at the wrong absolute age. Recalibrating on a living cohort, or training on living cohorts, does not give a usable individual age either. The estimate ranks people within a study and tracks change within a person; it is not an individual age clock.`;
   })();
 
   // estimated vs true age for one tissue

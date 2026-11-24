@@ -222,6 +222,13 @@ def mito_age():
             "met_vs_training": None if read("17_metformin_vs_training.csv") is None else records(read("17_metformin_vs_training.csv"), 4),
             "rats": None if read("18_rat_trained_vs_control.csv") is None else records(read("18_rat_trained_vs_control.csv"), 4),
             "rat_dose": None if read("18_rat_dose_response.csv") is None else records(read("18_rat_dose_response.csv"), 4),
+            "conformal_gtex": None if read("19_conformal_gtex_coverage.csv") is None else
+                records(read("19_conformal_gtex_coverage.csv").query("alpha == 0.1"), 4),
+            "conformal_living": None if read("19_conformal_living_transfer.csv") is None else
+                records(read("19_conformal_living_transfer.csv").query("alpha == 0.1"), 4),
+            "sarcopenia": None if read("20_sarcopenia_effects.csv") is None else records(read("20_sarcopenia_effects.csv"), 4),
+            "sarcopenia_loco": None if read("20_sarcopenia_loco.csv") is None else records(read("20_sarcopenia_loco.csv"), 4),
+            "bed_rest": None if read("21_bed_rest_effects.csv") is None else records(read("21_bed_rest_effects.csv"), 4),
             "interventions": None if read("16_intervention_effects.csv") is None else
                 records(read("16_intervention_effects.csv"), 4),
             "adjusted": None if read("15_mito_age_vs_extended_covariates.csv") is None else

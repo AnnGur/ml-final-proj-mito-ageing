@@ -107,6 +107,27 @@ G2=https://ftp.ncbi.nlm.nih.gov/geo/series/GSE133nnn/GSE133261
 fetch "$G2/suppl/GSE133261_Lavery_Normalised_counts_Deseq2.txt.gz" "data/raw/interventions/gse133261/GSE133261_Lavery_Normalised_counts_Deseq2.txt.gz"
 fetch "$G2/soft/GSE133261_family.soft.gz" "data/raw/interventions/gse133261/GSE133261_family.soft.gz"
 
+# GEO sample records as plain SOFT text (the FTP soft/ folder sometimes refuses scripted downloads)
+geo_samples() { fetch "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=$1&targ=gsm&form=text&view=brief" "$2/samples.txt"; }
+
+echo "== Sarcopenia cohorts (notebooks 19-20) =="
+for pair in GSE111016:sss GSE111010:jss GSE111006:hss; do
+  g=${pair%%:*}; c=${pair##*:}; d=data/raw/sarcopenia/$g; mkdir -p "$d"
+  fetch "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE111nnn/$g/suppl/${g}_allSamplesCounts_htseqcov1_${c}_forGEO.csv.gz" "$d/${g}_allSamplesCounts_htseqcov1_${c}_forGEO.csv.gz"
+  geo_samples "$g" "$d"
+done
+d=data/raw/sarcopenia/GSE167186; mkdir -p "$d"
+fetch "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE167nnn/GSE167186/suppl/GSE167186_counts.csv.gz" "$d/GSE167186_counts.csv.gz"
+geo_samples GSE167186 "$d"
+
+echo "== Bed rest (notebook 21) =="
+d=data/raw/inactivity/GSE113165; mkdir -p "$d"
+fetch "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE113nnn/GSE113165/suppl/GSE113165_counts.txt.gz" "$d/GSE113165_counts.txt.gz"
+geo_samples GSE113165 "$d"
+d=data/raw/inactivity/GSE186045; mkdir -p "$d"
+fetch "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE186nnn/GSE186045/suppl/GSE186045_tpm_table.xlsx" "$d/GSE186045_tpm_table.xlsx"
+geo_samples GSE186045 "$d"
+
 echo "== Second external muscle cohort, GSE164471 / GESTALT (notebook 08) =="
 mkdir -p data/raw/external/gse164471
 fetch "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE164nnn/GSE164471/suppl/GSE164471_GESTALT_Muscle_ENSG_counts_annotated.csv.gz" \

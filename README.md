@@ -11,6 +11,8 @@ Final project, KSE · Machine Learning for Bioinformatics.
 6. Are the results robust to batch, cell composition, mitochondrial content, tuning and an external cohort?
 7. Can mitochondrial genes estimate age itself, across all adults? Does that "mitochondrial age" respond to training,
    move together across a person's tissues, or differ between men and women?
+8. How precise is one person's mitochondrial age? Does it track sarcopenia and physical function, and does
+   inactivity (bed rest) raise it?
 
 ## Key findings
 
@@ -73,6 +75,21 @@ Final project, KSE · Machine Learning for Bioinformatics.
   and batch; one shared factor carries 37.5% of the variance vs 23% by chance).
 - Men and women show the same mitochondrial ageing pattern.
 
+**Precision, clinical value and inactivity (notebooks 19–21).**
+- **Calibrated age ranges (conformal prediction).** Within GTEx, calibrated 90% ranges contain the true bracket for
+  90–92% of donors, while the model's own probabilities manage only 73–86%. The honest ranges are wide (about 3.5 of
+  6 brackets), and they do not transfer to living people: coverage is 18–62%, and recalibrating or training on living
+  cohorts does not give a usable individual age. **The estimate ranks people within a cohort; it does not give a
+  reliable age for one person.**
+- **Sarcopenia and function** (four cohorts, 57 sarcopenic and 115 healthy older people): sarcopenic men look
+  clearly older only in Singapore (living model d = 1.06, p < 0.001). Pooled: d = 0.45, p = 0.08. Strength and
+  walking point the expected way but are not significant, and a model does no better than age at recognising
+  sarcopenia in a new cohort.
+- **Bed rest raises mitochondrial age.** 5 days raised older adults' mitochondrial age by 27% of the cohort's
+  older−young gap (living model, FDR 0.02). In a controlled 35-day study, bed rest alone raised it and bed rest with exercise lowered it;
+  the arms differ by about 8 years on the GTEx models (p = 0.01–0.02, FDR 0.09). This mirrors training, also in the
+  amount-blind model.
+
 All results are associations in open-access data with age in 10-year brackets; see Limitations.
 
 ## Setup (once)
@@ -114,6 +131,11 @@ skeletal-muscle exercise datasets:
   men), notebook 16.
 - `data/raw/external/gse164471/`: GEO **GSE164471** (GESTALT, Tumasian et al. 2021), gene counts of vastus lateralis
   from 53 healthy adults aged 22-83 (second external cohort for the muscle scorer, notebook 08).
+- `data/raw/sarcopenia/`: GEO **GSE111016 / GSE111010 / GSE111006** (Migliavacca et al. 2019; sarcopenic and healthy
+  older men in Singapore, Jamaica, Hertfordshire) and **GSE167186** (Perez et al. 2022; young, old healthy and
+  sarcopenic men with strength and walking tests), notebooks 19–20.
+- `data/raw/inactivity/`: GEO **GSE113165** (5-day bed rest, young and older adults) and **GSE186045** (35-day bed
+  rest with or without exercise), notebook 21.
 
 Then run the GSE97084 differential expression once (writes `data/processed/gse97084_deseq2.csv`):
 
@@ -151,6 +173,9 @@ Run the notebooks in order:
 | `16_interventions_metformin_nr` | Every model on every sample of two more studies: MASTERS (GSE157585, older adults' resistance training ± metformin, plus young adults) and nicotinamide riboside vs placebo (GSE133261); third young-vs-old validation; replication of the training effect; pathway signatures vs ageing |
 | `17_pooled_training_living_model` | Living-muscle mitochondrial model across three cohorts (leave-one-cohort-out); both training studies pooled (meta-analysis, effect moderators); metformin vs placebo at pathway level |
 | `18_rat_training_vs_sedentary` | MoTrPAC per-animal muscle (gastrocnemius, vastus lateralis): trained vs sedentary control rats scored with the human living-muscle model; dose-response |
+| `19_conformal_age_ranges` | Conformal prediction: calibrated age-bracket ranges per person (four methods, nested CV, coverage per bracket); transfer to five living cohorts; recalibration on living data |
+| `20_sarcopenia_and_function` | Four sarcopenia cohorts: sarcopenic vs healthy (age-adjusted, meta-analysis), low mass vs low function, strength and walking, leave-one-cohort-out classification, pathway signatures vs ageing |
+| `21_bed_rest_inactivity` | 5-day bed rest (young, older; muscle-loss susceptibility) and 35-day bed rest with or without exercise: per-person change in mitochondrial age, pathway signatures |
 
 Tables go to `results/tables/`, figures to `results/figures/`. Each notebook ends with a
 **Reading the results** section summarising its findings.
@@ -165,14 +190,14 @@ or a shorter `MODELS` list in its settings cell.
 ## Re-run everything, and tests
 
 ```bash
-bash scripts/run_all.sh            # unit tests, notebooks 01-18 (+ DESeq2 step), web data; about 3.5 hours
+bash scripts/run_all.sh            # unit tests, notebooks 01-21 (+ DESeq2 step), web data; about 3.5 hours
 FROM=09 bash scripts/run_all.sh    # resume from a later notebook
 uv run pytest -q tests              # unit tests only (seconds, no data needed)
 ```
 
 The tests use small synthetic data and check that the leakage-safe transformers learn from training samples only,
-that splits never put one donor on both sides, the ordinal age model, the bootstrap, the death-type joint test and
-the scorer's input handling.
+that splits never put one donor on both sides, the ordinal age model, the bootstrap, the death-type joint test,
+the scorer's input handling, and the conformal coverage guarantee.
 
 ## Using the muscle age-group scorer on new data
 
@@ -252,7 +277,8 @@ models (no image or sequence input).
 `robust.py` (batch fields, cell-composition and mtDNA-share covariates),
 `scoring.py` (fit / save / apply the GTEx muscle age-group scorer to new data),
 `mitoclock.py` (ordinal mitochondrial age model, within-sample normalisation, bias correction, donor bootstrap),
-`interventions.py` (MASTERS and nicotinamide riboside loaders).
+`interventions.py` (MASTERS and nicotinamide riboside loaders),
+`cohorts.py` (sarcopenia and bed-rest loaders), `conformal.py` (conformal prediction sets for the ordinal age model).
 
 `scripts/`: `download_data.sh`, `gse97084_deseq2.R` (paired DESeq2), `export_web_data.py` (web page data),
 `download_motrpac_standard_da.R` (fallback export), `fit_scorers.py` (refit the saved scorers in `models/`),
@@ -274,9 +300,9 @@ Aging Research Biobank, including IRB approval.
   ventilator donors does not transfer to other donors, notebook 06); skin's per-pathway age effects depend on them too,
   though skin prediction transfers. Other tissues transfer well (MitoCarta genes AUC 0.77-0.98).
 - Mitochondrial pathways are co-regulated, so single exercise-vs-ageing correlations are not significant against a
-  sample-level null; the evidence is the consistent direction across independent datasets (8 of 9).
+  sample-level null; the evidence is the consistent direction across independent datasets (9 of 10).
 - Rat vs human, young rats vs ageing humans, gastrocnemius vs vastus lateralis; MoTrPAC n = 5 per sex and time point;
-  human training arms n = 7-11.
+  human training arms n = 7-24; bed-rest groups n = 6-19; sarcopenia cohorts have 4-24 cases.
 - Mitochondrial age is compressed towards the middle (about 0.3 estimated years per true year); its absolute level
   shifts between labs, and GTEx's mitochondrial ageing pattern only partly matches living muscle (notebook 10).
 - The human training effect comes from two studies (GSE97084, MASTERS), neither with an untrained control group;
@@ -284,4 +310,6 @@ Aging Research Biobank, including IRB approval.
   "younger" describes the muscle's mitochondrial programme, not the person.
 - The shared mitochondrial age gap across tissues may be a donor-level mitochondrial state (fitness, body composition,
   agonal duration) rather than a rate of ageing; open-access GTEx cannot separate them.
+- Calibrated per-person age ranges hold only for data like the calibration set; across laboratories the
+  individual age is not reliable (notebook 19), so the estimate is for ranking and within-person change.
 - All results are associations, not causal effects.

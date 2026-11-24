@@ -1,7 +1,7 @@
 # Mitochondrial ageing signatures in human tissues, and how exercise relates to them
 
 *Final project · Machine Learning for Bioinformatics, KSE. Code, notebooks and all result tables:
-this repository (`notebooks/01`–`18`, `results/`). Interactive summary: `web/index.html`.*
+this repository (`notebooks/01`–`21`, `results/`). Interactive summary: `web/index.html`.*
 
 ## Abstract
 
@@ -29,6 +29,12 @@ studies it is −30% (95% CI 22–37%). Metformin pushes against it at the pathw
 nothing. In rats with a sedentary control group, the same human model scores trained animals as younger
 (d ≈ −0.8).
 
+**Precision and use.** Calibrated (conformal) 90% ranges for one person span about 3.5 of the six age brackets
+within GTEx and do not transfer to living people, so the estimate ranks people and tracks change rather than giving
+an individual age. Sarcopenic older men look older in only one of four cohorts (pooled d = 0.45, p = 0.08). Bed rest
+raises mitochondrial age within days, and exercise during bed rest prevented the rise in a controlled study
+(7.6 years between arms).
+
 **Systemic component.** A donor's tissues deviate from their age-expected mitochondrial profile together (ρ ≈ 0.2
 after adjustment for death type, sample quality and batch). Men and women show the same mitochondrial ageing pattern.
 
@@ -44,6 +50,7 @@ All findings are associations in open-access data with age in 10-year brackets.
 6. Are the results robust to batch, cell composition, mitochondrial content, tuning and external cohorts?
 7. Can mitochondrial genes estimate age itself? Does this mitochondrial age respond to training, move together
    across a person's tissues, or differ by sex?
+8. How precise is one person's estimate? Does it follow sarcopenia and physical function, and does bed rest raise it?
 
 ## 2. Data
 
@@ -58,6 +65,10 @@ All findings are associations in open-access data with age in 10-year brackets.
 | GSE157585 (MASTERS) | Vastus lateralis RNA-seq, adults ≥ 65 before/after 14 weeks of resistance training with metformin (23) or placebo (24), plus 21 young adults | Replication of the training effect; metformin; third young-vs-old cohort |
 | GSE133261 | Vastus lateralis RNA-seq, 12 older men: baseline, placebo, nicotinamide riboside 21 days (crossover) | Placebo-controlled supplement test |
 | MoTrPAC per-animal | Rat gastrocnemius and vastus lateralis RNA-seq, 50 animals each: 10 sedentary controls, 10 per training duration | Training effect against an untrained control |
+| GSE111016 / GSE111010 / GSE111006 | Vastus lateralis RNA-seq, 119 older men in Singapore, Jamaica and Hertfordshire, with and without sarcopenia | Sarcopenia; exact-age calibration check |
+| GSE167186 | Vastus lateralis RNA-seq, 19 young, 29 old healthy and 24 sarcopenic men, with strength and walking tests | Sarcopenia, physical function |
+| GSE113165 | Vastus lateralis RNA-seq, 9 young and 19 older adults before and after 5 days of bed rest | Inactivity |
+| GSE186045 | Vastus lateralis RNA-seq (coding-gene TPM), 13 adults before and after 35 days of bed rest, with or without exercise | Controlled inactivity test |
 
 Liver was excluded from prediction (24 young donors) but kept in association analyses. One sample per donor per tissue.
 
@@ -97,6 +108,10 @@ expression features over a covariates-only model on the same folds. Four further
 **Exercise comparison.** Each signature is reduced to the median log fold-change per MitoPathway and compared with the
 GTEx muscle ageing direction by Spearman ρ across pathways. Rat genes are mapped to human orthologs. GSE97084 was
 analysed with paired DESeq2 per arm and age group; MetaMEx with a random-effects meta-analysis.
+
+**Calibrated ranges.** Split conformal prediction on the ordinal model's bracket probabilities, nested in the
+donor-grouped CV (a quarter of each training fold calibrates). Four set constructions: uncalibrated, probability
+threshold, contiguous interval from the most likely bracket, and class-conditional (per-bracket) thresholds.
 
 **External validation.** Models fitted on all GTEx muscle were applied unchanged to GSE97084 and GSE164471, with genes
 aligned and missing genes set to the GTEx mean.
@@ -283,7 +298,74 @@ The GTEx-derived model did not transfer to rats.
 
 ![Pooled training effect](../results/figures/17_pooled_training_effect.png)
 
-### 4.11 A person's tissues move together
+### 4.11 How precise is one person's estimate, and does it track muscle health and disuse?
+
+Three further questions (notebooks 19–21): how wide is a calibrated range for one person, does mitochondrial age
+follow sarcopenia and physical function, and does inactivity raise it?
+
+**Calibrated ranges (conformal prediction).** Split conformal prediction turns the ordinal model's bracket
+probabilities into a set of brackets that contains the true bracket with a chosen probability, provided new people
+resemble the calibration donors. It was run inside the nested CV: in each outer fold, a quarter of the training donors
+calibrate a model fitted on the rest, and the test fold is never touched. Four constructions were compared: the
+model's own probabilities without calibration, a probability threshold, a contiguous interval grown from the most
+likely bracket, and a class-conditional threshold per bracket.
+
+- In GTEx the calibrated 90% intervals contain the true bracket for **90–92%** of test donors in every tissue. The
+  model's own probabilities manage only 73–86%, so it is overconfident.
+- The honest intervals are **wide: about 3.5 of the 6 brackets** (35–40 years) at 90%, and about 3 at 80%.
+- Average coverage hides the extremes: the youngest and oldest donors are covered only 23–61% of the time. A
+  per-bracket threshold fixes this (worst bracket 0.85–0.96), but by giving almost everyone 5 of 6 brackets.
+- **The guarantee does not reach living people.** With GTEx calibration, coverage in five living cohorts is 18–62%.
+  Recalibrating on a living cohort restores coverage only with ranges that include every bracket. A model trained on
+  four living cohorts and tested on the fifth is 19–27 years off in the two cohorts with young adults.
+
+So the estimate ranks people within a cohort and tracks change within a person, but it does not give a reliable age
+for one person from a new laboratory.
+
+![Coverage by true age bracket](../results/figures/19_coverage_by_bracket.png)
+
+**Sarcopenia and physical function.** Four cohorts of older adults' vastus lateralis biopsies: Singapore,
+Jamaica and Hertfordshire (Migliavacca et al. 2019; 20, 9 and 4 sarcopenic men) and GSE167186 (24 sarcopenic, 29
+healthy older and 19 young men, with strength and walking tests). Each cohort was compared at equal age (OLS adjusted
+for age, effect in healthy-group SD) and pooled by random-effects meta-analysis.
+
+| | Singapore | Jamaica | Hertfordshire | GSE167186 | Pooled |
+|---|---|---|---|---|---|
+| Living-muscle model, d (sarcopenic − healthy) | **1.06** (p < 0.001) | 0.07 | 0.30 | 0.25 | 0.45 (p = 0.08) |
+| GTEx mitochondrial age, d | 0.52 (p = 0.03) | −0.65 | 0.15 | −0.21 | 0.04 |
+
+- Sarcopenic men look clearly older only in Singapore, the cohort where the original study found its strongest
+  mitochondrial signal.
+- Low physical function leans towards older-looking muscle (0.37–0.41 SD, p = 0.08–0.22); low muscle mass does not.
+- In older men of GSE167186, every strength and walking measure points the expected way on the living model (β −0.10
+  to −0.27 SD), but none is significant (FDR ≥ 0.76).
+- Trained on three cohorts and tested on the fourth, MitoCarta genes recognise sarcopenia **no better than age**
+  (AUC 0.60 vs 0.65).
+- The sarcopenia pathway signature runs along the ageing direction in Singapore (ρ = 0.73, p = 0.002), weakly in
+  Hertfordshire and GSE167186 (0.39, 0.31), and not in Jamaica (−0.13).
+
+**Bed rest.** Two studies, biopsied before and after bed rest: GSE113165 (5 days; 9 young and 19 older adults)
+and GSE186045 (35 days; randomised to bed rest only, 6 people, or bed rest with rowing and resistance exercise, 7).
+
+| | Living-muscle model | GTEx mitochondrial age |
+|---|---|---|
+| Older adults, 5 days | dz +1.02, **+27% of the older−young gap** (FDR 0.02) | +1.0 years (n.s.) |
+| Young adults, 5 days | +26% (p = 0.05) | +9.5 years (p = 0.02) |
+| Bed rest only, 35 days | dz +1.27 (p = 0.06) | +2.3 years, dz +1.24 (p = 0.06) |
+| Bed rest + exercise, 35 days | dz +0.26 | −5.3 years (p = 0.08) |
+| Difference between arms | | **7.6 years** (p = 0.02; amount-blind model 8.4, p = 0.01) |
+
+- The amount-blind model rises as much as the absolute one, so this is not only less mitochondria.
+- The bed-rest pathway signatures run along the ageing direction (ρ 0.49–0.61); with exercise the direction reverses
+  (ρ −0.36).
+- Baseline mitochondrial age does not predict who loses more muscle (AUC 0.39–0.68).
+- Both studies are part of the MetaMEx inactivity pool of section 4.5, so at the pathway level they confirm rather than
+  add independent evidence. The new information is per-person: disuse raises mitochondrial age within days, and
+  exercise during bed rest prevented the rise in the one controlled comparison.
+
+![Bed rest and mitochondrial age](../results/figures/21_bed_rest_effects.png)
+
+### 4.12 A person's tissues move together
 Each tissue's mitochondrial age gap was adjusted for sex, death type, RIN, ischemic time, collection centre, exonic rate
 and batch dates.
 - Gaps still correlate between tissues of the same donor: muscle–artery ρ 0.24, artery–skin 0.24, muscle–skin 0.23
@@ -296,7 +378,7 @@ donor-level mitochondrial state, not only a rate of ageing.
 
 ![Mitochondrial age gap between tissues](../results/figures/11_tissue_gap_correlation.png)
 
-### 4.12 Men and women
+### 4.13 Men and women
 Per-gene mitochondrial age trends agree between the sexes (ρ 0.76–0.86) as well as two random groups of men of the
 same size agree (0.67–0.85). Sex-specific models never beat the pooled model, and accuracy is similar for both sexes.
 
@@ -311,14 +393,17 @@ same size agree (0.67–0.85). Sex-specific models never beat the pooled model, 
   In older adults the shift equals roughly a third of the young–old difference after 12–14 weeks (pooled −30%), it
   concerns the programme's composition, not just the amount of mitochondria, and it replicated in an independent trial.
   Against a sedentary control (rats) training also lowers it. Metformin pushes against it; an NAD⁺ precursor does not
-  reproduce it.
+  reproduce it. Inactivity does the opposite: bed rest raises it within days, and exercise during bed rest prevented
+  that in a controlled study.
 - Part of mitochondrial ageing appears systemic, shared across a person's tissues.
 
 **What they do not support.**
 - Claims about individual pathways outside artery: per-pathway effects disappear under composition adjustment, and
   pathways are co-regulated.
-- Mitochondrial age as a clinical or individual age clock: it is compressed, shifts between labs, and is less accurate
-  than the whole transcriptome.
+- Mitochondrial age as a clinical or individual age clock: calibrated ranges for one person are wide (about 3.5 of 6
+  brackets at 90%) and fail across laboratories; it is compressed and less accurate than the whole transcriptome.
+- Mitochondrial age as a sarcopenia or physical-function marker: one of four cohorts shows a clear difference, and it
+  does not beat age at recognising sarcopenia.
 - Heart and lung conclusions: heart has no reliable signal, and lung's signal is specific to ventilator donors.
 - Strong causal claims in humans: neither human training study had an untrained control group; the controlled
   evidence comes from young rats. "Younger" describes the muscle's mitochondrial programme, not the person.
@@ -343,6 +428,8 @@ same size agree (0.67–0.85). Sex-specific models never beat the pooled model, 
   - the GTEx pattern only partly matches living muscle.
 - **Training effect:** two human studies (7–11 and 23–24 people per arm), neither with an untrained control group.
   The controlled evidence comes from young rats scored with a human model (5 per sex per group, ortholog-mapped).
+- **Bed rest and sarcopenia:** 6–19 people per bed-rest group and 4–24 sarcopenic people per cohort; most bed-rest
+  FDRs are 0.02–0.15, and one bed-rest dataset has coding-gene TPM only (changes within a person are unaffected).
 - **CALERIE** (calorie restriction) could not be included. Its public release has only per-gene summaries pooled over both trial arms. Per-sample data
   requires an application to the NIA Aging Research Biobank.
 - **Exercise comparisons:**
@@ -363,10 +450,13 @@ same size agree (0.67–0.85). Sex-specific models never beat the pooled model, 
    older adults, 12 weeks of training shifted mitochondrial age about a third of the way towards young adults. The
    shift is in the programme's composition, not just more mitochondria. It replicated in an independent trial (pooled
    −30%) and against a sedentary control in rats. Metformin pushes against it; an NAD⁺ precursor did not reproduce it.
+   Bed rest moves it the other way, and exercise during bed rest prevented that.
+4. The estimate is for ranking people within a cohort and following change within a person. Calibrated individual
+   ranges are wide and do not survive a change of laboratory, and it is not a reliable marker of sarcopenia.
 
 ## 8. Reproducibility
 
-`bash scripts/download_data.sh`, then `bash scripts/run_all.sh` re-runs the unit tests, notebooks 01–18 (with the
+`bash scripts/download_data.sh`, then `bash scripts/run_all.sh` re-runs the unit tests, notebooks 01–21 (with the
 GSE97084 DESeq2 step) and the web page data, in about 3.5 hours. Each notebook ends with a "Reading the results"
 section. All numbers in this report come from `results/tables/`.
 
@@ -386,6 +476,16 @@ section. All numbers in this report come from `results/tables/`.
   adults. *Aging* 2020 (GSE157585, MASTERS trial).
 - Elhassan Y.S. et al. Nicotinamide riboside augments the aged human skeletal muscle NAD+ metabolome and induces
   transcriptomic and anti-inflammatory signatures. *Cell Reports* 2019 (GSE133261).
+- Migliavacca E. et al. Mitochondrial oxidative capacity and NAD+ biosynthesis are reduced in human sarcopenia across
+  ethnicities. *Nature Communications* 2019 (GSE111016, GSE111010, GSE111006).
+- Perez K. et al. Single nuclei profiling identifies cell specific markers of skeletal muscle aging, frailty, and
+  senescence. *Aging* 2022 (GSE167186).
+- Mahmassani Z.S. et al. Age-dependent skeletal muscle transcriptome response to bed rest-induced atrophy.
+  *Journal of Applied Physiology* 2019 (GSE113165).
+- Krainski F. et al. The effect of rowing ergometry and resistive exercise on skeletal muscle structure and function
+  during bed rest. *Journal of Applied Physiology* 2014 (cohort of GSE186045).
+- Angelopoulos A.N., Bates S. Conformal prediction: a gentle introduction. *Foundations and Trends in Machine
+  Learning* 2023.
 - Love M.I., Huber W., Anders S. Moderated estimation of fold change and dispersion for RNA-seq data with DESeq2.
   *Genome Biology* 2014.
 - Pedregosa F. et al. Scikit-learn: machine learning in Python. *JMLR* 2011.
