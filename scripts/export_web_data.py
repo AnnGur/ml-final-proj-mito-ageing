@@ -145,6 +145,12 @@ def robustness():
     signs = [{"key": k, "label": HUMAN_LABELS[k][1], "source": HUMAN_LABELS[k][2], "rho": r(float(corr.loc[k, "GTEx ageing"]), 3),
               "expected": e} for k, e in indep.items() if k in corr.index]
     from scipy.stats import binomtest
+    m16 = read("16_pathway_signatures_vs_ageing.csv")
+    if m16 is not None:                                     # MASTERS placebo arm: an independent training study
+        row = m16[m16["signature"] == "MASTERS: placebo + training"]
+        if len(row):
+            signs.append({"key": "MASTERS placebo", "label": "Resistance, older (65+), 14 weeks", "source": "MASTERS",
+                          "rho": r(float(row["rho_vs_GTEx_ageing"].iloc[0]), 3), "expected": -1})
     hits = sum(np.sign(s["rho"]) == s["expected"] for s in signs)
     tv = read("07_tuned_vs_untuned.csv")
     ladder = read("06_ladder_associations.csv")
@@ -166,6 +172,8 @@ def robustness():
         # notebook 06 section 4c: young/old matched 1:1 within each death type; optional
         "hardy_matched": (None if read("06_hardy_matched.csv") is None else records(read("06_hardy_matched.csv"), 4)),
         # notebook 08: second living cohort (GSE164471), GTEx-scale scores only; optional
+        "external3": (None if read("16_masters_young_vs_older.csv") is None else
+                      records(read("16_masters_young_vs_older.csv"), 4)),
         "external2": (None if read("08_external_gse164471.csv") is None else
                       records(read("08_external_gse164471.csv").query("scale == 'GTEx scale'").drop(columns=["scale"]), 4)),
     }
@@ -208,6 +216,8 @@ def mito_age():
                 records(read("12_training_mito_age_change.csv").query("age != 'both'"), 4),
             "training_relative": None if read("15_training_amount_vs_composition.csv") is None else
                 records(read("15_training_amount_vs_composition.csv"), 4),
+            "interventions": None if read("16_intervention_effects.csv") is None else
+                records(read("16_intervention_effects.csv"), 4),
             "adjusted": None if read("15_mito_age_vs_extended_covariates.csv") is None else
                 records(read("15_mito_age_vs_extended_covariates.csv"), 4),
             "ladder15": None if read("15_mito_age_ladder.csv") is None else records(read("15_mito_age_ladder.csv"), 4),
