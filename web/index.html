@@ -412,7 +412,8 @@ footer { font-size: var(--step--1); color: var(--muted); border-top: 1px solid v
       <div><b>Age in brackets</b><p class="note">Open-access GTEx gives 10-year brackets only, so the main task is young vs old, and the mitochondrial age estimate predicts brackets, not exact age.</p></div>
       <div><b>Post-mortem tissue</b><p class="note">Death type, ischemic time and RNA quality all shape expression and are linked to age.</p></div>
       <div><b>Cell composition</b><p class="note">Tissues change their cell mix with age; a pathway score can follow that rather than the cells themselves.</p></div>
-      <div><b>Rat vs human</b><p class="note">MoTrPAC trained young adult rats, 5 per sex and time point. Human training groups in GSE97084 have 7–11 people each.</p></div>
+      <div><b>Small training studies</b><p class="note">Human training arms have 7–24 people (GSE97084, MASTERS), and neither study had an untrained group. The sedentary control comes from young adult rats, 5 per sex per group, scored through human orthologs with a human model.</p></div>
+      <div><b>No calorie restriction</b><p class="note">CALERIE's public release has only per-gene summaries pooled over both trial arms. Per-person data needs an application to the NIA Aging Research Biobank.</p></div>
       <div><b>Associations</b><p class="note">Nothing here is a causal effect. Nested and overlapping pathways share credit.</p></div>
       <div><b>Pathways move together</b><p class="note">Mitochondrial genes rise and fall as one programme, so pathway-level correlations mostly reflect that shared axis, not separate pathways.</p></div>
     </div>
@@ -420,7 +421,7 @@ footer { font-size: var(--step--1); color: var(--muted); border-top: 1px solid v
 
   <footer>
     <span>Final project · Machine Learning for Bioinformatics, KSE.</span>
-    <span>Data: GTEx v8 open access (gene TPM, 7 tissues), MitoCarta3.0 MitoPathways, MoTrPAC rat endurance training transcriptomics (standard and mitochondria-content-adjusted results), human muscle training (GSE97084, MetaMEx) and living-muscle ageing (GSE97084, GSE164471).</span>
+    <span>Data: GTEx v8 open access (gene TPM, 7 tissues), MitoCarta3.0 MitoPathways, MoTrPAC rat endurance training transcriptomics (standard and mitochondria-content-adjusted results), MoTrPAC per-animal muscle RNA-seq, human muscle training (GSE97084, MetaMEx, MASTERS GSE157585), nicotinamide riboside (GSE133261) and living-muscle ageing (GSE97084, GSE164471, GSE157585).</span>
   </footer>
 </div>
 <div id="tip" role="tooltip"></div>
