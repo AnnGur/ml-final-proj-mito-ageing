@@ -201,7 +201,13 @@ def mito_age():
             "mito_models": {"models": list(mito_models.index), "tissues": list(mito_models.columns),
                             "mae": [[r(v, 2) for v in row] for row in mito_models.values]},
             "pathway_mae": {t: r(v, 2) for t, v in cv[(cv["features"] == "pathways") & (cv["model"] != "median_baseline")]
-                            .groupby("tissue")["mae_years"].min().items()}}
+                            .groupby("tissue")["mae_years"].min().items()},
+            "training": None if read("12_training_mito_age_change.csv") is None else
+                records(read("12_training_mito_age_change.csv").query("arm == 'all arms'"), 4),
+            "in_step": None if read("11_tissue_pairs.csv") is None else {
+                "pairs": records(read("11_tissue_pairs.csv").query("gap == 'adjusted + technical'")
+                                 .sort_values("rho", ascending=False)[["pair", "n_donors", "rho", "fdr"]], 3),
+                "factor": records(read("11_shared_factor.csv"), 3)[0]}}
 
 
 def nb02_results():
