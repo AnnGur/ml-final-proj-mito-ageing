@@ -14,7 +14,7 @@ Final project, KSE · Machine Learning for Bioinformatics.
 8. How precise is one person's mitochondrial age? Does it track sarcopenia and physical function, and does
    inactivity (bed rest) raise it?
 9. Do years of training, or two weeks of immobilisation, show the same picture? Do the results survive a proper
-   cell-type adjustment with a single-nucleus reference?
+   cell-type adjustment with a single-nucleus reference, and do they depend on the analysis choices?
 
 ## Key findings
 
@@ -97,7 +97,7 @@ Final project, KSE · Machine Learning for Bioinformatics.
   Part of the short-term bed-rest effect is the known shift to fast fibres. An **evidence map** puts every study on
   one scale: all training rows point younger, all bed-rest rows without exercise point older.
 
-**Long-term training, immobilisation and cell types (notebooks 23–24).**
+**Long-term training, immobilisation, cell types and analysis choices (notebooks 23–25).**
 - **Years of endurance training** (GSE9103, about 10 people per group, Affymetrix arrays put on the RNA-seq scale):
   older trained people score about 10 years younger on GTEx mitochondrial age than older sedentary people (p = 0.003),
   58% of the sedentary older−young gap (95% CI 29–87%; living model 54%). Young trained and sedentary people do not
@@ -111,6 +111,10 @@ Final project, KSE · Machine Learning for Bioinformatics.
   ageing separation in place and makes the pooled training effect slightly larger (−37% of the gap on GTEx
   mitochondrial age, 95% CI −55% to −19%). Training raises the non-muscle share (new capillaries); inactivity shifts
   muscle towards fast fibres, which explains part of its short-term effect.
+- **The result does not depend on the analysis choices (notebook 25).** A specification curve runs every combination
+  of 8 mitochondrial models × 3 adjustments × 3 training studies: 88% of 72 training analyses point younger, 58% are
+  significant, 1% significant the other way (joint permutation p = 0.001). Inactivity: 79% of 96 point older
+  (p = 0.001). Only the pathway-averaged models are weak.
 
 All results are associations in open-access data with age in 10-year brackets; see Limitations.
 
@@ -206,6 +210,7 @@ Run the notebooks in order:
 | `22_fibre_type_and_evidence_map` | Fibre-type score (type I vs type II markers) in every dataset; ageing, training, rats, bed rest and sarcopenia with and without it; pooled training effect fibre-adjusted; evidence map of all contrasts on one standardised scale |
 | `23_longterm_training_immobilisation` | Two Affymetrix studies put on the RNA-seq scale (per-sample quantile mapping): years of endurance training in young and older adults (GSE9103) and 48 h / 14 days of leg immobilisation (GSE14901); fibre adjustment; pathway signatures |
 | `24_cell_type_deconvolution` | Single-nucleus reference (GSE167186): clustering, six cell types, calibrated NNLS deconvolution of every bulk dataset, validation on held-out-donor mixtures; every contrast re-tested adjusted for type I share and non-muscle share |
+| `25_specification_curve` | Every combination of 8 mitochondrial models, 3 adjustments (none, fibre score, deconvolution) and the training / inactivity studies; joint permutation test; which choices matter |
 
 Tables go to `results/tables/`, figures to `results/figures/`. Each notebook ends with a
 **Reading the results** section summarising its findings.
@@ -220,7 +225,7 @@ or a shorter `MODELS` list in its settings cell.
 ## Re-run everything, and tests
 
 ```bash
-bash scripts/run_all.sh            # unit tests, notebooks 01-24 (+ DESeq2 step), web data, number check; about 3.5 hours
+bash scripts/run_all.sh            # unit tests, notebooks 01-25 (+ DESeq2 step), web data, number check; about 3.5 hours
 FROM=09 bash scripts/run_all.sh    # resume from a later notebook
 uv run pytest -q tests              # unit tests only (seconds, no data needed)
 ```

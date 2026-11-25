@@ -1,7 +1,7 @@
 # Mitochondrial ageing signatures in human tissues, and how exercise relates to them
 
 *Final project · Machine Learning for Bioinformatics, KSE. Code, notebooks and all result tables:
-this repository (`notebooks/01`–`24`, `results/`). Interactive summary: `web/index.html`.*
+this repository (`notebooks/01`–`25`, `results/`). Interactive summary: `web/index.html`.*
 
 ## Abstract
 
@@ -39,7 +39,9 @@ raises mitochondrial age within days, and exercise during bed rest prevented the
 **Longer and shorter exposures, and cell types.** Older adults who had trained for years score about 10 years
 younger than sedentary peers (58% of the older−young gap, cross-sectional), and two weeks of leg immobilisation add
 about 5 years in young adults. A deconvolution with a single-nucleus reference (type I share, non-muscle share)
-leaves the ageing separation in place and the pooled training effect slightly larger (−37%).
+leaves the ageing separation in place and the pooled training effect slightly larger (−37%). A specification curve
+over 72 combinations of model, adjustment and study finds the training effect in 88% of them (joint permutation
+p = 0.001).
 
 **Systemic component.** A donor's tissues deviate from their age-expected mitochondrial profile together (ρ ≈ 0.2
 after adjustment for death type, sample quality and batch). Men and women show the same mitochondrial ageing pattern.
@@ -57,8 +59,8 @@ All findings are associations in open-access data with age in 10-year brackets.
 7. Can mitochondrial genes estimate age itself? Does this mitochondrial age respond to training, move together
    across a person's tissues, or differ by sex?
 8. How precise is one person's estimate? Does it follow sarcopenia and physical function, and does bed rest raise it?
-9. Do years of training and two weeks of immobilisation fit the same picture, and do the results survive a cell-type
-   adjustment with a single-nucleus reference?
+9. Do years of training and two weeks of immobilisation fit the same picture, do the results survive a cell-type
+   adjustment with a single-nucleus reference, and do they depend on the analysis choices?
 
 ## 2. Data
 
@@ -135,6 +137,12 @@ cells). Each bulk sample is decomposed by non-negative least squares on up to 50
 whole-tissue RNA differ gene by gene, so each gene's signature is rescaled per dataset so that the reference's
 average composition reproduces the dataset's mean profile; shares are then comparable within a dataset only. Two
 covariates enter every contrast, as for the fibre score: type I share of the myonuclear signal and non-muscle share.
+
+**Specification curve.** Every combination of 8 mitochondrial models, 3 adjustments (none, fibre score,
+deconvolution) and the training or inactivity contrasts is run; effects are standardised. Because specifications are
+correlated, the joint test is a permutation test: each person's before/after difference has its sign flipped at
+random (group labels shuffled for the cross-sectional study), all specifications are recomputed 1,000 times, and the
+observed number significant in the expected direction is compared with that null.
 
 **Calibrated ranges.** Split conformal prediction on the ordinal model's bracket probabilities, nested in the
 donor-grouped CV (a quarter of each training fold calibrates). Four set constructions: uncalibrated, probability
@@ -483,7 +491,33 @@ enough (about 50,000 nuclei); the other 14 have about 100 genes per nucleus.
 
 ![Deconvolution: validation and adjusted effects](../results/figures/24_deconvolution.png)
 
-### 4.15 A person's tissues move together
+### 4.15 Do the results depend on the analysis choices?
+
+Over 24 notebooks the training and inactivity effects were measured in many ways. A specification curve runs every
+reasonable combination: 8 mitochondrial models (GTEx ordinal, ridge and pathway age models, two amount-blind models,
+two GTEx young/old classifiers, the living-muscle model) × 3 adjustments (none, marker fibre score, deconvolution) ×
+the studies.
+
+| | Training (older adults; 3 studies) | Inactivity (4 contrasts) |
+|---|---|---|
+| Specifications | 72 | 96 |
+| In the expected direction | 88% | 79% |
+| Significant in the expected direction | 58% | 32% |
+| Significant in the opposite direction | 1% | 1% |
+| Median standardised effect | −0.87 | +0.54 |
+| Joint permutation test (number significant) | 42 vs null 95th percentile 9, **p = 0.001** | 31 vs 8, **p = 0.001** |
+
+- **The adjustment barely matters** for training (median −0.79 none, −0.75 fibre score, −0.89 deconvolution). For
+  inactivity it shrinks the effect (0.68 → 0.57 → 0.42), in line with the fibre shift of disuse.
+- **The model matters most.** The living-muscle model, the ordinal GTEx model on MitoCarta genes and both
+  amount-blind models point younger in every training specification. The pathway-score models are weak (the GTEx
+  young/old classifier on pathways: 44% in the expected direction, none significant): pathway scores average many
+  genes, and the training shift is in the composition of the programme (section 4.8).
+- Inactivity is carried mostly by two-week immobilisation (92% of its specifications significant).
+
+![Specification curves](../results/figures/25_specification_curve.png)
+
+### 4.16 A person's tissues move together
 Each tissue's mitochondrial age gap was adjusted for sex, death type, RIN, ischemic time, collection centre, exonic rate
 and batch dates.
 - Gaps still correlate between tissues of the same donor: muscle–artery ρ 0.24, artery–skin 0.24, muscle–skin 0.23
@@ -496,7 +530,7 @@ donor-level mitochondrial state, not only a rate of ageing.
 
 ![Mitochondrial age gap between tissues](../results/figures/11_tissue_gap_correlation.png)
 
-### 4.16 Men and women
+### 4.17 Men and women
 Per-gene mitochondrial age trends agree between the sexes (ρ 0.76–0.86) as well as two random groups of men of the
 same size agree (0.67–0.85). Sex-specific models never beat the pooled model, and accuracy is similar for both sexes.
 
@@ -561,7 +595,8 @@ same size agree (0.67–0.85). Sex-specific models never beat the pooled model, 
   - gastrocnemius vs vastus lateralis;
   - rank-level comparison of pathway medians.
 - **Analysis history:** many analyses were added after seeing earlier results. They are reported with the robustness
-  checks that followed, but effect sizes from later notebooks should be read as exploratory.
+  checks that followed, and a specification curve (section 4.15) shows the training and inactivity results do not
+  hinge on any one choice; still, effect sizes from later notebooks should be read as exploratory.
 
 ## 7. Conclusions
 
@@ -583,7 +618,7 @@ same size agree (0.67–0.85). Sex-specific models never beat the pooled model, 
 
 ## 8. Reproducibility
 
-`bash scripts/download_data.sh`, then `bash scripts/run_all.sh` re-runs the unit tests, notebooks 01–24 (with the
+`bash scripts/download_data.sh`, then `bash scripts/run_all.sh` re-runs the unit tests, notebooks 01–25 (with the
 GSE97084 DESeq2 step) and the web page data, in about 3.5 hours. Each notebook ends with a "Reading the results"
 section. All numbers in this report come from `results/tables/`; `scripts/check_numbers.py` checks the key
 quoted numbers against those tables.
@@ -615,6 +650,7 @@ quoted numbers against those tables.
 - Lanza I.R. et al. Endurance exercise as a countermeasure for aging. *Diabetes* 2008 (GSE9103).
 - Abadi A. et al. Limb immobilization induces a coordinate down-regulation of mitochondrial and other metabolic
   pathways in men and women. *PLoS One* 2009 (GSE14901).
+- Simonsohn U., Simmons J.P., Nelson L.D. Specification curve analysis. *Nature Human Behaviour* 2020.
 - Angelopoulos A.N., Bates S. Conformal prediction: a gentle introduction. *Foundations and Trends in Machine
   Learning* 2023.
 - Love M.I., Huber W., Anders S. Moderated estimation of fold change and dispersion for RNA-seq data with DESeq2.

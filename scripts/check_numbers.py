@@ -132,6 +132,14 @@ add("nb24 pooled deconvolution-adjusted (report)", f"−{abs(pc['pooled_pct_of_g
 ag = t("24_deconvolution_agreement.csv")["rho_type1_share_vs_marker_fibre"]
 add("nb24 agreement with marker fibre", f"ρ {rng(ag, 2)}", ("report",))
 
+# notebook 25: specification curve
+sc = t("25_summary.csv").set_index("block")
+add("nb25 training share younger", f"{100 * sc.loc['training', 'share_expected_direction']:.0f}% of "
+    f"{sc.loc['training', 'specifications']} training analyses point younger, "
+    f"{100 * sc.loc['training', 'share_significant_expected']:.0f}% are significant", ("README",))
+add("nb25 report table", f"| {sc.loc['training', 'n_significant_expected']} vs null 95th percentile "
+    f"{sc.loc['training', 'null_95th_n_significant']:.0f}, **p = {sc.loc['training', 'p_perm_n_significant']:.3f}**", ("report",))
+
 bad = 0
 for desc, text, docs in checks:
     norm = re.sub(r"\s+", " ", text)

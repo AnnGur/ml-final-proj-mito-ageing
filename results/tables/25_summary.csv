@@ -1,0 +1,3 @@
+block,specifications,share_expected_direction,share_significant_expected,share_significant_opposite,median_effect,n_significant_expected,null_mean_n_significant,null_95th_n_significant,p_perm_n_significant,p_perm_median_effect
+training,72,0.875,0.5833333333333334,0.013888888888888888,-0.8676102010258826,42,1.826,9.0,0.000999000999000999,0.000999000999000999
+inactivity,96,0.7916666666666666,0.3229166666666667,0.010416666666666666,0.537164629779102,31,2.148,8.0,0.000999000999000999,0.000999000999000999
