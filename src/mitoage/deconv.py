@@ -1,6 +1,10 @@
 """Cell-type deconvolution of bulk muscle with a single-nucleus reference (notebook 24).
 
-Reference: single-nucleus RNA-seq of vastus lateralis from GSE167186 (Perez et al. 2022). Only the three deeply
+Main reference: the human skeletal muscle ageing atlas (atlas_profiles below; 13 donors, annotated nuclei). The
+steps below describe the check reference built from GSE167186; the marker selection, calibration and deconvolution
+(steps 4-6) are shared by both.
+
+Check reference: single-nucleus RNA-seq of vastus lateralis from GSE167186 (Perez et al. 2022). Only the three deeply
 sequenced donors (HM21, HM22 young; HM23 older; median ~800-1000 genes per nucleus) are used; the other 14 have a
 median of ~100 genes per nucleus, too few to call cell types.
 
@@ -224,3 +228,95 @@ def summarise(F: pd.DataFrame) -> pd.DataFrame:
     """Derived composition covariates: type I share of the myonuclear signal, and the non-myonuclear share."""
     my = F["type I myonuclei"] + F["type II myonuclei"]
     return pd.DataFrame({"type1_share": F["type I myonuclei"] / my.where(my > 0), "non_muscle": 1 - my}, index=F.index)
+
+
+# ------------------------------------------------------------------ larger reference: human skeletal muscle ageing atlas
+# Kedlian et al. 2024, Nature Aging (muscleageingcellatlas.org): intercostal muscle of 17 donors aged 15-75, single
+# cells and single nuclei. Only the nuclei are used (myofibres cannot be captured as whole cells), so the reference
+# stays a nuclear one like GSE167186. The public file holds log1p-normalised values (no raw counts): each nucleus's
+# normalised expression is recovered with expm1 and averaged per cell type and donor (counts per 10,000, as CPM / 100).
+ATLAS = C.DATA_RAW / "external" / "muscle_ageing_atlas" / "SKM_human_pp_cells2nuclei_2023-06-22.h5ad"
+ATLAS_CACHE = C.DATA_PROCESSED / "atlas_nuclei_profiles.pkl"
+TYPES_ATLAS = TYPES + ["smooth muscle / pericyte"]
+_IMMUNE = {"B-cell", "B-plasma", "Eosinophil", "Macrophage", "Mast", "Monocyte", "NK-cell", "Neutrophil", "T-cell",
+           "cDC1", "cDC2", "pDC"}
+
+
+def atlas_type(label: str) -> str | None:
+    """annotation_level0 -> our cell types (None = not used: specialised myonuclei, Schwann, adipocytes, ...)."""
+    if label == "MF-I":
+        return "type I myonuclei"
+    if label == "MF-II":
+        return "type II myonuclei"
+    if label == "FB":
+        return "FAP"
+    if label in {"ArtEC", "CapEC", "VenEC", "LymphEC"}:
+        return "endothelial"
+    if label in {"SMC", "Pericyte"}:
+        return "smooth muscle / pericyte"
+    if label == "MuSC":
+        return "satellite"
+    if label in _IMMUNE:
+        return "immune"
+    return None
+
+
+def _h5_cat(g, k) -> np.ndarray:
+    o = g[k]
+    cats = np.array([c.decode("utf-8", "replace") if isinstance(c, bytes) else str(c) for c in o["categories"][:]])
+    return cats[o["codes"][:]]
+
+
+def atlas_profiles(chunk: int = 20000, min_nuclei: int = 20) -> dict:
+    """Per donor: genes x types mean normalised expression (CPM scale) and the count share of each type.
+    Cached in data/processed (the 2 GB file takes a few minutes to scan)."""
+    if ATLAS_CACHE.exists():
+        return pd.read_pickle(ATLAS_CACHE)
+    with h5py.File(ATLAS) as f:
+        obs = f["obs"]
+        batch = _h5_cat(obs, "batch"); donor = _h5_cat(obs, "DonorID"); label = _h5_cat(obs, "annotation_level0")
+        age = _h5_cat(obs, "Age_group"); ncounts = obs["n_counts"][:]
+        var = f["var"]
+        genes = np.array([g.decode() if isinstance(g, bytes) else str(g) for g in
+                          (var["SYMBOL"][:] if not isinstance(var["SYMBOL"], h5py.Group) else _h5_cat(var, "SYMBOL"))])
+        typ = np.array([atlas_type(x) or "" for x in label])
+        use = (batch == "nuclei") & (typ != "")
+        keys = np.char.add(np.char.add(donor.astype(str), "|"), typ.astype(str))
+        groups = {k: np.where(use & (keys == k))[0] for k in set(keys[use])}
+        X = f["X"]; indptr = X["indptr"][:]; n_genes = int(X.attrs["shape"][1])
+        sums = {k: np.zeros(n_genes) for k in groups}
+        row_key = np.where(use, keys, "")
+        for start in range(0, len(use), chunk):
+            stop = min(start + chunk, len(use))
+            if not use[start:stop].any():
+                continue
+            a, b = indptr[start], indptr[stop]
+            M = sp.csr_matrix((np.expm1(X["data"][a:b].astype(np.float64)), X["indices"][a:b], indptr[start:stop + 1] - a),
+                              shape=(stop - start, n_genes))
+            for k in set(row_key[start:stop][use[start:stop]]):  # one donor|type group at a time
+                rows = np.where(row_key[start:stop] == k)[0]
+                sums[k] += np.asarray(M[rows].sum(0)).ravel()
+    n = {k: len(v) for k, v in groups.items()}
+    donors = sorted({k.split("|")[0] for k in groups})
+    prof, share = {}, {}
+    for d in donors:
+        cols = {t: sums[f"{d}|{t}"] / n[f"{d}|{t}"] * 100 for t in TYPES_ATLAS if n.get(f"{d}|{t}", 0) >= min_nuclei}
+        prof[d] = pd.DataFrame(cols, index=genes).groupby(level=0).sum()
+        w = pd.Series({t: ncounts[groups[f"{d}|{t}"]].sum() for t in TYPES_ATLAS if f"{d}|{t}" in groups})
+        share[d] = (w / w.sum()).reindex(TYPES_ATLAS).fillna(0.0)
+    meta = pd.DataFrame({"donor": donor, "age_group": age, "type": typ, "use": use})
+    out = {"profiles": prof, "share": share,
+           "nuclei": pd.DataFrame([{"donor": k.split("|")[0], "type": k.split("|")[1], "nuclei": v} for k, v in n.items()]),
+           "donor_age": meta[meta.use].groupby("donor")["age_group"].first()}
+    ATLAS_CACHE.parent.mkdir(parents=True, exist_ok=True)
+    pd.to_pickle(out, ATLAS_CACHE)
+    return out
+
+
+def combine_donors(prof: dict, share: dict, donors) -> tuple[pd.DataFrame, pd.Series]:
+    """Signature = mean over donors of each type's profile (donors lacking a type skipped); composition = mean share."""
+    P = pd.concat({d: prof[d] for d in donors}, axis=1)
+    sig = P.T.groupby(level=1).mean().T
+    sig = sig[[t for t in TYPES_ATLAS if t in sig.columns]]
+    comp = pd.concat({d: share[d] for d in donors}, axis=1).mean(axis=1).reindex(sig.columns).fillna(0.0)
+    return sig, comp / comp.sum()

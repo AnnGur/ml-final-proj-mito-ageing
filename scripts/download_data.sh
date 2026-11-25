@@ -141,7 +141,11 @@ if [[ ! -s "$d/GPL570.txt.gz" ]]; then   # probe -> gene symbol table of the HG-
   gzip "$d/GPL570.txt"
 fi
 
-echo "== Single-nucleus reference, GSE167186 (notebook 24; the 17 donors' 10x matrices, ~120 MB) =="
+echo "== Main single-nucleus reference: human skeletal muscle ageing atlas (notebook 24; 2 GB) =="
+d=data/raw/external/muscle_ageing_atlas; mkdir -p "$d"
+fetch "https://cellgeni.cog.sanger.ac.uk/muscleageingcellatlas/SKM_human_pp_cells2nuclei_2023-06-22.h5ad" "$d/SKM_human_pp_cells2nuclei_2023-06-22.h5ad"
+
+echo "== Check single-nucleus reference, GSE167186 (notebook 24; the 17 donors' 10x matrices, ~120 MB) =="
 d=data/raw/sarcopenia/GSE167186/snrna; mkdir -p "$d"
 curl -fsSL https://ftp.ncbi.nlm.nih.gov/geo/series/GSE167nnn/GSE167186/suppl/filelist.txt | awk '/\.h5/{print $2}' | while read -r f; do
   gsm=${f%%_*}

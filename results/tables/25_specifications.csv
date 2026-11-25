@@ -1,211 +1,211 @@
 block,contrast,model,adjustment,n,effect,lo,hi,p,control,expected_sign,expected_direction,sig_expected,sig_opposite
 training,"GSE97084 older, 12 wk",GTEx age · ordinal · genes,none,23,-0.8763904704793106,-1.285078722031177,-0.46770221892744407,0.0003674776378872782,False,-1,True,True,False
 training,"GSE97084 older, 12 wk",GTEx age · ordinal · genes,marker fibre,23,-0.7425025620906843,-1.105983371400229,-0.3790217527811399,0.0006438408068078676,False,-1,True,True,False
-training,"GSE97084 older, 12 wk",GTEx age · ordinal · genes,deconvolution,23,-1.3015785604584222,-1.741088638678044,-0.8620684822388005,1.1153033421381964e-05,False,-1,True,True,False
+training,"GSE97084 older, 12 wk",GTEx age · ordinal · genes,deconvolution,23,-1.3354315858207795,-1.8852163564864812,-0.7856468151550777,0.00011934385151375675,False,-1,True,True,False
 training,"GSE97084 older, 12 wk",GTEx age · ridge · genes,none,23,-0.07815385476183372,-0.4868421063137001,0.33053439679003266,0.7113886308691089,False,-1,True,False,False
 training,"GSE97084 older, 12 wk",GTEx age · ridge · genes,marker fibre,23,0.07744284714534998,-0.258916097134028,0.413801791424728,0.6564220888386826,False,-1,False,False,False
-training,"GSE97084 older, 12 wk",GTEx age · ridge · genes,deconvolution,23,-0.20219602619725258,-0.6835329883584456,0.2791409359639403,0.42002416532106357,False,-1,True,False,False
+training,"GSE97084 older, 12 wk",GTEx age · ridge · genes,deconvolution,23,-0.06933993853117557,-0.6597009312361011,0.52102105417375,0.8202678368425317,False,-1,True,False,False
 training,"GSE97084 older, 12 wk",GTEx age · ordinal · pathways,none,23,-0.20716654286642966,-0.6158547944182963,0.2015217086854369,0.33125165697957915,False,-1,True,False,False
 training,"GSE97084 older, 12 wk",GTEx age · ordinal · pathways,marker fibre,23,-0.0837557253707634,-0.45826924744904446,0.29075779670751767,0.6656217356836789,False,-1,True,False,False
-training,"GSE97084 older, 12 wk",GTEx age · ordinal · pathways,deconvolution,23,-0.759568236362772,-1.0989691683970844,-0.4201673043284596,0.00028511449673763935,False,-1,True,True,False
+training,"GSE97084 older, 12 wk",GTEx age · ordinal · pathways,deconvolution,23,-0.8293157225510576,-1.3063168664142895,-0.3523145786878258,0.002791585381535776,False,-1,True,True,False
 training,"GSE97084 older, 12 wk",GTEx young/old · genes,none,23,-0.29214165901137773,-0.7008299105632443,0.11654659254048876,0.17514431304355194,False,-1,True,False,False
 training,"GSE97084 older, 12 wk",GTEx young/old · genes,marker fibre,23,-0.1607237805669921,-0.5269171349443508,0.2054695738103666,0.3993650765104711,False,-1,True,False,False
-training,"GSE97084 older, 12 wk",GTEx young/old · genes,deconvolution,23,-0.5874639021664997,-1.0817545570802154,-0.09317324725278382,0.030427085359642194,False,-1,True,True,False
+training,"GSE97084 older, 12 wk",GTEx young/old · genes,deconvolution,23,-0.49812884506381183,-1.112640148659954,0.11638245853233024,0.1277906426024035,False,-1,True,False,False
 training,"GSE97084 older, 12 wk",GTEx young/old · pathways,none,23,0.2539615509481832,-0.15472670060368326,0.6626498025000496,0.23614226836544228,False,-1,False,False,False
 training,"GSE97084 older, 12 wk",GTEx young/old · pathways,marker fibre,23,0.4083434047487988,0.0702979454058747,0.746388864091723,0.027582689778906825,False,-1,False,False,True
-training,"GSE97084 older, 12 wk",GTEx young/old · pathways,deconvolution,23,-0.21158033455330671,-0.5561135282431275,0.13295285913651406,0.2427785007242943,False,-1,True,False,False
+training,"GSE97084 older, 12 wk",GTEx young/old · pathways,deconvolution,23,-0.1883572182312813,-0.7005045995696715,0.3237901631071089,0.4793452630462894,False,-1,True,False,False
 training,"GSE97084 older, 12 wk",GTEx amount-blind · all mito,none,23,-0.6170546512412158,-1.0257429027930824,-0.2083663996893492,0.007245788729156817,False,-1,True,True,False
 training,"GSE97084 older, 12 wk",GTEx amount-blind · all mito,marker fibre,23,-0.45105396206644865,-0.7720392755941079,-0.13006864853878952,0.0118863387693302,False,-1,True,True,False
-training,"GSE97084 older, 12 wk",GTEx amount-blind · all mito,deconvolution,23,-0.9179069290869359,-1.368079042104888,-0.4677348160689836,0.000709360437725642,False,-1,True,True,False
+training,"GSE97084 older, 12 wk",GTEx amount-blind · all mito,deconvolution,23,-0.8947083745829496,-1.4435262885688085,-0.34589046059709067,0.004544877171068247,False,-1,True,True,False
 training,"GSE97084 older, 12 wk",GTEx amount-blind · nuclear,none,23,-0.7068958059706374,-1.115584057522504,-0.298207554418771,0.002632435098189908,False,-1,True,True,False
 training,"GSE97084 older, 12 wk",GTEx amount-blind · nuclear,marker fibre,23,-0.5365491602633963,-0.8505819213608464,-0.2225163991659462,0.0030420750388350797,False,-1,True,True,False
-training,"GSE97084 older, 12 wk",GTEx amount-blind · nuclear,deconvolution,23,-1.0484123137969716,-1.4780196557356151,-0.6188049718583283,0.00011333325925872813,False,-1,True,True,False
+training,"GSE97084 older, 12 wk",GTEx amount-blind · nuclear,deconvolution,23,-1.1816499145801345,-1.6768236222600208,-0.6864762069002477,0.00014488162223312372,False,-1,True,True,False
 training,"GSE97084 older, 12 wk",living model,none,23,-1.4353549725303585,-1.8440432240822249,-1.026666720978492,6.50479141804313e-07,False,-1,True,True,False
 training,"GSE97084 older, 12 wk",living model,marker fibre,23,-1.4312230862054898,-1.8627429679396912,-0.9997032044712882,1.9309787883895656e-06,False,-1,True,True,False
-training,"GSE97084 older, 12 wk",living model,deconvolution,23,-2.052316441169692,-2.5395819782020363,-1.5650509041373477,7.149862069960072e-08,False,-1,True,True,False
+training,"GSE97084 older, 12 wk",living model,deconvolution,23,-2.0677494670208123,-2.714042358181685,-1.4214565758599393,4.015839493977712e-06,False,-1,True,True,False
 training,"GSE97084 older, 12 wk",control: whole-transcriptome,none,23,-0.14940128325403332,-0.5580895348058998,0.2592869682978332,0.4812182216079292,True,-1,True,False,False
 training,"GSE97084 older, 12 wk",control: whole-transcriptome,marker fibre,23,-0.13290896418801096,-0.5635357734036195,0.29771784502759757,0.5517030725710828,True,-1,True,False,False
-training,"GSE97084 older, 12 wk",control: whole-transcriptome,deconvolution,23,-0.7165265534530116,-1.217368634026825,-0.21568447287919815,0.01095818609384917,True,-1,True,True,False
-training,"GSE97084 older, 12 wk",control: mito mean,none,23,-1.3052206385245057e-05,-0.4087013037582518,0.4086751993454813,0.9999506196183426,True,-1,True,False,False
-training,"GSE97084 older, 12 wk",control: mito mean,marker fibre,23,0.02076281035053336,-0.40930379010354273,0.4508294108046095,0.9255096742998304,True,-1,False,False,False
-training,"GSE97084 older, 12 wk",control: mito mean,deconvolution,23,-0.4897938221225063,-1.0125158968702732,0.03292825262526069,0.08118874734390666,True,-1,True,False,False
+training,"GSE97084 older, 12 wk",control: whole-transcriptome,deconvolution,23,-0.5146210440303973,-1.2034135787987459,0.17417149073795116,0.15863137614962483,True,-1,True,False,False
+training,"GSE97084 older, 12 wk",control: mito mean,none,23,-1.3833115375460599e-05,-0.4087020846672419,0.408674418436491,0.9999476652072047,True,-1,True,False,False
+training,"GSE97084 older, 12 wk",control: mito mean,marker fibre,23,0.020761770898611243,-0.4093048672788177,0.45082840907604016,0.9255133983922514,True,-1,False,False,False
+training,"GSE97084 older, 12 wk",control: mito mean,deconvolution,23,-0.5513166298129331,-1.2069184824999566,0.10428522287409038,0.11492714847920005,True,-1,True,False,False
 training,"MASTERS older, 14 wk + placebo",GTEx age · ordinal · genes,none,24,-1.204394574211285,-1.6044778988658706,-0.8043112495566991,5.154311759188331e-06,False,-1,True,True,False
 training,"MASTERS older, 14 wk + placebo",GTEx age · ordinal · genes,marker fibre,24,-1.2162133962931212,-1.622114170561858,-0.8103126220243845,6.561326554891367e-06,False,-1,True,True,False
-training,"MASTERS older, 14 wk + placebo",GTEx age · ordinal · genes,deconvolution,24,-1.1149979622055988,-1.6060712731327602,-0.6239246512784374,0.0002214256529937856,False,-1,True,True,False
+training,"MASTERS older, 14 wk + placebo",GTEx age · ordinal · genes,deconvolution,24,-1.1517174861464246,-1.6508171158887948,-0.6526178564040543,0.00018617136869843927,False,-1,True,True,False
 training,"MASTERS older, 14 wk + placebo",GTEx age · ridge · genes,none,24,-0.8640266937788548,-1.2641100184334406,-0.4639433691242691,0.0003151529472604927,False,-1,True,True,False
 training,"MASTERS older, 14 wk + placebo",GTEx age · ridge · genes,marker fibre,24,-0.8895849587860083,-1.2783776765536075,-0.500792241018409,0.0001846808726652174,False,-1,True,True,False
-training,"MASTERS older, 14 wk + placebo",GTEx age · ridge · genes,deconvolution,24,-0.9415306547612928,-1.4337500538377197,-0.4493112556848661,0.001181697118532102,False,-1,True,True,False
+training,"MASTERS older, 14 wk + placebo",GTEx age · ridge · genes,deconvolution,24,-1.0360755907377215,-1.520694538162337,-0.5514566433131063,0.0004122021198459839,False,-1,True,True,False
 training,"MASTERS older, 14 wk + placebo",GTEx age · ordinal · pathways,none,24,-0.46572819183617364,-0.8658115164907594,-0.06564486718158785,0.03209325268066199,False,-1,True,True,False
 training,"MASTERS older, 14 wk + placebo",GTEx age · ordinal · pathways,marker fibre,24,-0.48744144597924255,-0.8823740315081976,-0.09250886045028739,0.024276162206539526,False,-1,True,True,False
-training,"MASTERS older, 14 wk + placebo",GTEx age · ordinal · pathways,deconvolution,24,-0.5142858724777098,-1.0009708814611233,-0.027600863494296402,0.050856616132400806,False,-1,True,False,False
+training,"MASTERS older, 14 wk + placebo",GTEx age · ordinal · pathways,deconvolution,24,-0.6058274823360189,-1.0890320467336363,-0.12262291793840162,0.02277544847103886,False,-1,True,True,False
 training,"MASTERS older, 14 wk + placebo",GTEx young/old · genes,none,24,-1.232092930375734,-1.6321762550303196,-0.8320096057211483,3.7218401545020325e-06,False,-1,True,True,False
 training,"MASTERS older, 14 wk + placebo",GTEx young/old · genes,marker fibre,24,-1.2579848255824906,-1.6461926771749567,-0.8697769739900245,2.1633876426445546e-06,False,-1,True,True,False
-training,"MASTERS older, 14 wk + placebo",GTEx young/old · genes,deconvolution,24,-1.3912189133268096,-1.8687126784903685,-0.9137251481632505,1.1435446323078534e-05,False,-1,True,True,False
+training,"MASTERS older, 14 wk + placebo",GTEx young/old · genes,deconvolution,24,-1.464710743609879,-1.9340987158896055,-0.9953227713301525,4.547555384770122e-06,False,-1,True,True,False
 training,"MASTERS older, 14 wk + placebo",GTEx young/old · pathways,none,24,-0.1410181233494884,-0.5411014480040742,0.2590652013050974,0.4965767921824737,False,-1,True,False,False
 training,"MASTERS older, 14 wk + placebo",GTEx young/old · pathways,marker fibre,24,-0.15872830219476114,-0.5589155086465949,0.24145890425707262,0.44519974245704796,False,-1,True,False,False
-training,"MASTERS older, 14 wk + placebo",GTEx young/old · pathways,deconvolution,24,-0.2801047701978169,-0.7634767481977703,0.20326720780213658,0.2688442786705757,False,-1,True,False,False
+training,"MASTERS older, 14 wk + placebo",GTEx young/old · pathways,deconvolution,24,-0.3962669730654033,-0.8588629051923098,0.06632895906150323,0.1079778724423024,False,-1,True,False,False
 training,"MASTERS older, 14 wk + placebo",GTEx amount-blind · all mito,none,24,-0.9642296467574017,-1.3643129714119873,-0.564146322102816,9.267270219113226e-05,False,-1,True,True,False
 training,"MASTERS older, 14 wk + placebo",GTEx amount-blind · all mito,marker fibre,24,-0.973252437328493,-1.3810492020005187,-0.5654556726564673,0.00011527891650573681,False,-1,True,True,False
-training,"MASTERS older, 14 wk + placebo",GTEx amount-blind · all mito,deconvolution,24,-0.8917207833641837,-1.384034375337351,-0.3994071913910164,0.0018943866837556984,False,-1,True,True,False
+training,"MASTERS older, 14 wk + placebo",GTEx amount-blind · all mito,deconvolution,24,-0.8971893647046529,-1.3967595376699171,-0.39761919173938864,0.0020340226723843274,False,-1,True,True,False
 training,"MASTERS older, 14 wk + placebo",GTEx amount-blind · nuclear,none,24,-0.9514358906879684,-1.3515192153425541,-0.5513525660333828,0.00010833276022341275,False,-1,True,True,False
 training,"MASTERS older, 14 wk + placebo",GTEx amount-blind · nuclear,marker fibre,24,-0.9556818292183775,-1.3655308505319605,-0.5458328079047946,0.00014981746877298867,False,-1,True,True,False
-training,"MASTERS older, 14 wk + placebo",GTEx amount-blind · nuclear,deconvolution,24,-0.8711937082729105,-1.361993390587007,-0.3803940259588141,0.0022400510346886507,False,-1,True,True,False
+training,"MASTERS older, 14 wk + placebo",GTEx amount-blind · nuclear,deconvolution,24,-0.8771526823591118,-1.3767144763203907,-0.3775908883978329,0.0024476261290297856,False,-1,True,True,False
 training,"MASTERS older, 14 wk + placebo",living model,none,24,-1.1256063358748536,-1.5256896605294394,-0.725523011220268,1.3144841544866971e-05,False,-1,True,True,False
 training,"MASTERS older, 14 wk + placebo",living model,marker fibre,24,-1.0997214299154456,-1.4879416207978509,-0.7115012390330404,1.3993366799110782e-05,False,-1,True,True,False
-training,"MASTERS older, 14 wk + placebo",living model,deconvolution,24,-0.8865535994487482,-1.3126099853679876,-0.460497213529509,0.0005386483522810204,False,-1,True,True,False
+training,"MASTERS older, 14 wk + placebo",living model,deconvolution,24,-0.9400175229695633,-1.4114293575014738,-0.46860568843765293,0.0008086895308769596,False,-1,True,True,False
 training,"MASTERS older, 14 wk + placebo",control: whole-transcriptome,none,24,-0.8820355775384943,-1.28211890219308,-0.4819522528839085,0.00025292772360292184,True,-1,True,True,False
 training,"MASTERS older, 14 wk + placebo",control: whole-transcriptome,marker fibre,24,-0.8617360080995194,-1.2586543079968997,-0.46481770820213936,0.00032342222912698195,True,-1,True,True,False
-training,"MASTERS older, 14 wk + placebo",control: whole-transcriptome,deconvolution,24,-0.7077336452645274,-1.1401701764675343,-0.27529711406152063,0.004226583345585102,True,-1,True,True,False
-training,"MASTERS older, 14 wk + placebo",control: mito mean,none,24,-0.277819525370831,-0.6779028500254168,0.12226379928375479,0.18669093304548887,True,-1,True,False,False
-training,"MASTERS older, 14 wk + placebo",control: mito mean,marker fibre,24,-0.28855298675401303,-0.6952512305109465,0.11814525700292056,0.17824793476470063,True,-1,True,False,False
-training,"MASTERS older, 14 wk + placebo",control: mito mean,deconvolution,24,-0.37146839045976493,-0.8546528933305649,0.11171611241103513,0.14674975077659397,True,-1,True,False,False
+training,"MASTERS older, 14 wk + placebo",control: whole-transcriptome,deconvolution,24,-0.7877749515774564,-1.2440820509001471,-0.33146785225476555,0.0028027840587510648,True,-1,True,True,False
+training,"MASTERS older, 14 wk + placebo",control: mito mean,none,24,-0.27781848153664024,-0.6779018061912261,0.12226484311794551,0.1866925262509107,True,-1,True,False,False
+training,"MASTERS older, 14 wk + placebo",control: mito mean,marker fibre,24,-0.2885519911954599,-0.6952502012219332,0.11814621883101334,0.17824933664635845,True,-1,True,False,False
+training,"MASTERS older, 14 wk + placebo",control: mito mean,deconvolution,24,-0.43391944579856273,-0.9214022753762274,0.053563383779102025,0.09566703397483417,True,-1,True,False,False
 training,"GSE9103 older, years trained vs sedentary",GTEx age · ordinal · genes,none,19,-1.5115587951024883,-2.4342009139381844,-0.588916676266792,0.005449590276171177,False,-1,True,True,False
 training,"GSE9103 older, years trained vs sedentary",GTEx age · ordinal · genes,marker fibre,19,-1.3421462876508727,-2.4284733779462018,-0.2558191973555437,0.02859286390888953,False,-1,True,True,False
-training,"GSE9103 older, years trained vs sedentary",GTEx age · ordinal · genes,deconvolution,19,-1.1758995595975061,-2.2801639575044503,-0.07163516169056192,0.05563931843916179,False,-1,True,False,False
+training,"GSE9103 older, years trained vs sedentary",GTEx age · ordinal · genes,deconvolution,19,-1.3350942148103373,-2.4479060688097247,-0.22228236081095026,0.03386602168475719,False,-1,True,True,False
 training,"GSE9103 older, years trained vs sedentary",GTEx age · ridge · genes,none,19,-0.29598722473821,-1.1869061490534973,0.5949316995770775,0.5241829602283239,False,-1,True,False,False
 training,"GSE9103 older, years trained vs sedentary",GTEx age · ridge · genes,marker fibre,19,-0.5049949298328618,-1.5456515375031838,0.5356616778374602,0.3566181201018467,False,-1,True,False,False
-training,"GSE9103 older, years trained vs sedentary",GTEx age · ridge · genes,deconvolution,19,-0.35171054134118457,-1.4097352155125344,0.7063141328301655,0.5252454600186305,False,-1,True,False,False
+training,"GSE9103 older, years trained vs sedentary",GTEx age · ridge · genes,deconvolution,19,-0.3985544680485154,-1.4333147629368523,0.6362058268398216,0.46280528350007455,False,-1,True,False,False
 training,"GSE9103 older, years trained vs sedentary",GTEx age · ordinal · pathways,none,19,0.08300303079528096,-0.8018005208470923,0.967806582437654,0.856428031000302,False,-1,False,False,False
 training,"GSE9103 older, years trained vs sedentary",GTEx age · ordinal · pathways,marker fibre,19,0.3507185349740225,-0.6684901415419152,1.36992721148996,0.5102852075061858,False,-1,False,False,False
-training,"GSE9103 older, years trained vs sedentary",GTEx age · ordinal · pathways,deconvolution,19,0.5426012651375305,-0.41873603338081183,1.5039385636558726,0.2872574713367254,False,-1,False,False,False
+training,"GSE9103 older, years trained vs sedentary",GTEx age · ordinal · pathways,deconvolution,19,0.5317320999301587,-0.3990519238403729,1.4625161237006903,0.28168587108907045,False,-1,False,False,False
 training,"GSE9103 older, years trained vs sedentary",GTEx young/old · genes,none,19,-0.645800483733816,-1.4457451726892034,0.15414420522157146,0.13314033983227003,False,-1,True,False,False
 training,"GSE9103 older, years trained vs sedentary",GTEx young/old · genes,marker fibre,19,-0.7593463539250873,-1.7059310590879924,0.1872383512378175,0.13673168197141167,False,-1,True,False,False
-training,"GSE9103 older, years trained vs sedentary",GTEx young/old · genes,deconvolution,19,-0.6334731929468793,-1.6134281248023423,0.3464817389085835,0.22582572147148472,False,-1,True,False,False
+training,"GSE9103 older, years trained vs sedentary",GTEx young/old · genes,deconvolution,19,-0.7460644608226192,-1.6557060184032866,0.16357709675804827,0.1302474148679486,False,-1,True,False,False
 training,"GSE9103 older, years trained vs sedentary",GTEx young/old · pathways,none,19,0.4493735033482217,-0.5670784692595507,1.465825475955994,0.3990155499841526,False,-1,False,False,False
 training,"GSE9103 older, years trained vs sedentary",GTEx young/old · pathways,marker fibre,19,0.5238176638891888,-0.6854676910814214,1.7331030188597991,0.4092270831412307,False,-1,False,False,False
-training,"GSE9103 older, years trained vs sedentary",GTEx young/old · pathways,deconvolution,19,0.7835191489091343,-0.36138401436698225,1.9284223121852508,0.20116720576507297,False,-1,False,False,False
+training,"GSE9103 older, years trained vs sedentary",GTEx young/old · pathways,deconvolution,19,0.7430991717617713,-0.393725949150465,1.8799242926740078,0.2209470281625322,False,-1,False,False,False
 training,"GSE9103 older, years trained vs sedentary",GTEx amount-blind · all mito,none,19,-1.4699165655009927,-2.438531553373219,-0.5013015776287663,0.008944575013834817,False,-1,True,True,False
 training,"GSE9103 older, years trained vs sedentary",GTEx amount-blind · all mito,marker fibre,19,-1.2904564241450065,-2.430653873505916,-0.15025897478409694,0.042387569120294774,False,-1,True,True,False
-training,"GSE9103 older, years trained vs sedentary",GTEx amount-blind · all mito,deconvolution,19,-1.1719279276551335,-2.357434716225985,0.013578860915717838,0.07311866877347335,False,-1,True,False,False
+training,"GSE9103 older, years trained vs sedentary",GTEx amount-blind · all mito,deconvolution,19,-1.2948053771257269,-2.468011753482167,-0.1215990007692867,0.04831813384427359,False,-1,True,True,False
 training,"GSE9103 older, years trained vs sedentary",GTEx amount-blind · nuclear,none,19,-1.2215569384624025,-2.0967470979521177,-0.3463667789726874,0.014658707028662545,False,-1,True,True,False
 training,"GSE9103 older, years trained vs sedentary",GTEx amount-blind · nuclear,marker fibre,19,-1.0264781292269483,-2.0508201092181713,-0.0021361492357252917,0.0683283908558865,False,-1,True,False,False
-training,"GSE9103 older, years trained vs sedentary",GTEx amount-blind · nuclear,deconvolution,19,-0.9618430148000262,-2.035709362607383,0.11202333300733062,0.10101296266554677,False,-1,True,False,False
+training,"GSE9103 older, years trained vs sedentary",GTEx amount-blind · nuclear,deconvolution,19,-1.0455202430126262,-2.1085347865670143,0.01749430054176196,0.07442304380934572,False,-1,True,False,False
 training,"GSE9103 older, years trained vs sedentary",living model,none,19,-2.2663105147462237,-3.4086907933586126,-1.1239302361338348,0.0013054373562957457,False,-1,True,True,False
 training,"GSE9103 older, years trained vs sedentary",living model,marker fibre,19,-3.040445672834406,-4.15343470250253,-1.9274566431662823,8.033498581805874e-05,False,-1,True,True,False
-training,"GSE9103 older, years trained vs sedentary",living model,deconvolution,19,-2.9276665991839512,-4.165385093875655,-1.6899481044922466,0.00038508709339021743,False,-1,True,True,False
+training,"GSE9103 older, years trained vs sedentary",living model,deconvolution,19,-3.0948688207743,-4.142462316183192,-2.047275325365408,4.681450867599459e-05,False,-1,True,True,False
 training,"GSE9103 older, years trained vs sedentary",control: whole-transcriptome,none,19,-0.3238361427564063,-1.6607867478367067,1.0131144623238941,0.6413796381351565,True,-1,True,False,False
 training,"GSE9103 older, years trained vs sedentary",control: whole-transcriptome,marker fibre,19,-0.8401798161892433,-2.3454841902142243,0.665124557835738,0.2912266532744797,True,-1,True,False,False
-training,"GSE9103 older, years trained vs sedentary",control: whole-transcriptome,deconvolution,19,-0.3428159991620761,-1.6435487037719758,0.9579167054478237,0.6135192828392705,True,-1,True,False,False
-training,"GSE9103 older, years trained vs sedentary",control: mito mean,none,19,2.1622143782107055,1.0939687680494425,3.2304599883719685,0.0011057387269173108,True,-1,False,False,True
-training,"GSE9103 older, years trained vs sedentary",control: mito mean,marker fibre,19,1.9736141085098449,0.7146668962337607,3.232561320785929,0.007737748043990052,True,-1,False,False,True
-training,"GSE9103 older, years trained vs sedentary",control: mito mean,deconvolution,19,1.9264990340915695,0.6077701569824304,3.245227911200709,0.012516725443926742,True,-1,False,False,True
+training,"GSE9103 older, years trained vs sedentary",control: whole-transcriptome,deconvolution,19,-0.4200388884360101,-1.6598817370681624,0.8198039601961421,0.5174667891751897,True,-1,True,False,False
+training,"GSE9103 older, years trained vs sedentary",control: mito mean,none,19,2.162215143794282,1.093964806029803,3.23046548155876,0.0011057763038153938,True,-1,False,False,True
+training,"GSE9103 older, years trained vs sedentary",control: mito mean,marker fibre,19,1.9736057960180797,0.7146542807694375,3.2325573112667225,0.007738118300613272,True,-1,False,False,True
+training,"GSE9103 older, years trained vs sedentary",control: mito mean,deconvolution,19,2.0827327067360817,0.7813674426282305,3.384097970843933,0.007279782219720475,True,-1,False,False,True
 inactivity,"Bed rest 5 d, older",GTEx age · ordinal · genes,none,19,0.12853147758554262,-0.3211233608007584,0.5781863159718436,0.5822116113421161,False,1,True,False,False
 inactivity,"Bed rest 5 d, older",GTEx age · ordinal · genes,marker fibre,19,0.05453422653708528,-0.5360274180400916,0.645095871114262,0.8585139303150592,False,1,True,False,False
-inactivity,"Bed rest 5 d, older",GTEx age · ordinal · genes,deconvolution,19,0.3418753830688105,-0.3507398730069763,1.0344906391445972,0.34771286031538545,False,1,True,False,False
+inactivity,"Bed rest 5 d, older",GTEx age · ordinal · genes,deconvolution,19,-0.1418714363484493,-0.8985561921736193,0.6148133194767207,0.7180751400239608,False,1,False,False,False
 inactivity,"Bed rest 5 d, older",GTEx age · ridge · genes,none,19,0.10607662106979225,-0.3435782173165089,0.5557314594560934,0.6493509887612032,False,1,True,False,False
 inactivity,"Bed rest 5 d, older",GTEx age · ridge · genes,marker fibre,19,0.2517245764330075,-0.3310988906001406,0.8345480434661555,0.4090136303949462,False,1,True,False,False
-inactivity,"Bed rest 5 d, older",GTEx age · ridge · genes,deconvolution,19,0.5153985046735686,-0.2386688211686968,1.2694658305158342,0.19907996720088184,False,1,True,False,False
+inactivity,"Bed rest 5 d, older",GTEx age · ridge · genes,deconvolution,19,0.11284136427137799,-0.7559813041094507,0.9816640326522068,0.8023044049375859,False,1,True,False,False
 inactivity,"Bed rest 5 d, older",GTEx age · ordinal · pathways,none,19,0.1189952405111354,-0.33065959787516563,0.5686500788974365,0.6102963091376226,False,1,True,False,False
 inactivity,"Bed rest 5 d, older",GTEx age · ordinal · pathways,marker fibre,19,0.053511465459975184,-0.5376299424730406,0.644652873392991,0.8612724561179034,False,1,True,False,False
-inactivity,"Bed rest 5 d, older",GTEx age · ordinal · pathways,deconvolution,19,0.3513499873269176,-0.4419308359356648,1.1446308105895,0.3981743690028276,False,1,True,False,False
+inactivity,"Bed rest 5 d, older",GTEx age · ordinal · pathways,deconvolution,19,-0.0019176495768690395,-0.8386029517712777,0.8347676526175396,0.9964712553232214,False,1,False,False,False
 inactivity,"Bed rest 5 d, older",GTEx young/old · genes,none,19,-0.21485291364467832,-0.6645077520309793,0.23480192474162268,0.3614006233341827,False,1,False,False,False
 inactivity,"Bed rest 5 d, older",GTEx young/old · genes,marker fibre,19,0.11383973989680055,-0.42429530810748584,0.6519747879010869,0.6835993214909816,False,1,True,False,False
-inactivity,"Bed rest 5 d, older",GTEx young/old · genes,deconvolution,19,0.36746143708260615,-0.3536860574960439,1.0886089316612562,0.3327959573715508,False,1,True,False,False
+inactivity,"Bed rest 5 d, older",GTEx young/old · genes,deconvolution,19,0.19324570190048615,-0.6538292991284743,1.0403207029294466,0.6607672922887813,False,1,True,False,False
 inactivity,"Bed rest 5 d, older",GTEx young/old · pathways,none,19,-0.011730573304889571,-0.46138541169119063,0.43792426508141147,0.959783190878774,False,1,False,False,False
 inactivity,"Bed rest 5 d, older",GTEx young/old · pathways,marker fibre,19,-0.277779560858443,-0.8355291318381917,0.2799700101213055,0.34267666654312684,False,1,False,False,False
-inactivity,"Bed rest 5 d, older",GTEx young/old · pathways,deconvolution,19,-0.1156194842528493,-0.9061437016111584,0.6749047331054597,0.7780490905640444,False,1,False,False,False
+inactivity,"Bed rest 5 d, older",GTEx young/old · pathways,deconvolution,19,-0.3101818847962425,-1.1324521174232736,0.5120883478307885,0.4703956060684917,False,1,False,False,False
 inactivity,"Bed rest 5 d, older",GTEx amount-blind · all mito,none,19,0.10314894436382414,-0.34650589402247695,0.5528037827501252,0.6583546999179377,False,1,True,False,False
 inactivity,"Bed rest 5 d, older",GTEx amount-blind · all mito,marker fibre,19,0.02212783741212614,-0.5679017034889774,0.6121573783132298,0.9422616410364177,False,1,True,False,False
-inactivity,"Bed rest 5 d, older",GTEx amount-blind · all mito,deconvolution,19,0.3338902588129191,-0.34888619014765027,1.0166667077734886,0.3520832587872001,False,1,True,False,False
+inactivity,"Bed rest 5 d, older",GTEx amount-blind · all mito,deconvolution,19,-0.1472183687528705,-0.8658021664913991,0.571365428985658,0.6933269518275074,False,1,False,False,False
 inactivity,"Bed rest 5 d, older",GTEx amount-blind · nuclear,none,19,0.054631634984065154,-0.3950232034022359,0.5042864733703661,0.8144671109143928,False,1,True,False,False
 inactivity,"Bed rest 5 d, older",GTEx amount-blind · nuclear,marker fibre,19,-0.04398797597995375,-0.6324698274445665,0.544493875484659,0.8852448683584819,False,1,False,False,False
-inactivity,"Bed rest 5 d, older",GTEx amount-blind · nuclear,deconvolution,19,0.31112539868172323,-0.41481256686426854,1.037063364227715,0.4132714103827211,False,1,True,False,False
+inactivity,"Bed rest 5 d, older",GTEx amount-blind · nuclear,deconvolution,19,-0.1006316872709446,-0.8994657050276771,0.698202330485788,0.8081199128209546,False,1,False,False,False
 inactivity,"Bed rest 5 d, older",living model,none,19,1.0161157640840757,0.5664609256977747,1.4657706024703767,0.00032390471027577653,False,1,True,True,False
 inactivity,"Bed rest 5 d, older",living model,marker fibre,19,0.8051244205587229,0.23395196534230317,1.3762968757751428,0.013305533622520864,False,1,True,True,False
-inactivity,"Bed rest 5 d, older",living model,deconvolution,19,0.7262135616419867,-0.06481835658158028,1.5172454798655535,0.0908424708648293,False,1,True,False,False
+inactivity,"Bed rest 5 d, older",living model,deconvolution,19,0.7204445061079112,-0.14901814188352872,1.589907154099351,0.12389414333115605,False,1,True,False,False
 inactivity,"Bed rest 5 d, older",control: whole-transcriptome,none,19,-0.46753505789652605,-0.9171898962828271,-0.01788021951022503,0.05652756442882131,True,1,False,False,False
 inactivity,"Bed rest 5 d, older",control: whole-transcriptome,marker fibre,19,-0.5805673881365998,-1.1675519872095828,0.006417210936383167,0.06934020497104053,True,1,False,False,False
-inactivity,"Bed rest 5 d, older",control: whole-transcriptome,deconvolution,19,-0.5799545147587224,-1.2804105927309728,0.12050156321352815,0.12416454247069525,True,1,False,False,False
-inactivity,"Bed rest 5 d, older",control: mito mean,none,19,-0.3957550079448057,-0.8454098463311067,0.05389983044149526,0.10164520159709184,True,1,False,False,False
-inactivity,"Bed rest 5 d, older",control: mito mean,marker fibre,19,-0.3685422692855236,-0.9614123578839358,0.2243278193128885,0.239717763609846,True,1,False,False,False
-inactivity,"Bed rest 5 d, older",control: mito mean,deconvolution,19,-0.1484139692260742,-0.9217392924370651,0.6249113539849167,0.7117416220641513,True,1,False,False,False
+inactivity,"Bed rest 5 d, older",control: whole-transcriptome,deconvolution,19,-0.700517852706502,-1.5031492088485547,0.10211350343555087,0.10646272479233844,True,1,False,False,False
+inactivity,"Bed rest 5 d, older",control: mito mean,none,19,-0.3957548139441162,-0.8454096523304172,0.05390002444218475,0.1016453571401876,True,1,False,False,False
+inactivity,"Bed rest 5 d, older",control: mito mean,marker fibre,19,-0.36854192521599954,-0.9614120098402871,0.22432815940828796,0.23971818158511385,True,1,False,False,False
+inactivity,"Bed rest 5 d, older",control: mito mean,deconvolution,19,-0.5668093264158677,-1.374084524617498,0.2404658717857627,0.1877265895607873,True,1,False,False,False
 inactivity,"Bed rest 5 d, young",GTEx age · ordinal · genes,none,9,1.0505573212102681,0.3972239878769349,1.7038906545436014,0.013564226545437208,False,1,True,True,False
 inactivity,"Bed rest 5 d, young",GTEx age · ordinal · genes,marker fibre,9,1.3175442816706004,0.16142261605419225,2.473665947287009,0.060642175254568075,False,1,True,False,False
-inactivity,"Bed rest 5 d, young",GTEx age · ordinal · genes,deconvolution,9,0.8751837421895862,-0.21358906282845683,1.963956547207629,0.16621081207832278,False,1,True,False,False
+inactivity,"Bed rest 5 d, young",GTEx age · ordinal · genes,deconvolution,9,1.0071198242084827,-0.6782414651251893,2.6924811135421542,0.28590723782357663,False,1,True,False,False
 inactivity,"Bed rest 5 d, young",GTEx age · ridge · genes,none,9,-0.6806195022380161,-1.3339528355713495,-0.0272861689046828,0.07545586400517139,False,1,False,False,False
 inactivity,"Bed rest 5 d, young",GTEx age · ridge · genes,marker fibre,9,-0.11539281443103733,-1.177136329467139,0.9463507006050644,0.8373841779876418,False,1,False,False,False
-inactivity,"Bed rest 5 d, young",GTEx age · ridge · genes,deconvolution,9,-0.262269182029189,-1.2887879474559647,0.7642495833975868,0.6343706001228968,False,1,False,False,False
+inactivity,"Bed rest 5 d, young",GTEx age · ridge · genes,deconvolution,9,0.15689819726203882,-1.37181050484719,1.6856068993712678,0.8472169270509837,False,1,True,False,False
 inactivity,"Bed rest 5 d, young",GTEx age · ordinal · pathways,none,9,0.6917561949867872,0.03842286165345392,1.3450895283201205,0.07164010714643786,False,1,True,False,False
 inactivity,"Bed rest 5 d, young",GTEx age · ordinal · pathways,marker fibre,9,0.7838336396569164,-0.3949719774738265,1.9626392567876594,0.2337065501361105,False,1,True,False,False
-inactivity,"Bed rest 5 d, young",GTEx age · ordinal · pathways,deconvolution,9,0.2343914066160641,-0.746444311877993,1.2152271251101212,0.6560424260095787,False,1,True,False,False
+inactivity,"Bed rest 5 d, young",GTEx age · ordinal · pathways,deconvolution,9,0.2998430987846456,-1.3139702421379833,1.9136564397072746,0.7282247411015227,False,1,True,False,False
 inactivity,"Bed rest 5 d, young",GTEx young/old · genes,none,9,-0.4016342324195029,-1.0549675657528363,0.2516991009138305,0.2626717493217908,False,1,False,False,False
 inactivity,"Bed rest 5 d, young",GTEx young/old · genes,marker fibre,9,0.026579546263329125,-1.0879117099928493,1.1410708025195075,0.964022801141433,False,1,True,False,False
-inactivity,"Bed rest 5 d, young",GTEx young/old · genes,deconvolution,9,-0.06232686178511264,-1.1050699617936701,0.9804162382234449,0.9105618781551148,False,1,False,False,False
+inactivity,"Bed rest 5 d, young",GTEx young/old · genes,deconvolution,9,0.17215919220645498,-1.3944991373108317,1.7388175217237416,0.8366033080947568,False,1,True,False,False
 inactivity,"Bed rest 5 d, young",GTEx young/old · pathways,none,9,-0.24387699250310518,-0.8972103258364383,0.4094563408302281,0.4852706174123845,False,1,False,False,False
 inactivity,"Bed rest 5 d, young",GTEx young/old · pathways,marker fibre,9,-0.2741575186412928,-1.4556648274123551,0.9073497901297696,0.6630224704231911,False,1,False,False,False
-inactivity,"Bed rest 5 d, young",GTEx young/old · pathways,deconvolution,9,-0.49561219229346026,-1.2964620435156071,0.3052376589286865,0.27072822663239804,False,1,False,False,False
+inactivity,"Bed rest 5 d, young",GTEx young/old · pathways,deconvolution,9,-0.47759305033450405,-1.7128348382232383,0.7576487375542303,0.47726095037247385,False,1,False,False,False
 inactivity,"Bed rest 5 d, young",GTEx amount-blind · all mito,none,9,0.9865498239734414,0.333216490640108,1.639883157306775,0.018155935294475477,False,1,True,True,False
 inactivity,"Bed rest 5 d, young",GTEx amount-blind · all mito,marker fibre,9,1.2196776162319645,0.057396197827660214,2.381959034636269,0.07873736430700581,False,1,True,False,False
-inactivity,"Bed rest 5 d, young",GTEx amount-blind · all mito,deconvolution,9,0.8011197655596154,-0.2837661444828238,1.8860056756020547,0.19795592451295121,False,1,True,False,False
+inactivity,"Bed rest 5 d, young",GTEx amount-blind · all mito,deconvolution,9,0.9201237609983114,-0.7503301737104059,2.590577695707029,0.3217902128320225,False,1,True,False,False
 inactivity,"Bed rest 5 d, young",GTEx amount-blind · nuclear,none,9,0.7659917338051743,0.11265840047184102,1.4193250671385076,0.05063060895190905,False,1,True,False,False
 inactivity,"Bed rest 5 d, young",GTEx amount-blind · nuclear,marker fibre,9,0.8866112998781892,-0.29002070383618556,2.063243303592564,0.18322202414126104,False,1,True,False,False
-inactivity,"Bed rest 5 d, young",GTEx amount-blind · nuclear,deconvolution,9,0.46277245674678913,-0.5269413206345788,1.452486234128157,0.3947677979353979,False,1,True,False,False
+inactivity,"Bed rest 5 d, young",GTEx amount-blind · nuclear,deconvolution,9,0.6474848273627462,-0.8992895043835667,2.194259159109059,0.4433196386380018,False,1,True,False,False
 inactivity,"Bed rest 5 d, young",living model,none,9,0.7805924919027338,0.1272591585694005,1.4339258252360672,0.0472843050697458,False,1,True,True,False
 inactivity,"Bed rest 5 d, young",living model,marker fibre,9,0.24821165314657806,-0.8277546615532044,1.3241779678463603,0.6648414462540455,False,1,True,False,False
-inactivity,"Bed rest 5 d, young",living model,deconvolution,9,0.5199534306282018,-0.5609786302455739,1.6008854915019777,0.38217623916319743,False,1,True,False,False
+inactivity,"Bed rest 5 d, young",living model,deconvolution,9,0.3211444057842477,-1.3364018462844427,1.978690657852938,0.7172134417205154,False,1,True,False,False
 inactivity,"Bed rest 5 d, young",control: whole-transcriptome,none,9,-0.26111363567990153,-0.9144469690132347,0.3922196976534318,0.4559892123275711,True,1,False,False,False
 inactivity,"Bed rest 5 d, young",control: whole-transcriptome,marker fibre,9,0.10052869665585638,-1.033682709824903,1.2347401031366159,0.8670018369112455,True,1,True,False,False
-inactivity,"Bed rest 5 d, young",control: whole-transcriptome,deconvolution,9,0.11124874979786956,-0.7411949146816412,0.9636924142773803,0.8066555520804629,True,1,True,False,False
-inactivity,"Bed rest 5 d, young",control: mito mean,none,9,-0.24405311379121053,-0.8973864471245437,0.4092802195421227,0.4849653561315188,True,1,False,False,False
-inactivity,"Bed rest 5 d, young",control: mito mean,marker fibre,9,-0.30791293946739234,-1.4882915058921407,0.872465626957356,0.6248797186541166,True,1,False,False,False
-inactivity,"Bed rest 5 d, young",control: mito mean,deconvolution,9,-0.5510605747292062,-1.2614777701078785,0.15935662064946599,0.17923775962506855,True,1,False,False,False
+inactivity,"Bed rest 5 d, young",control: whole-transcriptome,deconvolution,9,0.12001643241117184,-1.316700859498296,1.5567337243206398,0.8753204933122852,True,1,True,False,False
+inactivity,"Bed rest 5 d, young",control: mito mean,none,9,-0.24405274483373574,-0.8973860781670691,0.40928058849959764,0.4849659954949828,True,1,False,False,False
+inactivity,"Bed rest 5 d, young",control: mito mean,marker fibre,9,-0.3079127205886508,-1.4882912801658945,0.8724658389885929,0.6248799583544168,True,1,False,False,False
+inactivity,"Bed rest 5 d, young",control: mito mean,deconvolution,9,-0.16784239596703296,-1.2331033750110338,0.8974185830769679,0.7679023537294282,True,1,False,False,False
 inactivity,"Bed rest 35 d, alone",GTEx age · ordinal · genes,none,6,1.239570222319967,0.43940357301079536,2.0397368716291386,0.028872139863856464,False,1,True,True,False
 inactivity,"Bed rest 35 d, alone",GTEx age · ordinal · genes,marker fibre,6,0.6063164430011135,-0.19696506002717723,1.4095979460294044,0.21312391888469454,False,1,True,False,False
-inactivity,"Bed rest 35 d, alone",GTEx age · ordinal · genes,deconvolution,6,0.7373910650905604,-1.3933091580143018,2.868091288195423,0.5462079208732862,False,1,True,False,False
+inactivity,"Bed rest 35 d, alone",GTEx age · ordinal · genes,deconvolution,6,0.8220033152114543,-0.189883518183111,1.8338901486060195,0.20958152877620365,False,1,True,False,False
 inactivity,"Bed rest 35 d, alone",GTEx age · ridge · genes,none,6,-0.7023359951076326,-1.502502644416804,0.0978306542015389,0.14599337872121873,False,1,False,False,False
 inactivity,"Bed rest 35 d, alone",GTEx age · ridge · genes,marker fibre,6,-1.4477324922965762,-2.015652749311466,-0.8798122352816863,0.00750955107734803,False,1,False,False,True
-inactivity,"Bed rest 35 d, alone",GTEx age · ridge · genes,deconvolution,6,-1.3293611706449717,-2.6126663681813627,-0.04605597310858118,0.13529943359118984,False,1,False,False,False
+inactivity,"Bed rest 35 d, alone",GTEx age · ridge · genes,deconvolution,6,-1.2531330423972755,-1.8965694016106844,-0.6096966831838667,0.03163272642517583,False,1,False,False,True
 inactivity,"Bed rest 35 d, alone",GTEx age · ordinal · pathways,none,6,0.3980682989202394,-0.4020983503889321,1.198234948229411,0.37431020512470825,False,1,True,False,False
 inactivity,"Bed rest 35 d, alone",GTEx age · ordinal · pathways,marker fibre,6,0.7810239638185862,-0.30350777970464754,1.86555570734182,0.2309417746986241,False,1,True,False,False
-inactivity,"Bed rest 35 d, alone",GTEx age · ordinal · pathways,deconvolution,6,1.2459904011827367,-1.0979187428135988,3.5898995451790725,0.3740333037522519,False,1,True,False,False
+inactivity,"Bed rest 35 d, alone",GTEx age · ordinal · pathways,deconvolution,6,0.29357520987404506,-0.7406060489697736,1.3277564687178638,0.6167523613029408,False,1,True,False,False
 inactivity,"Bed rest 35 d, alone",GTEx young/old · genes,none,6,0.08439003968696518,-0.7157766096222061,0.8845566889961366,0.8443886630242842,False,1,True,False,False
 inactivity,"Bed rest 35 d, alone",GTEx young/old · genes,marker fibre,6,-0.4193513285630221,-1.395386717426591,0.5566840603005466,0.44713083175154267,False,1,False,False,False
-inactivity,"Bed rest 35 d, alone",GTEx young/old · genes,deconvolution,6,-1.3285164438231871,-2.551070250548873,-0.10596263709750119,0.12302522481663501,False,1,False,False,False
+inactivity,"Bed rest 35 d, alone",GTEx young/old · genes,deconvolution,6,-0.7075751507651036,-1.179563643421911,-0.23558665810829618,0.06059286444540972,False,1,False,False,False
 inactivity,"Bed rest 35 d, alone",GTEx young/old · pathways,none,6,0.21497964160443492,-0.5851870077047365,1.0151462909136064,0.6209937965367802,False,1,True,False,False
 inactivity,"Bed rest 35 d, alone",GTEx young/old · pathways,marker fibre,6,0.45177230501504706,-0.716686976262974,1.6202315862930683,0.49075576397414616,False,1,True,False,False
-inactivity,"Bed rest 35 d, alone",GTEx young/old · pathways,deconvolution,6,1.2378271995774215,-0.8471436590449972,3.3227980581998398,0.32870912454577417,False,1,True,False,False
+inactivity,"Bed rest 35 d, alone",GTEx young/old · pathways,deconvolution,6,0.062007166265132495,-1.1981318993052652,1.3221462318355304,0.9292489570075788,False,1,True,False,False
 inactivity,"Bed rest 35 d, alone",GTEx amount-blind · all mito,none,6,1.3281777888313524,0.5280111395221809,2.1283444381405237,0.022611516114683306,False,1,True,True,False
 inactivity,"Bed rest 35 d, alone",GTEx amount-blind · all mito,marker fibre,6,0.6292563888943404,-0.050928522906745786,1.3094413006954269,0.14400287580154977,False,1,True,False,False
-inactivity,"Bed rest 35 d, alone",GTEx amount-blind · all mito,deconvolution,6,-0.4291264827975672,-1.5741116923067067,0.715858726711572,0.515802938054915,False,1,False,False,False
+inactivity,"Bed rest 35 d, alone",GTEx amount-blind · all mito,deconvolution,6,0.7622870130498574,-0.16055858427798608,1.6851326103777007,0.20388366732613772,False,1,True,False,False
 inactivity,"Bed rest 35 d, alone",GTEx amount-blind · nuclear,none,6,1.0587964754765322,0.25862982616736063,1.8589631247857037,0.048629724125389,False,1,True,True,False
 inactivity,"Bed rest 35 d, alone",GTEx amount-blind · nuclear,marker fibre,6,0.5328880253028818,-0.418427365250792,1.4842034158565556,0.3338933748301173,False,1,True,False,False
-inactivity,"Bed rest 35 d, alone",GTEx amount-blind · nuclear,deconvolution,6,-0.9389651279997177,-1.6097297044940198,-0.26820055150541566,0.0711175256824832,False,1,False,False,False
+inactivity,"Bed rest 35 d, alone",GTEx amount-blind · nuclear,deconvolution,6,0.4913651494761736,-0.5556611844043807,1.5383914833567278,0.42550218632653825,False,1,True,False,False
 inactivity,"Bed rest 35 d, alone",living model,none,6,1.268095760314448,0.46792911100527645,2.0682624096236193,0.02666562713128356,False,1,True,True,False
 inactivity,"Bed rest 35 d, alone",living model,marker fibre,6,1.5678628749401757,0.4299859550704779,2.705739794809874,0.05405771897198616,False,1,True,False,False
-inactivity,"Bed rest 35 d, alone",living model,deconvolution,6,1.901647413055661,-0.4979880796178087,4.30128290572913,0.2181842448190408,False,1,True,False,False
+inactivity,"Bed rest 35 d, alone",living model,deconvolution,6,1.3327010698846393,0.09787550702377194,2.5675266327455066,0.12473109267599054,False,1,True,False,False
 inactivity,"Bed rest 35 d, alone",control: whole-transcriptome,none,6,0.7718849841147151,-0.028281665194456507,1.5720516334238865,0.11725094659231113,True,1,True,False,False
 inactivity,"Bed rest 35 d, alone",control: whole-transcriptome,marker fibre,6,0.6707683507943474,-0.5379489997341691,1.8794857013228639,0.3378843661356445,True,1,True,False,False
-inactivity,"Bed rest 35 d, alone",control: whole-transcriptome,deconvolution,6,0.5132060171565104,-1.987120860703808,3.0135328950168283,0.7144115740730596,True,1,True,False,False
-inactivity,"Bed rest 35 d, alone",control: mito mean,none,6,-1.756813480607839,-2.5569801299170103,-0.9566468312986676,0.00769135530602356,True,1,False,False,True
-inactivity,"Bed rest 35 d, alone",control: mito mean,marker fibre,6,-2.5081660408501336,-3.059459586812854,-1.9568724948874132,0.0008743234830356868,True,1,False,False,True
-inactivity,"Bed rest 35 d, alone",control: mito mean,deconvolution,6,-2.756166789195201,-4.392008819073104,-1.120324759317298,0.04565370873518966,True,1,False,False,True
+inactivity,"Bed rest 35 d, alone",control: whole-transcriptome,deconvolution,6,0.7341488349467808,-0.6758989989093136,2.1441966688028753,0.3826184699541008,True,1,True,False,False
+inactivity,"Bed rest 35 d, alone",control: mito mean,none,6,-1.7568096106122424,-2.556976259921414,-0.9566429613030709,0.007691424463801344,True,1,False,False,True
+inactivity,"Bed rest 35 d, alone",control: mito mean,marker fibre,6,-2.5081620348111424,-3.059455967807985,-1.9568681018142997,0.0008743312026133211,True,1,False,False,True
+inactivity,"Bed rest 35 d, alone",control: mito mean,deconvolution,6,-2.175154777114541,-2.761011674067406,-1.5892978801616766,0.005356033070947066,True,1,False,False,True
 inactivity,"Immobilisation 14 d, young",GTEx age · ordinal · genes,none,24,1.1563502023435408,0.7562668776889552,1.5564335269981266,9.107100635641082e-06,False,1,True,True,False
 inactivity,"Immobilisation 14 d, young",GTEx age · ordinal · genes,marker fibre,24,1.2823238958518757,0.8780661064518326,1.6865816852519186,2.9448018001882174e-06,False,1,True,True,False
-inactivity,"Immobilisation 14 d, young",GTEx age · ordinal · genes,deconvolution,24,0.8354883980146373,0.3044184321171995,1.3665583639120749,0.005632925182617002,False,1,True,True,False
+inactivity,"Immobilisation 14 d, young",GTEx age · ordinal · genes,deconvolution,24,1.2217229738449467,0.6231826857152072,1.820263261974686,0.0006486375380274468,False,1,True,True,False
 inactivity,"Immobilisation 14 d, young",GTEx age · ridge · genes,none,24,0.5562967552669882,0.15621343061240248,0.9563800799215738,0.01206522074454579,False,1,True,True,False
 inactivity,"Immobilisation 14 d, young",GTEx age · ridge · genes,marker fibre,24,0.5414412342553222,0.10789235388753794,0.9749901146231066,0.022818098273063435,False,1,True,True,False
-inactivity,"Immobilisation 14 d, young",GTEx age · ridge · genes,deconvolution,24,0.1029102361593584,-0.4260714984646655,0.6318919707833824,0.7068065653561526,False,1,True,False,False
+inactivity,"Immobilisation 14 d, young",GTEx age · ridge · genes,deconvolution,24,0.024980150449488255,-0.5274826949337548,0.5774429958327313,0.9302210055684113,False,1,True,False,False
 inactivity,"Immobilisation 14 d, young",GTEx age · ordinal · pathways,none,24,0.8512336785727849,0.45115035391819913,1.2513170032273706,0.00036841174176884857,False,1,True,True,False
 inactivity,"Immobilisation 14 d, young",GTEx age · ordinal · pathways,marker fibre,24,1.0580194198927724,0.7098040658955126,1.4062347738900318,5.40947288533697e-06,False,1,True,True,False
-inactivity,"Immobilisation 14 d, young",GTEx age · ordinal · pathways,deconvolution,24,0.3487384601779035,-0.08763726073387007,0.785114181089677,0.13220683498867133,False,1,True,False,False
+inactivity,"Immobilisation 14 d, young",GTEx age · ordinal · pathways,deconvolution,24,0.9649759015614929,0.44016457489866606,1.4897872282243199,0.0016681917937114536,False,1,True,True,False
 inactivity,"Immobilisation 14 d, young",GTEx young/old · genes,none,24,1.0071685721176147,0.6070852474630289,1.4072518967722003,5.4927157445876796e-05,False,1,True,True,False
 inactivity,"Immobilisation 14 d, young",GTEx young/old · genes,marker fibre,24,0.96744769370298,0.5363601304050507,1.398535257000909,0.00022784700957144093,False,1,True,True,False
-inactivity,"Immobilisation 14 d, young",GTEx young/old · genes,deconvolution,24,0.7788268681802386,0.19741176695428686,1.3602419694061905,0.01580694494543475,False,1,True,True,False
+inactivity,"Immobilisation 14 d, young",GTEx young/old · genes,deconvolution,24,0.7715606100679739,0.15934550568153957,1.3837757144544085,0.02215967434961571,False,1,True,True,False
 inactivity,"Immobilisation 14 d, young",GTEx young/old · pathways,none,24,0.6607870516720741,0.26070372701748834,1.0608703763266598,0.0036399786319658736,False,1,True,True,False
 inactivity,"Immobilisation 14 d, young",GTEx young/old · pathways,marker fibre,24,0.6780262299201302,0.2446157316407354,1.111436728199525,0.005653850714122672,False,1,True,True,False
-inactivity,"Immobilisation 14 d, young",GTEx young/old · pathways,deconvolution,24,0.6554609899950252,0.07898754952547946,1.231934430464571,0.03690097419302202,False,1,True,True,False
+inactivity,"Immobilisation 14 d, young",GTEx young/old · pathways,deconvolution,24,0.8229677574063646,0.2199723198295316,1.4259631949831977,0.014172794431400442,False,1,True,True,False
 inactivity,"Immobilisation 14 d, young",GTEx amount-blind · all mito,none,24,1.0643474317368222,0.6642641070822365,1.4644307563914079,2.7462253815519277e-05,False,1,True,True,False
 inactivity,"Immobilisation 14 d, young",GTEx amount-blind · all mito,marker fibre,24,1.1767680542800218,0.7662912873774472,1.5872448211825965,1.193943048048207e-05,False,1,True,True,False
-inactivity,"Immobilisation 14 d, young",GTEx amount-blind · all mito,deconvolution,24,0.7090798958354869,0.16883841246486933,1.2493213792061044,0.017749917269803017,False,1,True,True,False
+inactivity,"Immobilisation 14 d, young",GTEx amount-blind · all mito,deconvolution,24,1.0283053893054361,0.42651463419700447,1.6300961444138677,0.0030397670887725944,False,1,True,True,False
 inactivity,"Immobilisation 14 d, young",GTEx amount-blind · nuclear,none,24,0.9449679489937555,0.5448846243391697,1.345051273648341,0.00011723466832260109,False,1,True,True,False
 inactivity,"Immobilisation 14 d, young",GTEx amount-blind · nuclear,marker fibre,24,1.0644608264411952,0.657129155220419,1.4717924976619714,3.9230033779176236e-05,False,1,True,True,False
-inactivity,"Immobilisation 14 d, young",GTEx amount-blind · nuclear,deconvolution,24,0.563696012077939,0.03578177057922903,1.0916102535766488,0.04868573876068552,False,1,True,True,False
+inactivity,"Immobilisation 14 d, young",GTEx amount-blind · nuclear,deconvolution,24,0.8648652050618538,0.27777592629649595,1.4519544838272116,0.008813360579806938,False,1,True,True,False
 inactivity,"Immobilisation 14 d, young",living model,none,24,1.1181564965871382,0.7180731719325526,1.5182398212417239,1.4371570182588556e-05,False,1,True,True,False
 inactivity,"Immobilisation 14 d, young",living model,marker fibre,24,1.1782451530279925,0.7508712003739514,1.6056191056820337,1.994105592911024e-05,False,1,True,True,False
-inactivity,"Immobilisation 14 d, young",living model,deconvolution,24,0.8842895859048362,0.32008747804919696,1.4484916937604753,0.005784472810572325,False,1,True,True,False
+inactivity,"Immobilisation 14 d, young",living model,deconvolution,24,1.1120570933819034,0.49356319825966377,1.730550988504143,0.002014489767617672,False,1,True,True,False
 inactivity,"Immobilisation 14 d, young",control: whole-transcriptome,none,24,1.0741650971937018,0.674081772539116,1.4742484218482876,2.4392594950100236e-05,True,1,True,True,False
 inactivity,"Immobilisation 14 d, young",control: whole-transcriptome,marker fibre,24,1.0325835980577418,0.6017712711084524,1.4633959250070312,0.00010978813640446029,True,1,True,True,False
-inactivity,"Immobilisation 14 d, young",control: whole-transcriptome,deconvolution,24,0.9870413669405349,0.39456580536629055,1.5795169285147794,0.0036974160613460366,True,1,True,True,False
-inactivity,"Immobilisation 14 d, young",control: mito mean,none,24,-1.8197428460354161,-2.219826170690002,-1.4196595213808303,6.373927271381081e-09,True,1,False,False,True
-inactivity,"Immobilisation 14 d, young",control: mito mean,marker fibre,24,-1.8389292518535008,-2.272211410843348,-1.405647092863653,3.068341612102119e-08,True,1,False,False,True
-inactivity,"Immobilisation 14 d, young",control: mito mean,deconvolution,24,-1.5992780808698797,-2.183052502607228,-1.0155036591325315,2.5182306846519545e-05,True,1,False,False,True
+inactivity,"Immobilisation 14 d, young",control: whole-transcriptome,deconvolution,24,0.9167400145054866,0.29144799463446586,1.5420320343765073,0.009092668630686189,True,1,True,True,False
+inactivity,"Immobilisation 14 d, young",control: mito mean,none,24,-1.8197411559168177,-2.2198244805714036,-1.419657831262232,6.374034068483411e-09,True,1,False,False,True
+inactivity,"Immobilisation 14 d, young",control: mito mean,marker fibre,24,-1.838928906100769,-2.2722109717314267,-1.4056468404701112,3.068340187849774e-08,True,1,False,False,True
+inactivity,"Immobilisation 14 d, young",control: mito mean,deconvolution,24,-1.6355960345858411,-2.2554945319809336,-1.0156975371907486,4.0028065878073e-05,True,1,False,False,True

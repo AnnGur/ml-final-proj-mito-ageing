@@ -106,13 +106,14 @@ Final project, KSE · Machine Learning for Bioinformatics.
 - **Two weeks of leg immobilisation** (GSE14901, 24 young adults) raise GTEx mitochondrial age by 5.2 years (dz 1.16,
   p < 0.001), about 30% of the older−young gap; the living model already rises after 48 hours. Pathways move along
   the ageing direction (ρ = 0.80, p = 0.001).
-- **Cell-type deconvolution** with a single-nucleus reference (GSE167186, 3 deeply sequenced donors, 6 cell types,
-  per-dataset calibration) estimates each sample's type I share and non-muscle share. Adjusting for both leaves the
-  ageing separation in place and makes the pooled training effect slightly larger (−37% of the gap on GTEx
-  mitochondrial age, 95% CI −55% to −19%). Training raises the non-muscle share (new capillaries); inactivity shifts
-  muscle towards fast fibres, which explains part of its short-term effect.
+- **Cell-type deconvolution** with a single-nucleus reference (the human skeletal muscle ageing atlas: 87,181
+  nuclei, 13 donors aged 15–75, 7 cell types; checked against GSE167186) estimates each sample's type I share and
+  non-muscle share. Adjusting for both leaves the ageing separation in place and makes the pooled training effect
+  slightly larger (−37% of the gap on GTEx mitochondrial age, 95% CI −55% to −19%). Training raises the non-muscle
+  share (new capillaries); inactivity shifts muscle towards fast fibres, which explains part of the short-term bed-rest
+  effect but not the 14-day immobilisation effect.
 - **The result does not depend on the analysis choices (notebook 25).** A specification curve runs every combination
-  of 8 mitochondrial models × 3 adjustments × 3 training studies: 88% of 72 training analyses point younger, 58% are
+  of 8 mitochondrial models × 3 adjustments × 3 training studies: 88% of 72 training analyses point younger, 61% are
   significant, 1% significant the other way (joint permutation p = 0.001). Inactivity: 79% of 96 point older
   (p = 0.001). Only the pathway-averaged models are weak.
 
@@ -165,7 +166,9 @@ skeletal-muscle exercise datasets:
   14 days, Affymetrix arrays), notebooks 21 and 23.
 - `data/raw/longterm/`: GEO **GSE9103** (Lanza et al. 2008; young and older adults, sedentary or endurance-trained
   for years, Affymetrix arrays), notebook 23. `data/raw/external/gpl570/`: the array's probe-to-gene table.
-- `data/raw/sarcopenia/GSE167186/snrna/`: the 17 single-nucleus count matrices (10x) of GSE167186, the cell-type
+- `data/raw/external/muscle_ageing_atlas/`: the human skeletal muscle ageing atlas (Kedlian et al. 2024, single
+  cells and nuclei, 2 GB), the main cell-type reference of notebook 24.
+- `data/raw/sarcopenia/GSE167186/snrna/`: the 17 single-nucleus count matrices (10x) of GSE167186, the check
   reference of notebook 24 (3 donors are deep enough to use).
 
 Then run the GSE97084 differential expression once (writes `data/processed/gse97084_deseq2.csv`):
@@ -209,7 +212,7 @@ Run the notebooks in order:
 | `21_bed_rest_inactivity` | 5-day bed rest (young, older; muscle-loss susceptibility) and 35-day bed rest with or without exercise: per-person change in mitochondrial age, pathway signatures |
 | `22_fibre_type_and_evidence_map` | Fibre-type score (type I vs type II markers) in every dataset; ageing, training, rats, bed rest and sarcopenia with and without it; pooled training effect fibre-adjusted; evidence map of all contrasts on one standardised scale |
 | `23_longterm_training_immobilisation` | Two Affymetrix studies put on the RNA-seq scale (per-sample quantile mapping): years of endurance training in young and older adults (GSE9103) and 48 h / 14 days of leg immobilisation (GSE14901); fibre adjustment; pathway signatures |
-| `24_cell_type_deconvolution` | Single-nucleus reference (GSE167186): clustering, six cell types, calibrated NNLS deconvolution of every bulk dataset, validation on held-out-donor mixtures; every contrast re-tested adjusted for type I share and non-muscle share |
+| `24_cell_type_deconvolution` | Single-nucleus references (muscle ageing atlas; GSE167186 as a check): seven cell types, calibrated NNLS deconvolution of every bulk dataset, validation on held-out-donor mixtures; every contrast re-tested adjusted for type I share and non-muscle share |
 | `25_specification_curve` | Every combination of 8 mitochondrial models, 3 adjustments (none, fibre score, deconvolution) and the training / inactivity studies; joint permutation test; which choices matter |
 
 Tables go to `results/tables/`, figures to `results/figures/`. Each notebook ends with a
@@ -351,7 +354,7 @@ Aging Research Biobank, including IRB approval.
   agonal duration) rather than a rate of ageing; open-access GTEx cannot separate them.
 - Calibrated per-person age ranges hold only for data like the calibration set; across laboratories the
   individual age is not reliable (notebook 19), so the estimate is for ranking and within-person change.
-- Cell-type shares come from a reference of only 3 donors (nuclei, with ambient RNA) and are calibrated per dataset,
-  so they rank samples within a dataset but are not absolute proportions (notebook 24). Years of training
+- Cell-type shares come from a nuclear reference of intercostal, not leg, muscle and are calibrated per dataset, so
+  they rank samples within a dataset but are not absolute proportions (notebook 24). Years of training
   (GSE9103) is a cross-sectional comparison of about 10 people per group, on arrays.
 - All results are associations, not causal effects.

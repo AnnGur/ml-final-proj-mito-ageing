@@ -38,7 +38,7 @@ raises mitochondrial age within days, and exercise during bed rest prevented the
 
 **Longer and shorter exposures, and cell types.** Older adults who had trained for years score about 10 years
 younger than sedentary peers (58% of the older−young gap, cross-sectional), and two weeks of leg immobilisation add
-about 5 years in young adults. A deconvolution with a single-nucleus reference (type I share, non-muscle share)
+about 5 years in young adults. A deconvolution with a 13-donor single-nucleus atlas (type I share, non-muscle share)
 leaves the ageing separation in place and the pooled training effect slightly larger (−37%). A specification curve
 over 72 combinations of model, adjustment and study finds the training effect in 88% of them (joint permutation
 p = 0.001).
@@ -81,7 +81,8 @@ All findings are associations in open-access data with age in 10-year brackets.
 | GSE186045 | Vastus lateralis RNA-seq (coding-gene TPM), 13 adults before and after 35 days of bed rest, with or without exercise | Controlled inactivity test |
 | GSE9103 | Vastus lateralis Affymetrix arrays, young and older adults, sedentary or endurance-trained for years (37 arrays after the authors' QC) | Long-term training (cross-sectional) |
 | GSE14901 | Vastus lateralis Affymetrix arrays, 24 young adults before, after 48 hours and after 14 days of leg immobilisation | Disuse time course |
-| GSE167186 single-nucleus | 10x single-nucleus RNA-seq of vastus lateralis, 17 donors (3 deep enough to use, about 50,000 nuclei) | Cell-type reference for deconvolution |
+| Human skeletal muscle ageing atlas | Single-nucleus RNA-seq of intercostal muscle, 13 donors aged 15–75, 87,181 annotated nuclei | Main cell-type reference for deconvolution |
+| GSE167186 single-nucleus | 10x single-nucleus RNA-seq of vastus lateralis, 17 donors (3 deep enough to use, about 50,000 nuclei) | Check reference for deconvolution |
 
 Liver was excluded from prediction (24 young donors) but kept in association analyses. One sample per donor per tissue.
 
@@ -131,12 +132,14 @@ with bootstrap intervals (evidence map).
 time: probes collapsed to genes, then each sample's genes keep their rank and take the sorted values of the mean
 living-muscle RNA-seq profile (quantile mapping). No other sample is used, so groups cannot be mixed.
 
-**Cell-type deconvolution.** Single nuclei from three donors were clustered (k-means on 30 SVD components) and named
-by fixed marker rules (type I and type II myonuclei, fibro-adipogenic progenitors, endothelial, immune, satellite
-cells). Each bulk sample is decomposed by non-negative least squares on up to 50 marker genes per type. Nuclear and
-whole-tissue RNA differ gene by gene, so each gene's signature is rescaled per dataset so that the reference's
-average composition reproduces the dataset's mean profile; shares are then comparable within a dataset only. Two
-covariates enter every contrast, as for the fibre score: type I share of the myonuclear signal and non-muscle share.
+**Cell-type deconvolution.** The main reference is the human skeletal muscle ageing atlas: its annotated nuclei
+(seven types: type I and type II myonuclei, fibro-adipogenic progenitors, endothelial, smooth muscle / pericyte,
+immune, satellite cells), averaged per type and donor. A second reference was built from GSE167186's three deeply
+sequenced donors (k-means clusters named by marker rules) to check that the two agree. Each bulk sample is decomposed
+by non-negative least squares on up to 50 marker genes per type. Nuclear and whole-tissue RNA differ gene by gene, so
+each gene's signature is rescaled per dataset so that the reference's average composition reproduces the dataset's
+mean profile; shares are then comparable within a dataset only. Two covariates enter every contrast, as for the fibre
+score: type I share of the myonuclear signal and non-muscle share.
 
 **Specification curve.** Every combination of 8 mitochondrial models, 3 adjustments (none, fibre score,
 deconvolution) and the training or inactivity contrasts is run; effects are standardised. Because specifications are
@@ -467,26 +470,28 @@ This is a cross-sectional comparison: people who train for years differ from sed
 
 ![Years of training and immobilisation](../results/figures/23_longterm_training_immobilisation.png)
 
-### 4.14 Cell-type deconvolution with a single-nucleus reference
+### 4.14 Cell-type deconvolution with a single-nucleus atlas
 
-The marker fibre score of section 4.12 is a coarse proxy, and it ignores non-muscle cells. Notebook 24 builds a
-reference from single-nucleus RNA-seq of vastus lateralis (GSE167186). Only 3 of 17 donors are sequenced deeply
-enough (about 50,000 nuclei); the other 14 have about 100 genes per nucleus.
+The marker fibre score of section 4.12 is a coarse proxy, and it ignores non-muscle cells. Notebook 24 estimates cell
+types from single-nucleus references. The main one is the **human skeletal muscle ageing atlas** (87,181 annotated
+nuclei, 13 donors aged 15–75, intercostal muscle). A check reference from GSE167186 (vastus lateralis) has only 3
+usable donors of 17.
 
-- **Calibration was essential.** Without it, most bulk samples got a type I share of exactly zero. With per-dataset
-  calibration the type I share agrees with the marker fibre score at ρ 0.82–0.95 in all 13 datasets (partly built
-  in: the two share 7 genes). On synthetic mixtures from a donor left out of the reference, estimated and true shares
-  correlate at r ≥ 0.98, and at r ≥ 0.94 when the mixtures' average composition is deliberately shifted.
-- **Ageing.** In GTEx the type I share does not change with age and adjusting for both covariates keeps 99% of the
-  age slope. In living cohorts older adults have a higher type I share (all six, significant in three); after
-  adjustment the living model's older-vs-young AUC is 0.85–0.99.
-- **Training.** Training raises the non-muscle share (+0.5 to +0.9 SD in every 12–14-week arm), consistent with new
+- **Calibration was essential.** Without it, most bulk samples got a type I share of exactly zero with the small
+  reference; with the atlas and per-dataset calibration, none do. The type I share agrees with the marker fibre score
+  at ρ 0.84–0.95 in all 13 datasets (partly built in: the atlas's fibre markers include 13 of the score's 14 genes),
+  and the two references agree at ρ 0.87–0.98. Synthetic mixtures of a donor left out of the signature are recovered
+  at r ≥ 0.98 (r ≥ 0.91 when their average composition is deliberately shifted).
+- **Ageing.** In GTEx the FAP share rises with age and the satellite-cell share falls, the type I share barely
+  changes, and adjusting for both covariates keeps 99% of the age slope. In living cohorts older adults have a higher
+  type I share (all six, significant in three); after adjustment the living model's older-vs-young AUC is 0.82–0.99.
+- **Training.** Training raises the non-muscle share (+0.55 to +1.03 SD in every 12–14-week arm), consistent with new
   capillaries, and does not change the type I share. Adjusted, the **pooled training effect is −37%** of the
-  older−young gap on GTEx mitochondrial age (95% CI −55% to −19%) and −34% on the living model (−62% to −7%), against
-  −31% and −30% raw. Years of training (GSE9103) keep 78% and 129%.
+  older−young gap on GTEx mitochondrial age (95% CI −55% to −19%) and −35% on the living model (−61% to −9%), against
+  −31% and −30% raw. Years of training (GSE9103) keep 88% and 137%.
 - **Inactivity.** Bed rest and immobilisation shift muscle towards fast fibres. After adjustment, 14-day
-  immobilisation keeps 72–79% (p = 0.01); 5-day bed rest in older adults keeps 71% on the living model, no longer
-  significant (p = 0.09).
+  immobilisation keeps its full effect (99–106%, p < 0.01); 5-day bed rest in older adults keeps 71% on the living
+  model, no longer significant (p = 0.12).
 - **Sarcopenia** is unchanged.
 
 ![Deconvolution: validation and adjusted effects](../results/figures/24_deconvolution.png)
@@ -502,18 +507,18 @@ the studies.
 |---|---|---|
 | Specifications | 72 | 96 |
 | In the expected direction | 88% | 79% |
-| Significant in the expected direction | 58% | 32% |
-| Significant in the opposite direction | 1% | 1% |
-| Median standardised effect | −0.87 | +0.54 |
-| Joint permutation test (number significant) | 42 vs null 95th percentile 9, **p = 0.001** | 31 vs 8, **p = 0.001** |
+| Significant in the expected direction | 61% | 33% |
+| Significant in the opposite direction | 1% | 2% |
+| Median standardised effect | −0.87 | +0.55 |
+| Joint permutation test (number significant) | 44 vs null 95th percentile 9, **p = 0.001** | 32 vs 8, **p = 0.001** |
 
-- **The adjustment barely matters** for training (median −0.79 none, −0.75 fibre score, −0.89 deconvolution). For
-  inactivity it shrinks the effect (0.68 → 0.57 → 0.42), in line with the fibre shift of disuse.
+- **The adjustment barely matters** for training (median −0.79 none, −0.75 fibre score, −0.90 deconvolution). For
+  inactivity it shrinks the effect (0.68 → 0.57 → 0.31), in line with the fibre shift of disuse.
 - **The model matters most.** The living-muscle model, the ordinal GTEx model on MitoCarta genes and both
   amount-blind models point younger in every training specification. The pathway-score models are weak (the GTEx
   young/old classifier on pathways: 44% in the expected direction, none significant): pathway scores average many
   genes, and the training shift is in the composition of the programme (section 4.8).
-- Inactivity is carried mostly by two-week immobilisation (92% of its specifications significant).
+- Inactivity is carried mostly by two-week immobilisation (96% of its specifications significant).
 
 ![Specification curves](../results/figures/25_specification_curve.png)
 
@@ -582,8 +587,8 @@ same size agree (0.67–0.85). Sex-specific models never beat the pooled model, 
   - the GTEx pattern only partly matches living muscle.
 - **Training effect:** two human studies (7–11 and 23–24 people per arm), neither with an untrained control group.
   The controlled evidence comes from young rats scored with a human model (5 per sex per group, ortholog-mapped).
-- **Cell types** are estimated from a single-nucleus reference of only 3 donors (nuclei, with ambient RNA), calibrated
-  per dataset: the shares rank samples within a dataset but are not absolute proportions.
+- **Cell types** are estimated from a nuclear reference of intercostal, not leg, muscle (13 donors), calibrated per
+  dataset: the shares rank samples within a dataset but are not absolute proportions.
 - **Arrays and long-term training:** GSE9103 is cross-sectional (about 10 people per group) and, like GSE14901,
   measured on arrays; quantile mapping keeps only relative levels within a sample.
 - **Bed rest and sarcopenia:** 6–19 people per bed-rest group and 4–24 sarcopenic people per cohort; most bed-rest
@@ -647,6 +652,7 @@ quoted numbers against those tables.
   *Journal of Applied Physiology* 2019 (GSE113165).
 - Krainski F. et al. The effect of rowing ergometry and resistive exercise on skeletal muscle structure and function
   during bed rest. *Journal of Applied Physiology* 2014 (cohort of GSE186045).
+- Kedlian V.R. et al. Human skeletal muscle aging atlas. *Nature Aging* 2024.
 - Lanza I.R. et al. Endurance exercise as a countermeasure for aging. *Diabetes* 2008 (GSE9103).
 - Abadi A. et al. Limb immobilization induces a coordinate down-regulation of mitochondrial and other metabolic
   pathways in men and women. *PLoS One* 2009 (GSE14901).

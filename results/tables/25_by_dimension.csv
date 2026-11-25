@@ -1,30 +1,30 @@
 block,dimension,level,median_effect,share_expected,share_significant,specs
-training,model,GTEx age · ordinal · genes,-1.204394574211285,1.0,0.8888888888888888,9
-training,model,GTEx age · ordinal · pathways,-0.20716654286642966,0.6666666666666666,0.3333333333333333,9
-training,model,GTEx age · ridge · genes,-0.35171054134118457,0.8888888888888888,0.3333333333333333,9
-training,model,GTEx amount-blind · all mito,-0.9642296467574017,1.0,0.8888888888888888,9
+training,model,GTEx age · ordinal · genes,-1.2162133962931212,1.0,1.0,9
+training,model,GTEx age · ordinal · pathways,-0.20716654286642966,0.6666666666666666,0.4444444444444444,9
+training,model,GTEx age · ridge · genes,-0.3985544680485154,0.8888888888888888,0.3333333333333333,9
+training,model,GTEx amount-blind · all mito,-0.9642296467574017,1.0,1.0,9
 training,model,GTEx amount-blind · nuclear,-0.9556818292183775,1.0,0.7777777777777778,9
-training,model,GTEx young/old · genes,-0.645800483733816,1.0,0.4444444444444444,9
+training,model,GTEx young/old · genes,-0.7460644608226192,1.0,0.3333333333333333,9
 training,model,GTEx young/old · pathways,0.2539615509481832,0.4444444444444444,0.0,9
 training,model,living model,-1.4353549725303585,1.0,1.0,9
-training,adjustment,deconvolution,-0.889137191406466,0.9166666666666666,0.5416666666666666,24
+training,adjustment,deconvolution,-0.8959488696438013,0.9166666666666666,0.625,24
 training,adjustment,marker fibre,-0.7509244580078858,0.8333333333333334,0.5833333333333334,24
 training,adjustment,none,-0.7854612498747461,0.875,0.625,24
-training,contrast,"GSE9103 older, years trained vs sedentary",-0.8605946843625567,0.75,0.3333333333333333,24
-training,contrast,"GSE97084 older, 12 wk",-0.562006531214948,0.875,0.5833333333333334,24
-training,contrast,"MASTERS older, 14 wk + placebo",-0.9464832727246306,1.0,0.8333333333333334,24
-inactivity,model,GTEx age · ordinal · genes,0.8553360701021118,1.0,0.4166666666666667,12
-inactivity,model,GTEx age · ordinal · pathways,0.5449122469535133,1.0,0.16666666666666666,12
-inactivity,model,GTEx age · ridge · genes,-0.006241289135839462,0.5,0.16666666666666666,12
-inactivity,model,GTEx amount-blind · all mito,0.7550998306975512,0.9166666666666666,0.4166666666666667,12
-inactivity,model,GTEx amount-blind · nuclear,0.5482920186904103,0.8333333333333334,0.3333333333333333,12
-inactivity,model,GTEx young/old · genes,0.05548479297514715,0.5833333333333334,0.25,12
-inactivity,model,GTEx young/old · pathways,0.10162453414977267,0.5,0.25,12
-inactivity,model,living model,0.9502026749944559,1.0,0.5833333333333334,12
-inactivity,adjustment,deconvolution,0.41511694691469764,0.75,0.1875,32
+training,contrast,"GSE9103 older, years trained vs sedentary",-0.8929122415760178,0.75,0.4166666666666667,24
+training,contrast,"GSE97084 older, 12 wk",-0.517339002663604,0.875,0.5416666666666666,24
+training,contrast,"MASTERS older, 14 wk + placebo",-0.953558859953173,1.0,0.875,24
+inactivity,model,GTEx age · ordinal · genes,1.0288385727093754,0.9166666666666666,0.4166666666666667,12
+inactivity,model,GTEx age · ordinal · pathways,0.5449122469535133,0.9166666666666666,0.25,12
+inactivity,model,GTEx age · ridge · genes,0.06552838575964025,0.5833333333333334,0.16666666666666666,12
+inactivity,model,GTEx amount-blind · all mito,0.9533367924858764,0.9166666666666666,0.4166666666666667,12
+inactivity,model,GTEx amount-blind · nuclear,0.7067382805839602,0.8333333333333334,0.3333333333333333,12
+inactivity,model,GTEx young/old · genes,0.09911488979188286,0.6666666666666666,0.25,12
+inactivity,model,GTEx young/old · pathways,0.02513829648012146,0.5,0.25,12
+inactivity,model,living model,1.0640864287329896,1.0,0.5833333333333334,12
+inactivity,adjustment,deconvolution,0.31049375228444664,0.75,0.21875,32
 inactivity,adjustment,marker fibre,0.5738788386282179,0.8125,0.28125,32
 inactivity,adjustment,none,0.6762716233294306,0.8125,0.5,32
-inactivity,contrast,"Bed rest 35 d, alone",0.5696022341519977,0.7083333333333334,0.16666666666666666,24
-inactivity,contrast,"Bed rest 5 d, older",0.11641749020396797,0.7916666666666666,0.08333333333333333,24
-inactivity,contrast,"Bed rest 5 d, young",0.49136294368749545,0.6666666666666666,0.125,24
-inactivity,contrast,"Immobilisation 14 d, young",0.8677616322388105,1.0,0.9166666666666666,24
+inactivity,contrast,"Bed rest 35 d, alone",0.5121265873895278,0.7916666666666666,0.16666666666666666,24
+inactivity,contrast,"Bed rest 5 d, older",0.054582930760575216,0.625,0.08333333333333333,24
+inactivity,contrast,"Bed rest 5 d, young",0.48431461657349695,0.75,0.125,24
+inactivity,contrast,"Immobilisation 14 d, young",0.9873081329102973,1.0,0.9583333333333334,24
