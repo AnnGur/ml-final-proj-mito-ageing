@@ -138,7 +138,7 @@ all genes 0.89–0.99. On held-out donors, pathway scores reach 0.84–0.92 and 
 in muscle (0.93 vs 0.84), artery (0.94 vs 0.81), adipose (0.91 vs 0.84), lung (0.86 vs 0.77) and skin (0.92 vs 0.85).
 Heart is inconclusive (0.72 vs 0.80, only 10 young test donors).
 
-Linear models win. In nested CV, tuning changed AUC by −0.03 to +0.05, and linear models won 17 of 18 comparisons.
+Linear models win. In nested CV, tuning changed AUC by −0.03 to +0.03, and linear models won 17 of 18 comparisons.
 Across five random splits, L2 logistic regression or a linear SVM won every comparison; random forest and LightGBM
 were never first and trailed by a median of 0.054 AUC. Finer resolution is weak: three age groups reach a balanced
 accuracy of 0.49–0.64 (chance 0.33).

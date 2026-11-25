@@ -1,11 +1,11 @@
 tissue,role,feature_set,family,params,test_auc,ci_low,ci_high
-muscle_skeletal,best_tuned,all_genes,logreg,"{'model__C': 1.0, 'model__penalty': 'l1', 'model__solver': 'liblinear'}",0.9674329501915708,0.9105842911877394,0.9987228607918264
+muscle_skeletal,best_tuned,all_genes,logreg,"{'model__C': 1.0, 'model__penalty': 'l1', 'model__solver': 'liblinear'}",0.9674329501915708,0.9093071519795658,0.9993614303959131
 muscle_skeletal,pathways_tuned,pathways,logreg,{'model__C': 0.1},0.9112388250319285,0.8199074074074073,0.9808429118773946
-heart_left_ventricle,best_tuned,all_genes,logreg,"{'model__C': 1.0, 'model__penalty': 'l1', 'model__solver': 'liblinear'}",0.9,0.7938636363636363,0.9787878787878789
+heart_left_ventricle,best_tuned,all_genes,logreg,"{'model__C': 1.0, 'model__penalty': 'l1', 'model__solver': 'liblinear'}",0.8909090909090909,0.7787878787878788,0.9757575757575758
 heart_left_ventricle,pathways_tuned,pathways,logreg,"{'model__C': 1.0, 'model__penalty': 'l1', 'model__solver': 'liblinear'}",0.5969696969696969,0.39386363636363636,0.793939393939394
-artery_tibial,best_tuned,all_genes,logreg,"{'model__C': 0.1, 'model__penalty': 'l1', 'model__solver': 'liblinear'}",0.9903100775193798,0.9689922480620156,1.0
+artery_tibial,best_tuned,all_genes,logreg,"{'model__C': 0.1, 'model__penalty': 'l1', 'model__solver': 'liblinear'}",0.9932170542635659,0.9777131782945736,1.0
 artery_tibial,pathways_tuned,pathways,logreg,{'model__C': 1.0},0.9505813953488372,0.8962936046511628,0.9874031007751939
-adipose_subcutaneous,best_tuned,all_genes,logreg,"{'model__C': 0.1, 'model__penalty': 'l1', 'model__solver': 'liblinear'}",0.9630681818181818,0.9147727272727273,0.9962121212121212
+adipose_subcutaneous,best_tuned,all_genes,logreg,"{'model__C': 0.1, 'model__penalty': 'l1', 'model__solver': 'liblinear'}",0.9630681818181818,0.9147727272727272,0.9962121212121212
 adipose_subcutaneous,pathways_tuned,pathways,svm_linear,{'model__C': 0.003},0.8115530303030303,0.7017045454545455,0.8996448863636363
 lung,best_tuned,all_genes,logreg,"{'model__C': 1.0, 'model__penalty': 'l1', 'model__solver': 'liblinear'}",1.0,1.0,1.0
 lung,pathways_tuned,pathways,logreg,{'model__C': 1.0},0.9079365079365079,0.8206349206349207,0.9714285714285714

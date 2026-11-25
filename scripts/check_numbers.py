@@ -45,6 +45,11 @@ def add(desc, text, docs=("README", "report")):
     checks.append((desc, text, docs))
 
 
+# notebook 07: nested CV tuning effect (changes slightly between runs: liblinear L1 fits are not bit-reproducible)
+tv = t("07_tuned_vs_untuned.csv")
+dt = tv["auc_mean"] - tv["untuned_auc"]
+add("nb07 tuning AUC change", f"tuning changed AUC by {m(dt.min(), 2)} to +{dt.max():.2f}", ("report",))
+
 # notebook 09/10: mitochondrial age error and gain over guessing
 b = t("09_best_mito_age_model.csv").set_index("tissue")
 ci = t("10_bootstrap_ci.csv").query("compared_with == 'median guess'").set_index("tissue")
