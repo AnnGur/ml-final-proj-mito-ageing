@@ -128,6 +128,26 @@ d=data/raw/inactivity/GSE186045; mkdir -p "$d"
 fetch "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE186nnn/GSE186045/suppl/GSE186045_tpm_table.xlsx" "$d/GSE186045_tpm_table.xlsx"
 geo_samples GSE186045 "$d"
 
+echo "== Long-term training and immobilisation, Affymetrix arrays (notebook 23) =="
+d=data/raw/longterm/GSE9103; mkdir -p "$d"
+fetch "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE9nnn/GSE9103/matrix/GSE9103_series_matrix.txt.gz" "$d/GSE9103_series_matrix.txt.gz"
+geo_samples GSE9103 "$d"
+d=data/raw/inactivity/GSE14901; mkdir -p "$d"
+fetch "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE14nnn/GSE14901/matrix/GSE14901_series_matrix.txt.gz" "$d/GSE14901_series_matrix.txt.gz"
+geo_samples GSE14901 "$d"
+d=data/raw/external/gpl570; mkdir -p "$d"
+if [[ ! -s "$d/GPL570.txt.gz" ]]; then   # probe -> gene symbol table of the HG-U133 Plus 2 array
+  fetch "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GPL570&targ=self&form=text&view=data" "$d/GPL570.txt"
+  gzip "$d/GPL570.txt"
+fi
+
+echo "== Single-nucleus reference, GSE167186 (notebook 24; the 17 donors' 10x matrices, ~120 MB) =="
+d=data/raw/sarcopenia/GSE167186/snrna; mkdir -p "$d"
+curl -fsSL https://ftp.ncbi.nlm.nih.gov/geo/series/GSE167nnn/GSE167186/suppl/filelist.txt | awk '/\.h5/{print $2}' | while read -r f; do
+  gsm=${f%%_*}
+  fetch "https://ftp.ncbi.nlm.nih.gov/geo/samples/${gsm:0:7}nnn/$gsm/suppl/$f" "$d/$f"
+done
+
 echo "== Second external muscle cohort, GSE164471 / GESTALT (notebook 08) =="
 mkdir -p data/raw/external/gse164471
 fetch "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE164nnn/GSE164471/suppl/GSE164471_GESTALT_Muscle_ENSG_counts_annotated.csv.gz" \

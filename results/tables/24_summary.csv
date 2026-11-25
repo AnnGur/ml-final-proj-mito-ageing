@@ -1,0 +1,11 @@
+block,score,contrasts,median_kept_marker,median_kept_deconvolution,same_direction
+Ageing: older vs young,GTEx mito age,6,100.12755150523651,98.08278338436065,6
+Ageing: older vs young,living model,6,92.55658478482096,90.90151163432265,6
+Inactivity,GTEx mito age,6,101.48735392051358,94.8423806898075,6
+Inactivity,living model,6,87.60848820194806,75.27708441807204,5
+Sarcopenia: sarcopenic vs healthy,GTEx mito age,4,76.6460336840698,80.81210971926215,4
+Sarcopenia: sarcopenic vs healthy,living model,4,112.86657504462244,88.49369855256103,4
+Supplement,GTEx mito age,1,421.8689645425513,261.66881169782596,1
+Supplement,living model,1,86.60726370966448,113.4936125570071,1
+Training,GTEx mito age,6,92.376815811797,120.54664617975621,6
+Training,living model,6,97.98450399121789,104.05948165844694,6

@@ -17,6 +17,7 @@ dependencies = [
     "pyarrow>=14",
     "jupyterlab>=4.0",
     "ipykernel>=6.25",
+    "h5py>=3.16.0",
 ]
 
 [project.optional-dependencies]

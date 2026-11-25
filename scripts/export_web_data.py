@@ -35,6 +35,24 @@ LABEL = {"muscle_skeletal": "Skeletal muscle", "heart_left_ventricle": "Heart (l
          "liver": "Liver", "lung": "Lung", "skin_sun_exposed_lower_leg": "Skin (lower leg)"}
 
 
+
+def evidence_map():
+    """Notebook 22's evidence map plus the contrasts only notebook 24 has (years of training, immobilisation, the
+    GSE9103 ageing anchor): raw effect with its bootstrap CI and the marker-fibre-adjusted effect (no CI there)."""
+    ev = read("22_evidence_map.csv")
+    if ev is None:
+        return None
+    new = read("24_contrasts_composition_adjusted.csv")
+    if new is not None and "raw_lo" in new:
+        new = new[~new["contrast"].isin(ev["contrast"])]
+        add = pd.DataFrame({"block": new["block"], "contrast": new["contrast"], "score": new["score"], "kind": new["kind"],
+                            "n": new["n"], "effect": new["raw"], "lo": new["raw_lo"], "hi": new["raw_hi"], "p": new["p_raw"],
+                            "effect_fibre_adjusted": new["marker fibre"], "kept_pct": new["kept_pct_marker"]})
+        ev = pd.concat([ev, add], ignore_index=True)
+        order = list(dict.fromkeys(ev["block"]))
+        ev = ev.assign(_b=ev["block"].map(order.index)).sort_values("_b", kind="stable").drop(columns="_b")
+    return records(ev, 4)
+
 def r(x, nd=4):
     """Round floats for compact JSON; NaN -> None."""
     if isinstance(x, (float, np.floating)):
@@ -229,7 +247,7 @@ def mito_age():
             "sarcopenia": None if read("20_sarcopenia_effects.csv") is None else records(read("20_sarcopenia_effects.csv"), 4),
             "sarcopenia_loco": None if read("20_sarcopenia_loco.csv") is None else records(read("20_sarcopenia_loco.csv"), 4),
             "bed_rest": None if read("21_bed_rest_effects.csv") is None else records(read("21_bed_rest_effects.csv"), 4),
-            "evidence_map": None if read("22_evidence_map.csv") is None else records(read("22_evidence_map.csv"), 4),
+            "evidence_map": evidence_map(),
             "pooled_fibre": None if read("22_pooled_training_fibre.csv") is None else records(read("22_pooled_training_fibre.csv"), 4),
             "interventions": None if read("16_intervention_effects.csv") is None else
                 records(read("16_intervention_effects.csv"), 4),

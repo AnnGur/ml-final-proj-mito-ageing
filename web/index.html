@@ -1330,7 +1330,10 @@ const xs = { tissue: "muscle_skeletal", week: "8w", data: "standard" };
                    "Rats, vastus lateralis: trained vs sedentary": "Rats vs sedentary, thigh", "Rats, gastrocnemius: trained vs sedentary": "Rats vs sedentary, calf",
                    "Nicotinamide riboside vs placebo": "Nicotinamide riboside vs placebo", "Bed rest 5 d, older": "Bed rest 5 days, older",
                    "Bed rest 5 d, young": "Bed rest 5 days, young", "Bed rest 35 d, alone": "Bed rest 35 days, alone",
-                   "Bed rest 35 d, with exercise": "Bed rest 35 days + exercise", GSE167186: "GSE167186 (US)", Hertfordshire: "Hertfordshire (UK)" };
+                   "Bed rest 35 d, with exercise": "Bed rest 35 days + exercise", GSE167186: "GSE167186 (US)", Hertfordshire: "Hertfordshire (UK)",
+                   "GSE9103 older, years trained vs sedentary": "Older, years of training vs sedentary (GSE9103)",
+                   "GSE9103 young, years trained vs sedentary": "Young, years of training vs sedentary (GSE9103)",
+                   "Immobilisation 48 h, young": "Leg immobilised 48 hours, young", "Immobilisation 14 d, young": "Leg immobilised 14 days, young" };
     const seen = new Set(), rows = [];
     EV.forEach((r) => {
       if (seen.has(r.contrast + r.block)) return; seen.add(r.contrast + r.block);
@@ -1350,14 +1353,16 @@ const xs = { tissue: "muscle_skeletal", week: "8w", data: "standard" };
       get: (row, s) => {
         const r = EV.find((x) => x.contrast === row.c && x.block === row.block && x.score === s.key); if (!r) return null;
         const v = s.adj ? r.effect_fibre_adjusted : r.effect, l = s.adj ? r.adj_lo : r.lo, h = s.adj ? r.adj_hi : r.hi, p = s.adj ? r.p_fibre_adjusted : r.p;
+        if (v == null || !isFinite(v)) return null;
+        const hasCI = l != null && isFinite(l) && h != null && isFinite(h);
         const off = v > hi ? ` (beyond the axis)` : "";
-        return { v, lo: Math.max(lo, l), hi: Math.min(hi, h),
-                 tip: `<b>${NICE[row.c] || row.c}</b><br>${s.label}<br>${r.kind}: ${signed(v)}${off} (95% ${signed(l)} to ${signed(h)})<br>${pTxt(p)}${s.adj ? "" : `<br>fibre type removed: keeps ${Math.round(r.kept_pct)}%`}` };
+        return { v, lo: hasCI ? Math.max(lo, l) : v, hi: hasCI ? Math.min(hi, h) : v,
+                 tip: `<b>${NICE[row.c] || row.c}</b><br>${s.label}<br>${r.kind}: ${signed(v)}${off}${hasCI ? ` (95% ${signed(l)} to ${signed(h)})` : ""}${p != null && isFinite(p) ? `<br>${pTxt(p)}` : ""}${s.adj || r.kept_pct == null ? "" : `<br>fibre type removed: keeps ${Math.round(r.kept_pct)}%`}` };
       },
     });
     const pf = (A.pooled_fibre || []).filter((r) => r.score === "living model");
     const raw = pf.find((r) => r.version === "raw"), adj = pf.find((r) => r.version === "fibre-adjusted");
-    $("#ma-map-note").textContent = `Every training row points younger and every bed-rest row without exercise points older. Ageing rows run off the right edge (values in the tooltips).${raw && adj ? ` Removing fibre type barely changes the pooled training effect in older adults: ${signed(raw.pooled_pct_of_gap, 0)}% → ${signed(adj.pooled_pct_of_gap, 0)}% of the older–young gap.` : ""} Part of the short-term bed-rest effect is the known shift to fast fibres.`;
+    $("#ma-map-note").textContent = `Every training row points younger and every bed-rest row without exercise points older. Ageing rows run off the right edge (values in the tooltips).${raw && adj ? ` Removing fibre type barely changes the pooled training effect in older adults: ${signed(raw.pooled_pct_of_gap, 0)}% → ${signed(adj.pooled_pct_of_gap, 0)}% of the older–young gap.` : ""} Part of the short-term bed-rest effect is the known shift to fast fibres. Older adults who had trained for years sit about halfway to young adults; two weeks of leg immobilisation push young muscle towards old. A cell-type adjustment with a single-nucleus reference leaves the picture unchanged.`;
   })();
 
   // bed rest: standardised change per contrast

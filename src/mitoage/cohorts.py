@@ -168,3 +168,97 @@ def gse186045():
                          "sex": info["Sex"].str.lower().reindex(subj).values,
                          "age": _num(info["subject age at sample biopsy"]).reindex(subj).values}, index=X.index)
     return X, meta
+
+
+# ------------------------------------------------------------------ Affymetrix arrays (notebook 23)
+# Lanza et al. 2008 (GSE9103): young and older adults, sedentary or endurance-trained for years.
+# Abadi et al. 2009 (GSE14901): young adults, leg immobilised in a brace for 48 h and 14 days.
+# Both on HG-U133 Plus 2 (GPL570), submitter-processed values on a linear scale. To score them with models trained on
+# RNA-seq log2(TPM+1), each array is put on that scale one sample at a time:
+#   1. log2, probes collapsed to genes (the highest-mean probe of each gene symbol, single-gene probes only);
+#   2. quantile mapping: within each sample the genes keep their rank, and the values are replaced by the sorted
+#      log2(TPM+1) values of the mean living-muscle RNA-seq profile (GSE164471) over the same genes.
+# Step 2 uses no other sample, so it cannot mix groups; it removes array-specific compression of the scale.
+LONGTERM = C.DATA_RAW / "longterm"
+
+
+@lru_cache(maxsize=1)
+def gpl570_symbols() -> pd.Series:
+    f = C.DATA_RAW / "external" / "gpl570" / "GPL570.txt.gz"
+    rows, on = [], False
+    import gzip
+    with gzip.open(f, "rt", encoding="utf-8", errors="replace") as fh:
+        for line in fh:
+            if line.startswith("!platform_table_begin"):
+                on = True; header = next(fh).rstrip("\n").split("\t"); continue
+            if line.startswith("!platform_table_end"):
+                break
+            if on:
+                rows.append(line.rstrip("\n").split("\t"))
+    df = pd.DataFrame(rows, columns=header)
+    sym = df.set_index("ID")["Gene Symbol"].str.strip()
+    return sym[(sym != "") & ~sym.str.contains("///", regex=False)]
+
+
+def series_matrix(path) -> pd.DataFrame:
+    """GEO series matrix -> probes x GSM (float)."""
+    df = pd.read_csv(path, sep="\t", comment="!", index_col=0)
+    df.index = df.index.astype(str).str.strip('"')
+    return df.apply(pd.to_numeric, errors="coerce")
+
+
+def array_to_genes(values: pd.DataFrame) -> pd.DataFrame:
+    """probes x samples, linear scale -> samples x symbols, log2 (highest-mean probe per gene)."""
+    sym = gpl570_symbols()
+    L = np.log2(values.clip(lower=1)).reindex(sym.index)
+    # dChip masks a few outlier probe values per array: keep probes missing in <= 10% of arrays and fill the gaps with
+    # the probe's median over the study (0.5% of values in GSE9103, none in GSE14901)
+    L = L[L.isna().mean(axis=1) <= 0.1]
+    L = L.T.fillna(L.median(axis=1)).T
+    s = sym.reindex(L.index)
+    best = L.mean(axis=1).groupby(s).idxmax()
+    G = L.loc[best.values]
+    G.index = best.index
+    return G.T
+
+
+@lru_cache(maxsize=1)
+def rnaseq_reference() -> pd.Series:
+    """Mean log2(TPM+1) per gene over the living-muscle RNA-seq cohort GSE164471 (the quantile-mapping target)."""
+    from . import human_exercise as H
+    X, _ = H.gse164471_expression()
+    return X.mean().astype(float)
+
+
+def quantile_map(G: pd.DataFrame, reference: pd.Series | None = None) -> pd.DataFrame:
+    """Each sample's genes get the reference's sorted values in their own rank order (genes shared with it only)."""
+    ref = rnaseq_reference() if reference is None else reference
+    genes = G.columns[G.notna().all()].intersection(ref.index)
+    target = np.sort(ref[genes].values)
+    ranks = G[genes].rank(axis=1, method="first").astype(int).values - 1
+    return pd.DataFrame(target[ranks], index=G.index, columns=genes).astype("float32")
+
+
+def gse9103():
+    """Lanza 2008. Returns (X on the RNA-seq scale, meta[age_group young/older, trained 0/1, group, qc_fail])."""
+    d = LONGTERM / "GSE9103"
+    X = quantile_map(array_to_genes(series_matrix(d / "GSE9103_series_matrix.txt.gz")))
+    s = geo_samples(d / "samples.txt").set_index("gsm").reindex(X.index)
+    code = s["title"].str.extract(r"\((\w+?)\d+\)")[0]          # YS / YT / OS / OT
+    meta = pd.DataFrame({"code": s["title"].str.extract(r"\((\w+)\)")[0],
+                         "age_group": code.str[0].map({"Y": "young", "O": "older"}),
+                         "trained": code.str[1].map({"S": 0, "T": 1})}, index=X.index)
+    meta["group"] = meta["age_group"] + " " + meta["trained"].map({0: "sedentary", 1: "trained"})
+    meta["qc_fail"] = meta["code"].isin(["YT2", "YS1", "OT1"])   # failed the authors' QC (GEO series description)
+    return X, meta
+
+
+def gse14901():
+    """Abadi 2009. Returns (X on the RNA-seq scale, meta[subject, time 0 / 2 d / 14 d, sex])."""
+    d = C.DATA_RAW / "inactivity" / "GSE14901"
+    X = quantile_map(array_to_genes(series_matrix(d / "GSE14901_series_matrix.txt.gz")))
+    s = geo_samples(d / "samples.txt").set_index("gsm").reindex(X.index)
+    meta = pd.DataFrame({"subject": s["title"].str.extract(r"_(D\d+)$")[0],
+                         "time": s["time"].map({"0": "0 d", "2 days": "2 d", "14 days": "14 d"}),
+                         "sex": s["gender"].str.lower()}, index=X.index)
+    return X, meta

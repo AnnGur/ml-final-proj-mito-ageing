@@ -114,6 +114,24 @@ add("nb21 arm difference (years)", f"{arm['mean_change']:.1f} years", ("report",
 pf = t("22_pooled_training_fibre.csv").query("score == 'GTEx mito age'").set_index("version")
 add("nb22 pooled raw → adjusted", f"−{abs(pf.loc['raw', 'pooled_pct_of_gap']):.0f}% of the older−young gap raw and −{abs(pf.loc['fibre-adjusted', 'pooled_pct_of_gap']):.0f}% fibre-adjusted")
 
+# notebook 23: years of training, immobilisation
+lt = t("23_longterm_training.csv").query("score == 'GTEx mito age' and not fibre_adjusted").iloc[0]
+add("nb23 years trained % of gap + CI", f"{abs(lt['pct_of_sedentary_gap']):.0f}% of the sedentary older−young gap "
+    f"(95% CI {abs(lt['pct_hi']):.0f}–{abs(lt['pct_lo']):.0f}%", ("README",))
+add("nb23 years trained % of gap (report)", f"{abs(lt['pct_of_sedentary_gap']):.0f}% of the sedentary older−young gap** "
+    f"(95% CI {abs(lt['pct_hi']):.0f}–{abs(lt['pct_lo']):.0f}%)", ("report",))
+im = t("23_immobilisation.csv").query("contrast == '0 → 14 d' and score == 'GTEx mito age'").iloc[0]
+add("nb23 immobilisation 14 d years", f"by {im['mean_change']:.1f} years (dz {im['dz']:.2f}", ("README",))
+
+# notebook 24: pooled training effect after deconvolution
+pc = t("24_pooled_training_composition.csv").query("score == 'GTEx mito age' and version == 'deconvolution'").iloc[0]
+add("nb24 pooled deconvolution-adjusted", f"−{abs(pc['pooled_pct_of_gap']):.0f}% of the gap on GTEx mitochondrial age, "
+    f"95% CI −{abs(pc['ci_lo']):.0f}% to −{abs(pc['ci_hi']):.0f}%", ("README",))
+add("nb24 pooled deconvolution-adjusted (report)", f"−{abs(pc['pooled_pct_of_gap']):.0f}%** of the older−young gap on GTEx "
+    f"mitochondrial age (95% CI −{abs(pc['ci_lo']):.0f}% to −{abs(pc['ci_hi']):.0f}%)", ("report",))
+ag = t("24_deconvolution_agreement.csv")["rho_type1_share_vs_marker_fibre"]
+add("nb24 agreement with marker fibre", f"ρ {rng(ag, 2)}", ("report",))
+
 bad = 0
 for desc, text, docs in checks:
     norm = re.sub(r"\s+", " ", text)

@@ -13,6 +13,8 @@ Final project, KSE · Machine Learning for Bioinformatics.
    move together across a person's tissues, or differ between men and women?
 8. How precise is one person's mitochondrial age? Does it track sarcopenia and physical function, and does
    inactivity (bed rest) raise it?
+9. Do years of training, or two weeks of immobilisation, show the same picture? Do the results survive a proper
+   cell-type adjustment with a single-nucleus reference?
 
 ## Key findings
 
@@ -95,6 +97,21 @@ Final project, KSE · Machine Learning for Bioinformatics.
   Part of the short-term bed-rest effect is the known shift to fast fibres. An **evidence map** puts every study on
   one scale: all training rows point younger, all bed-rest rows without exercise point older.
 
+**Long-term training, immobilisation and cell types (notebooks 23–24).**
+- **Years of endurance training** (GSE9103, about 10 people per group, Affymetrix arrays put on the RNA-seq scale):
+  older trained people score about 10 years younger on GTEx mitochondrial age than older sedentary people (p = 0.003),
+  58% of the sedentary older−young gap (95% CI 29–87%; living model 54%). Young trained and sedentary people do not
+  differ, and trained older people still look older than young ones. The whole-transcriptome model sees no training
+  difference, so it sits in the mitochondrial programme. Cross-sectional: self-selection cannot be excluded.
+- **Two weeks of leg immobilisation** (GSE14901, 24 young adults) raise GTEx mitochondrial age by 5.2 years (dz 1.16,
+  p < 0.001), about 30% of the older−young gap; the living model already rises after 48 hours. Pathways move along
+  the ageing direction (ρ = 0.80, p = 0.001).
+- **Cell-type deconvolution** with a single-nucleus reference (GSE167186, 3 deeply sequenced donors, 6 cell types,
+  per-dataset calibration) estimates each sample's type I share and non-muscle share. Adjusting for both leaves the
+  ageing separation in place and makes the pooled training effect slightly larger (−37% of the gap on GTEx
+  mitochondrial age, 95% CI −55% to −19%). Training raises the non-muscle share (new capillaries); inactivity shifts
+  muscle towards fast fibres, which explains part of its short-term effect.
+
 All results are associations in open-access data with age in 10-year brackets; see Limitations.
 
 ## Setup (once)
@@ -140,7 +157,12 @@ skeletal-muscle exercise datasets:
   older men in Singapore, Jamaica, Hertfordshire) and **GSE167186** (Perez et al. 2022; young, old healthy and
   sarcopenic men with strength and walking tests), notebooks 19–20.
 - `data/raw/inactivity/`: GEO **GSE113165** (5-day bed rest, young and older adults) and **GSE186045** (35-day bed
-  rest with or without exercise), notebook 21.
+  rest with or without exercise) and **GSE14901** (Abadi et al. 2009; 24 young adults, leg immobilised 48 h and
+  14 days, Affymetrix arrays), notebooks 21 and 23.
+- `data/raw/longterm/`: GEO **GSE9103** (Lanza et al. 2008; young and older adults, sedentary or endurance-trained
+  for years, Affymetrix arrays), notebook 23. `data/raw/external/gpl570/`: the array's probe-to-gene table.
+- `data/raw/sarcopenia/GSE167186/snrna/`: the 17 single-nucleus count matrices (10x) of GSE167186, the cell-type
+  reference of notebook 24 (3 donors are deep enough to use).
 
 Then run the GSE97084 differential expression once (writes `data/processed/gse97084_deseq2.csv`):
 
@@ -182,6 +204,8 @@ Run the notebooks in order:
 | `20_sarcopenia_and_function` | Four sarcopenia cohorts: sarcopenic vs healthy (age-adjusted, meta-analysis), low mass vs low function, strength and walking, leave-one-cohort-out classification, pathway signatures vs ageing |
 | `21_bed_rest_inactivity` | 5-day bed rest (young, older; muscle-loss susceptibility) and 35-day bed rest with or without exercise: per-person change in mitochondrial age, pathway signatures |
 | `22_fibre_type_and_evidence_map` | Fibre-type score (type I vs type II markers) in every dataset; ageing, training, rats, bed rest and sarcopenia with and without it; pooled training effect fibre-adjusted; evidence map of all contrasts on one standardised scale |
+| `23_longterm_training_immobilisation` | Two Affymetrix studies put on the RNA-seq scale (per-sample quantile mapping): years of endurance training in young and older adults (GSE9103) and 48 h / 14 days of leg immobilisation (GSE14901); fibre adjustment; pathway signatures |
+| `24_cell_type_deconvolution` | Single-nucleus reference (GSE167186): clustering, six cell types, calibrated NNLS deconvolution of every bulk dataset, validation on held-out-donor mixtures; every contrast re-tested adjusted for type I share and non-muscle share |
 
 Tables go to `results/tables/`, figures to `results/figures/`. Each notebook ends with a
 **Reading the results** section summarising its findings.
@@ -196,14 +220,15 @@ or a shorter `MODELS` list in its settings cell.
 ## Re-run everything, and tests
 
 ```bash
-bash scripts/run_all.sh            # unit tests, notebooks 01-22 (+ DESeq2 step), web data, number check; about 3.5 hours
+bash scripts/run_all.sh            # unit tests, notebooks 01-24 (+ DESeq2 step), web data, number check; about 3.5 hours
 FROM=09 bash scripts/run_all.sh    # resume from a later notebook
 uv run pytest -q tests              # unit tests only (seconds, no data needed)
 ```
 
 The tests use small synthetic data and check that the leakage-safe transformers learn from training samples only,
 that splits never put one donor on both sides, the ordinal age model, the bootstrap, the death-type joint test,
-the scorer's input handling, and the conformal coverage guarantee.
+the scorer's input handling, the conformal coverage guarantee, the array-to-RNA-seq quantile mapping and the
+calibrated deconvolution.
 
 ## Using the muscle age-group scorer on new data
 
@@ -284,7 +309,9 @@ models (no image or sequence input).
 `scoring.py` (fit / save / apply the GTEx muscle age-group scorer to new data),
 `mitoclock.py` (ordinal mitochondrial age model, within-sample normalisation, bias correction, donor bootstrap),
 `interventions.py` (MASTERS and nicotinamide riboside loaders),
-`cohorts.py` (sarcopenia and bed-rest loaders), `conformal.py` (conformal prediction sets for the ordinal age model).
+`cohorts.py` (sarcopenia, bed-rest and Affymetrix array loaders; quantile mapping onto the RNA-seq scale),
+`conformal.py` (conformal prediction sets for the ordinal age model), `deconv.py` (single-nucleus reference,
+calibrated cell-type deconvolution).
 
 `scripts/`: `download_data.sh`, `gse97084_deseq2.R` (paired DESeq2), `export_web_data.py` (web page data),
 `download_motrpac_standard_da.R` (fallback export), `fit_scorers.py` (refit the saved scorers in `models/`),
@@ -319,4 +346,7 @@ Aging Research Biobank, including IRB approval.
   agonal duration) rather than a rate of ageing; open-access GTEx cannot separate them.
 - Calibrated per-person age ranges hold only for data like the calibration set; across laboratories the
   individual age is not reliable (notebook 19), so the estimate is for ranking and within-person change.
+- Cell-type shares come from a reference of only 3 donors (nuclei, with ambient RNA) and are calibrated per dataset,
+  so they rank samples within a dataset but are not absolute proportions (notebook 24). Years of training
+  (GSE9103) is a cross-sectional comparison of about 10 people per group, on arrays.
 - All results are associations, not causal effects.

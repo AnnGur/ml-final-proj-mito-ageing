@@ -1,7 +1,7 @@
 # Mitochondrial ageing signatures in human tissues, and how exercise relates to them
 
 *Final project · Machine Learning for Bioinformatics, KSE. Code, notebooks and all result tables:
-this repository (`notebooks/01`–`22`, `results/`). Interactive summary: `web/index.html`.*
+this repository (`notebooks/01`–`24`, `results/`). Interactive summary: `web/index.html`.*
 
 ## Abstract
 
@@ -36,6 +36,11 @@ raises mitochondrial age within days, and exercise during bed rest prevented the
 (7.6 years between arms). A fibre-type check leaves the ageing separation and the training effect intact (pooled
 −31% raw, −29% fibre-adjusted).
 
+**Longer and shorter exposures, and cell types.** Older adults who had trained for years score about 10 years
+younger than sedentary peers (58% of the older−young gap, cross-sectional), and two weeks of leg immobilisation add
+about 5 years in young adults. A deconvolution with a single-nucleus reference (type I share, non-muscle share)
+leaves the ageing separation in place and the pooled training effect slightly larger (−37%).
+
 **Systemic component.** A donor's tissues deviate from their age-expected mitochondrial profile together (ρ ≈ 0.2
 after adjustment for death type, sample quality and batch). Men and women show the same mitochondrial ageing pattern.
 
@@ -52,6 +57,8 @@ All findings are associations in open-access data with age in 10-year brackets.
 7. Can mitochondrial genes estimate age itself? Does this mitochondrial age respond to training, move together
    across a person's tissues, or differ by sex?
 8. How precise is one person's estimate? Does it follow sarcopenia and physical function, and does bed rest raise it?
+9. Do years of training and two weeks of immobilisation fit the same picture, and do the results survive a cell-type
+   adjustment with a single-nucleus reference?
 
 ## 2. Data
 
@@ -70,6 +77,9 @@ All findings are associations in open-access data with age in 10-year brackets.
 | GSE167186 | Vastus lateralis RNA-seq, 19 young, 29 old healthy and 24 sarcopenic men, with strength and walking tests | Sarcopenia, physical function |
 | GSE113165 | Vastus lateralis RNA-seq, 9 young and 19 older adults before and after 5 days of bed rest | Inactivity |
 | GSE186045 | Vastus lateralis RNA-seq (coding-gene TPM), 13 adults before and after 35 days of bed rest, with or without exercise | Controlled inactivity test |
+| GSE9103 | Vastus lateralis Affymetrix arrays, young and older adults, sedentary or endurance-trained for years (37 arrays after the authors' QC) | Long-term training (cross-sectional) |
+| GSE14901 | Vastus lateralis Affymetrix arrays, 24 young adults before, after 48 hours and after 14 days of leg immobilisation | Disuse time course |
+| GSE167186 single-nucleus | 10x single-nucleus RNA-seq of vastus lateralis, 17 donors (3 deep enough to use, about 50,000 nuclei) | Cell-type reference for deconvolution |
 
 Liver was excluded from prediction (24 young donors) but kept in association analyses. One sample per donor per tissue.
 
@@ -114,6 +124,17 @@ analysed with paired DESeq2 per arm and age group; MetaMEx with a random-effects
 contrast: as a covariate for group comparisons, and for before/after comparisons by regressing each person's change
 on their fibre-score change (intercept = adjusted effect). All contrasts are summarised as standardised effects
 with bootstrap intervals (evidence map).
+
+**Arrays on the RNA-seq scale.** The two Affymetrix studies were put on the log2(TPM + 1) scale one sample at a
+time: probes collapsed to genes, then each sample's genes keep their rank and take the sorted values of the mean
+living-muscle RNA-seq profile (quantile mapping). No other sample is used, so groups cannot be mixed.
+
+**Cell-type deconvolution.** Single nuclei from three donors were clustered (k-means on 30 SVD components) and named
+by fixed marker rules (type I and type II myonuclei, fibro-adipogenic progenitors, endothelial, immune, satellite
+cells). Each bulk sample is decomposed by non-negative least squares on up to 50 marker genes per type. Nuclear and
+whole-tissue RNA differ gene by gene, so each gene's signature is rescaled per dataset so that the reference's
+average composition reproduces the dataset's mean profile; shares are then comparable within a dataset only. Two
+covariates enter every contrast, as for the fibre score: type I share of the myonuclear signal and non-muscle share.
 
 **Calibrated ranges.** Split conformal prediction on the ordinal model's bracket probabilities, nested in the
 donor-grouped CV (a quarter of each training fold calibrates). Four set constructions: uncalibrated, probability
@@ -410,7 +431,59 @@ Fibre-adjusted estimates sit close to the raw ones, except in short-term bed res
 
 ![Evidence map](../results/figures/22_evidence_map.png)
 
-### 4.13 A person's tissues move together
+### 4.13 Years of training, and two weeks of immobilisation
+
+Two microarray studies, scored with models that never saw them after putting the arrays on the RNA-seq scale. The
+conversion works: in GSE9103 the models separate older from young sedentary adults with AUC 1.00 (living model) and
+0.96 (GTEx mitochondrial age), and predicted sex matches GEO for all 72 GSE14901 arrays.
+
+**Years of endurance training (GSE9103).** Young (18–30) and older (59–76) adults, either sedentary or with years of
+vigorous endurance training, about 10 per group.
+- Older trained people score **about 10 years younger** on GTEx mitochondrial age than older sedentary people
+  (p = 0.003): **58% of the sedentary older−young gap** (95% CI 29–87%). The living model gives 54% (28–84%).
+- After fibre-type adjustment (trained people have far more type I markers): 45% and 81%.
+- In young adults training makes no difference (interaction p = 0.003–0.022). Trained older people still look older
+  than young sedentary people (+7.7 years, p = 0.04).
+- The whole-transcriptome model, which separates the age groups perfectly, sees no training difference (−6%,
+  p = 0.65): the difference sits in the mitochondrial programme.
+- Pathways: trained − sedentary in older adults runs against the ageing direction (ρ = −0.54, p = 0.008).
+
+This is a cross-sectional comparison: people who train for years differ from sedentary people in more than training.
+
+**Leg immobilisation (GSE14901).** 24 young adults, one leg in a brace.
+- After 48 hours the living model already rises (dz 0.82, p = 0.002).
+- After 14 days every model rises (dz 1.06–1.16, p < 0.001): **GTEx mitochondrial age +5.2 years**, about 30% of the
+  older−young gap measured on the same array platform. Fibre adjustment keeps 96–111%.
+- Pathways move along the ageing direction (ρ = 0.80, p = 0.001). GSE14901 is part of the MetaMEx inactivity pool, so
+  this confirms rather than adds to the sign test of section 4.5.
+
+![Years of training and immobilisation](../results/figures/23_longterm_training_immobilisation.png)
+
+### 4.14 Cell-type deconvolution with a single-nucleus reference
+
+The marker fibre score of section 4.12 is a coarse proxy, and it ignores non-muscle cells. Notebook 24 builds a
+reference from single-nucleus RNA-seq of vastus lateralis (GSE167186). Only 3 of 17 donors are sequenced deeply
+enough (about 50,000 nuclei); the other 14 have about 100 genes per nucleus.
+
+- **Calibration was essential.** Without it, most bulk samples got a type I share of exactly zero. With per-dataset
+  calibration the type I share agrees with the marker fibre score at ρ 0.82–0.95 in all 13 datasets (partly built
+  in: the two share 7 genes). On synthetic mixtures from a donor left out of the reference, estimated and true shares
+  correlate at r ≥ 0.98, and at r ≥ 0.94 when the mixtures' average composition is deliberately shifted.
+- **Ageing.** In GTEx the type I share does not change with age and adjusting for both covariates keeps 99% of the
+  age slope. In living cohorts older adults have a higher type I share (all six, significant in three); after
+  adjustment the living model's older-vs-young AUC is 0.85–0.99.
+- **Training.** Training raises the non-muscle share (+0.5 to +0.9 SD in every 12–14-week arm), consistent with new
+  capillaries, and does not change the type I share. Adjusted, the **pooled training effect is −37%** of the
+  older−young gap on GTEx mitochondrial age (95% CI −55% to −19%) and −34% on the living model (−62% to −7%), against
+  −31% and −30% raw. Years of training (GSE9103) keep 78% and 129%.
+- **Inactivity.** Bed rest and immobilisation shift muscle towards fast fibres. After adjustment, 14-day
+  immobilisation keeps 72–79% (p = 0.01); 5-day bed rest in older adults keeps 71% on the living model, no longer
+  significant (p = 0.09).
+- **Sarcopenia** is unchanged.
+
+![Deconvolution: validation and adjusted effects](../results/figures/24_deconvolution.png)
+
+### 4.15 A person's tissues move together
 Each tissue's mitochondrial age gap was adjusted for sex, death type, RIN, ischemic time, collection centre, exonic rate
 and batch dates.
 - Gaps still correlate between tissues of the same donor: muscle–artery ρ 0.24, artery–skin 0.24, muscle–skin 0.23
@@ -423,7 +496,7 @@ donor-level mitochondrial state, not only a rate of ageing.
 
 ![Mitochondrial age gap between tissues](../results/figures/11_tissue_gap_correlation.png)
 
-### 4.14 Men and women
+### 4.16 Men and women
 Per-gene mitochondrial age trends agree between the sexes (ρ 0.76–0.86) as well as two random groups of men of the
 same size agree (0.67–0.85). Sex-specific models never beat the pooled model, and accuracy is similar for both sexes.
 
@@ -439,7 +512,9 @@ same size agree (0.67–0.85). Sex-specific models never beat the pooled model, 
   concerns the programme's composition, not just the amount of mitochondria, and it replicated in an independent trial.
   Against a sedentary control (rats) training also lowers it. Metformin pushes against it; an NAD⁺ precursor does not
   reproduce it. Inactivity does the opposite: bed rest raises it within days, and exercise during bed rest prevented
-  that in a controlled study.
+  that in a controlled study. Years of training go with a mitochondrial age about halfway between older sedentary and
+  young people, and two weeks of immobilisation move young muscle about a third of the way towards old. None of this
+  is a change in fibre type or in the share of non-muscle cells.
 - Part of mitochondrial ageing appears systemic, shared across a person's tissues.
 
 **What they do not support.**
@@ -473,8 +548,10 @@ same size agree (0.67–0.85). Sex-specific models never beat the pooled model, 
   - the GTEx pattern only partly matches living muscle.
 - **Training effect:** two human studies (7–11 and 23–24 people per arm), neither with an untrained control group.
   The controlled evidence comes from young rats scored with a human model (5 per sex per group, ortholog-mapped).
-- **Fibre type** is measured with a marker score, a coarse proxy for fibre proportions. Single-nucleus deconvolution
-  would be a stronger test.
+- **Cell types** are estimated from a single-nucleus reference of only 3 donors (nuclei, with ambient RNA), calibrated
+  per dataset: the shares rank samples within a dataset but are not absolute proportions.
+- **Arrays and long-term training:** GSE9103 is cross-sectional (about 10 people per group) and, like GSE14901,
+  measured on arrays; quantile mapping keeps only relative levels within a sample.
 - **Bed rest and sarcopenia:** 6–19 people per bed-rest group and 4–24 sarcopenic people per cohort; most bed-rest
   FDRs are 0.02–0.15, and one bed-rest dataset has coding-gene TPM only (changes within a person are unaffected).
 - **CALERIE** (calorie restriction) could not be included. Its public release has only per-gene summaries pooled over both trial arms. Per-sample data
@@ -497,14 +574,16 @@ same size agree (0.67–0.85). Sex-specific models never beat the pooled model, 
    older adults, 12 weeks of training shifted mitochondrial age about a third of the way towards young adults. The
    shift is in the programme's composition, not just more mitochondria. It replicated in an independent trial (pooled
    −30%) and against a sedentary control in rats. Metformin pushes against it; an NAD⁺ precursor did not reproduce it.
-   Bed rest moves it the other way, and exercise during bed rest prevented that. The training shift is not a change in
-   fibre-type mix (−29% after adjustment); part of the short-term bed-rest effect is.
+   Bed rest moves it the other way, and exercise during bed rest prevented that. Years of training go with about half
+   the age gap closed; two weeks of immobilisation open about a third of it. The training shift is not a change in
+   fibre-type mix or cell composition (−29% after fibre adjustment, −37% after deconvolution); part of the short-term
+   inactivity effect is.
 4. The estimate is for ranking people within a cohort and following change within a person. Calibrated individual
    ranges are wide and do not survive a change of laboratory, and it is not a reliable marker of sarcopenia.
 
 ## 8. Reproducibility
 
-`bash scripts/download_data.sh`, then `bash scripts/run_all.sh` re-runs the unit tests, notebooks 01–22 (with the
+`bash scripts/download_data.sh`, then `bash scripts/run_all.sh` re-runs the unit tests, notebooks 01–24 (with the
 GSE97084 DESeq2 step) and the web page data, in about 3.5 hours. Each notebook ends with a "Reading the results"
 section. All numbers in this report come from `results/tables/`; `scripts/check_numbers.py` checks the key
 quoted numbers against those tables.
@@ -533,6 +612,9 @@ quoted numbers against those tables.
   *Journal of Applied Physiology* 2019 (GSE113165).
 - Krainski F. et al. The effect of rowing ergometry and resistive exercise on skeletal muscle structure and function
   during bed rest. *Journal of Applied Physiology* 2014 (cohort of GSE186045).
+- Lanza I.R. et al. Endurance exercise as a countermeasure for aging. *Diabetes* 2008 (GSE9103).
+- Abadi A. et al. Limb immobilization induces a coordinate down-regulation of mitochondrial and other metabolic
+  pathways in men and women. *PLoS One* 2009 (GSE14901).
 - Angelopoulos A.N., Bates S. Conformal prediction: a gentle introduction. *Foundations and Trends in Machine
   Learning* 2023.
 - Love M.I., Huber W., Anders S. Moderated estimation of fold change and dispersion for RNA-seq data with DESeq2.
