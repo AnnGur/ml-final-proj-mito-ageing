@@ -92,8 +92,8 @@ add("nb18 rat VL", f"d {m(r18['cohens_d'], 2)}, FDR {r18['fdr']:.3f}", ("README"
 
 # notebook 19: conformal coverage
 cg = t("19_conformal_gtex_coverage.csv").query("alpha == 0.1")
-add("nb19 calibrated coverage", f"{rng(100 * cg.query('method == \"ordinal\"')['coverage'])}%")
-add("nb19 naive coverage", f"{rng(100 * cg.query('method == \"naive\"')['coverage'])}%")
+add("nb19 calibrated coverage", f"{rng(100 * cg[cg['method'] == 'ordinal']['coverage'])}%")
+add("nb19 naive coverage", f"{rng(100 * cg[cg['method'] == 'naive']['coverage'])}%")
 cl = t("19_conformal_living_transfer.csv").query("alpha == 0.1 and method == 'ordinal'")
 add("nb19 living transfer coverage", f"{rng(100 * cl['coverage'])}%")
 
@@ -139,6 +139,19 @@ add("nb25 training share younger", f"{100 * sc.loc['training', 'share_expected_d
     f"{100 * sc.loc['training', 'share_significant_expected']:.0f}% are significant", ("README",))
 add("nb25 report table", f"| {sc.loc['training', 'n_significant_expected']} vs null 95th percentile "
     f"{sc.loc['training', 'null_95th_n_significant']:.0f}, **p = {sc.loc['training', 'p_perm_n_significant']:.3f}**", ("report",))
+
+# ---- notebooks 26-27 (alcohol)
+ar = t("26_alcohol_vs_ageing_exercise.csv")
+lv = ar[ar["reference"] == "GTEx liver ageing"]
+add("nb26 tests, smallest p, q", f"of {len(ar)} tests none passes FDR (smallest p {ar['p_sample_perm'].min():.3f}, q {ar.loc[ar['p_sample_perm'].idxmin(), 'q_fdr']:.2f})", ("report",))
+add("nb26 liver ageing mean rho", f"all five comparisons (mean ρ {m(lv['rho'].mean(), 2)})", ("report",))
+add("nb26 consistent pathways", f"{len(t('26_alcohol_consistent_pathways.csv'))} of 107 pathways share a sign", ("report",))
+mr = t("27_mr_estimates.csv").set_index(["instrument_set", "method"])
+a, b = "main (p < 5e-8)", "without ADH region"
+add("nb27 main IVW", f"IVW {m(mr.loc[(a, 'IVW (random effects)'), 'beta'], 3)} (p {mr.loc[(a, 'IVW (random effects)'), 'p']:.3f})", ("report",))
+add("nb27 main Egger / WM", f"MR-Egger {m(mr.loc[(a, 'MR-Egger'), 'beta'], 3)} and weighted median {m(mr.loc[(a, 'Weighted median'), 'beta'], 3)}", ("report",))
+add("nb27 without ADH", f"IVW {m(mr.loc[(b, 'IVW (random effects)'), 'beta'], 3)} (p {mr.loc[(b, 'IVW (random effects)'), 'p']:.2f})", ("report",))
+add("nb27 without ADH WM", f"weighted median of +{mr.loc[(b, 'Weighted median'), 'beta']:.3f} (p {mr.loc[(b, 'Weighted median'), 'p']:.2f})", ("report",))
 
 bad = 0
 for desc, text, docs in checks:
