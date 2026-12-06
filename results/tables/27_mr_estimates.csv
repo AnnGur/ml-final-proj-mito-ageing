@@ -1,0 +1,16 @@
+instrument_set,method,n_snps,beta,se,p,Q,Q_p,I2_GX,intercept,intercept_se,intercept_p,ci_low,ci_high
+main (p < 5e-8),IVW (random effects),87,-0.0866,0.0356,0.017,146.7061,0.0,,,,,-0.1563,-0.0168
+main (p < 5e-8),MR-Egger,87,-0.1866,0.0629,0.0039,,,,0.0012,0.0006,0.0592,-0.31,-0.0632
+main (p < 5e-8),Weighted median,87,-0.1643,0.0482,0.0007,,,,,,,-0.2588,-0.0698
+without ADH region,IVW (random effects),85,-0.0488,0.0416,0.2436,141.4982,0.0001,,,,,-0.1304,0.0327
+without ADH region,MR-Egger,85,-0.1557,0.1345,0.2504,,,,0.0009,0.0011,0.4059,-0.4194,0.108
+without ADH region,Weighted median,85,0.0338,0.0563,0.5488,,,,,,,-0.0766,0.1441
+without ADH + MHC,IVW (random effects),84,-0.0527,0.0419,0.2126,140.3345,0.0001,,,,,-0.1349,0.0295
+without ADH + MHC,MR-Egger,84,-0.1524,0.1349,0.2619,,,,0.0009,0.0011,0.4388,-0.4169,0.112
+without ADH + MHC,Weighted median,84,0.0332,0.0557,0.5515,,,,,,,-0.0761,0.1425
+relaxed (p < 5e-7),IVW (random effects),143,-0.0392,0.0323,0.2277,254.3954,0.0,,,,,-0.1026,0.0242
+relaxed (p < 5e-7),MR-Egger,143,-0.1672,0.0618,0.0077,,,,0.0013,0.0005,0.017,-0.2883,-0.046
+relaxed (p < 5e-7),Weighted median,143,-0.1015,0.0424,0.0166,,,,,,,-0.1845,-0.0185
+relaxed (p < 5e-6),IVW (random effects),279,-0.0135,0.0259,0.6034,458.5939,0.0,,,,,-0.0643,0.0373
+relaxed (p < 5e-6),MR-Egger,279,-0.1054,0.0547,0.055,,,,0.0008,0.0004,0.0577,-0.2126,0.0018
+relaxed (p < 5e-6),Weighted median,279,-0.0188,0.038,0.6197,,,,,,,-0.0932,0.0556

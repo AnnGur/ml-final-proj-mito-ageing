@@ -157,6 +157,21 @@ mkdir -p data/raw/external/gse164471
 fetch "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE164nnn/GSE164471/suppl/GSE164471_GESTALT_Muscle_ENSG_counts_annotated.csv.gz" \
       "data/raw/external/gse164471/GSE164471_GESTALT_Muscle_ENSG_counts_annotated.csv.gz"
 
+echo "== Alcohol-related liver disease cohorts, GSE142530 / GSE167308 / GSE28619 (notebook 26) =="
+G=https://ftp.ncbi.nlm.nih.gov/geo
+A=data/raw/external/alcohol
+mkdir -p $A/GSE142530 $A/GSE167308 $A/GSE28619
+fetch "$G/series/GSE142nnn/GSE142530/suppl/GSE142530_Annoted-RNAseq-with-SampleIDs.csv.gz" "$A/GSE142530/counts.csv.gz"
+fetch "$G/series/GSE142nnn/GSE142530/matrix/GSE142530_series_matrix.txt.gz" "$A/GSE142530/series_matrix.txt.gz"
+fetch "$G/series/GSE167nnn/GSE167308/suppl/GSE167308_S19104_rawcount.tsv.gz" "$A/GSE167308/counts.tsv.gz"
+fetch "$G/series/GSE167nnn/GSE167308/matrix/GSE167308_series_matrix.txt.gz" "$A/GSE167308/series_matrix.txt.gz"
+fetch "$G/series/GSE28nnn/GSE28619/matrix/GSE28619_series_matrix.txt.gz" "$A/GSE28619/series_matrix.txt.gz"
+# GPL570 probe annotation (about 80 MB text export)
+fetch "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GPL570&targ=self&form=text&view=data" "$A/GSE28619/GPL570.txt"
+
+echo "== GWAS summary statistics for the alcohol -> mtDNA copy number MR (notebook 27; streams about 670 MB, keeps about 0.6 MB) =="
+.venv/bin/python -I scripts/fetch_mr_data.py
+
 echo
 if (( ${#failed[@]} )); then
   echo "Some GTEx tissues failed: ${failed[*]}"

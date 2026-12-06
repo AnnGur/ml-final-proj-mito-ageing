@@ -149,6 +149,21 @@ def human():
     return {"rows": rows, "rat_cols": rat_cols, "human_cols": human_cols, "agree": agree, "signatures": pts}
 
 
+def alcohol():
+    """Notebooks 26-27: alcohol-related liver disease cohorts and the alcohol -> mtDNA copy number MR; None if not run."""
+    coh, rho, cons, mr = (read("26_alcohol_cohorts.csv"), read("26_alcohol_vs_ageing_exercise.csv"),
+                          read("26_alcohol_consistent_pathways.csv"), read("27_mr_estimates.csv"))
+    if coh is None or rho is None or cons is None or mr is None:
+        return None
+    cons = cons.sort_values("mean_log2fc")
+    return {"cohorts": records(coh[["cohort", "control", "alcoholic_hepatitis", "cirrhosis"]]),
+            "rho": records(rho[["cohort", "disease", "n_case", "n_healthy", "reference", "rho", "p_sample_perm", "q_fdr"]], 3),
+            "n_consistent": int(len(cons)),
+            "down": records(cons.head(8), 2), "up": records(cons.tail(6).iloc[::-1], 2),
+            "mr": records(mr[mr["instrument_set"].isin(["main (p < 5e-8)", "without ADH region", "relaxed (p < 5e-6)"])]
+                          [["instrument_set", "method", "n_snps", "beta", "ci_low", "ci_high", "p"]], 3)}
+
+
 def robustness():
     """Notebooks 03 (ventilator split), 05 (sample-level null), 06 (covariate ladder) and 07 (tuning, external)."""
     need = ["03_age_ventilator_vs_other.csv", "05_sample_permutation.csv", "05_signature_correlation.csv",
@@ -337,7 +352,7 @@ def models():
 def main():
     explorer, game = models()
     data = {"labels": LABEL, "model_tissues": MODEL_TISSUES, "confounding": confounding(), "ageing": ageing(),
-            "exercise": exercise(), "nb02": nb02_results(), "human": human(), "robust": robustness(), "mito_age": mito_age(), "explorer": explorer, "game": game}
+            "exercise": exercise(), "nb02": nb02_results(), "human": human(), "alcohol": alcohol(), "robust": robustness(), "mito_age": mito_age(), "explorer": explorer, "game": game}
     OUT.parent.mkdir(exist_ok=True)
     OUT.write_text("window.MITO_DATA = " + json.dumps(data, separators=(",", ":"), allow_nan=False) + ";\n")
     print(f"wrote {OUT} ({OUT.stat().st_size / 1e6:.2f} MB) | nb02 section: {'yes' if data['nb02'] else 'pending'}")

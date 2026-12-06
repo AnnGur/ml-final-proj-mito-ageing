@@ -214,6 +214,8 @@ Run the notebooks in order:
 | `23_longterm_training_immobilisation` | Two Affymetrix studies put on the RNA-seq scale (per-sample quantile mapping): years of endurance training in young and older adults (GSE9103) and 48 h / 14 days of leg immobilisation (GSE14901); fibre adjustment; pathway signatures |
 | `24_cell_type_deconvolution` | Single-nucleus references (muscle ageing atlas; GSE167186 as a check): seven cell types, calibrated NNLS deconvolution of every bulk dataset, validation on held-out-donor mixtures; every contrast re-tested adjusted for type I share and non-muscle share |
 | `25_specification_curve` | Every combination of 8 mitochondrial models, 3 adjustments (none, fibre score, deconvolution) and the training / inactivity studies; joint permutation test; which choices matter |
+| `26_alcohol_liver_disease` | Three public human liver cohorts (GSE142530, GSE167308, GSE28619): alcohol-related liver disease vs healthy liver at MitoPathway level, compared with the ageing and exercise signatures; sample-label permutation test, FDR |
+| `27_alcohol_mtdna_mr` | Mendelian randomization: alcohol consumption (Evangelou 2019) -> blood mtDNA copy number (Chong 2022). IVW, MR-Egger, weighted median; with and without the ADH region; leave-one-out. Data streamed by `scripts/fetch_mr_data.py` |
 
 Tables go to `results/tables/`, figures to `results/figures/`. Each notebook ends with a
 **Reading the results** section summarising its findings.

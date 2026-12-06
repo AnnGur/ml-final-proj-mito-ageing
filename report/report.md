@@ -43,6 +43,11 @@ leaves the ageing separation in place and the pooled training effect slightly la
 over 72 combinations of model, adjustment and study finds the training effect in 88% of them (joint permutation
 p = 0.001).
 
+**Alcohol (extension, human data only).** Three liver cohorts show a reproducible mitochondrial signature of
+alcohol-related liver disease (liver metabolism down, mtDNA maintenance and cristae up) but no consistent link to
+ageing or exercise (none of 30 tests significant). A Mendelian randomization of alcohol on blood mtDNA copy number
+(IVW −0.087, p 0.017) vanishes without the ADH region (−0.049, p 0.24), so it is not robust.
+
 **Systemic component.** A donor's tissues deviate from their age-expected mitochondrial profile together (ρ ≈ 0.2
 after adjustment for death type, sample quality and batch). Men and women show the same mitochondrial ageing pattern.
 
@@ -61,6 +66,8 @@ All findings are associations in open-access data with age in 10-year brackets.
 8. How precise is one person's estimate? Does it follow sarcopenia and physical function, and does bed rest raise it?
 9. Do years of training and two weeks of immobilisation fit the same picture, do the results survive a cell-type
    adjustment with a single-nucleus reference, and do they depend on the analysis choices?
+10. Extension (human data only): do liver cohorts with alcohol-related disease show a mitochondrial signature that
+    resembles ageing or opposes exercise, and does genetically predicted alcohol intake lower blood mtDNA copy number?
 
 ## 2. Data
 
@@ -146,6 +153,19 @@ deconvolution) and the training or inactivity contrasts is run; effects are stan
 correlated, the joint test is a permutation test: each person's before/after difference has its sign flipped at
 random (group labels shuffled for the cross-sectional study), all specifications are recomputed 1,000 times, and the
 observed number significant in the expected direction is compared with that null.
+
+**Alcohol liver cohorts (notebook 26).** Three public GEO series with a healthy-liver group: GSE142530 (whole liver
+RNA-seq: 11 healthy, 10 severe alcoholic hepatitis, 6 cirrhosis), GSE167308 (microdissected hepatocytes: 5, 7, 7) and
+GSE28619 (Affymetrix: 7 healthy, 15 alcoholic hepatitis). Each disease-vs-healthy contrast is reduced to a MitoPathway
+median log2 difference and compared by Spearman ρ with six reference signatures (GTEx liver and muscle ageing, MetaMEx
+aerobic, resistance and inactivity, rat 8-week training). The null shuffles sample labels, which keeps gene–gene
+correlation; FDR is over all 30 tests.
+
+**Mendelian randomization (notebook 27).** Two-sample MR from public summary statistics: alcohol consumption
+(Evangelou 2019, GCST008757) on blood mtDNA copy number (Chong 2022, GCST90026372, UK Biobank). Instruments are
+variants with p < 5e-8, pruned by 500 kb distance (no LD panel offline), alleles harmonised and palindromic variants
+dropped. Estimators: inverse-variance weighted with random effects, MR-Egger and weighted median; Cochran Q and
+leave-one-out. Sensitivity: removing the ADH region (chr4:99–100.6 Mb) and the MHC, and relaxing the p threshold.
 
 **Calibrated ranges.** Split conformal prediction on the ordinal model's bracket probabilities, nested in the
 donor-grouped CV (a quarter of each training fold calibrates). Four set constructions: uncalibrated, probability
@@ -539,6 +559,29 @@ donor-level mitochondrial state, not only a rate of ageing.
 Per-gene mitochondrial age trends agree between the sexes (ρ 0.76–0.86) as well as two random groups of men of the
 same size agree (0.67–0.85). Sex-specific models never beat the pooled model, and accuracy is similar for both sexes.
 
+### 4.18 Alcohol: liver cohorts and a Mendelian randomization
+**Liver cohorts.** Alcohol-related liver disease changes the mitochondrial pathways in a reproducible way. Pathway
+signatures correlate across cohorts (ρ 0.33–0.85 between alcoholic hepatitis cohorts), and 49 of 107 pathways share a
+sign in all three alcoholic hepatitis cohorts, against about 27 expected by chance. Liver metabolic pathways fall
+(glyoxylate, GABA, ketone, lysine, urea cycle, gluconeogenesis, fatty acid oxidation); mtDNA maintenance, replication,
+MICOS and cristae formation rise. Compared with ageing and exercise, however, nothing is established: of 30 tests none
+passes FDR (smallest p 0.044, q 0.77). The liver-disease signature is negatively correlated with GTEx liver ageing in
+all five comparisons (mean ρ −0.27), so it does not look like faster mitochondrial ageing, and its relation to
+exercise signatures changes sign between cohorts.
+
+![Alcohol liver signature vs ageing and exercise](../results/figures/26_alcohol_vs_ageing_exercise.png)
+
+**Mendelian randomization.** With 87 independent variants (mean F 67, minimum 29), genetically higher alcohol intake is
+associated with lower blood mtDNA copy number: IVW −0.087 (p 0.017), MR-Egger −0.187 and weighted median −0.164. The
+result does not hold up. Removing the ADH gene region leaves IVW −0.049 (p 0.24), MR-Egger −0.156 (p 0.25) and a
+weighted median of +0.034 (p 0.55). Heterogeneity is strong (Cochran Q p < 1e-4), and relaxing the threshold to 5e-6
+moves IVW to −0.014 (p 0.60). The estimate is therefore not robust evidence of a causal effect.
+
+![Mendelian randomization](../results/figures/27_mr_scatter_funnel.png)
+
+Whether exercise reduces alcohol harm cannot be tested here: no open human mitochondrial dataset has both exposures.
+That question rests on epidemiology (for example Perreault 2016; Powell 2020 in UK Biobank).
+
 ## 5. Discussion
 
 **What the data support.**
@@ -599,6 +642,9 @@ same size agree (0.67–0.85). Sex-specific models never beat the pooled model, 
   - rat vs human, young rats vs ageing humans;
   - gastrocnemius vs vastus lateralis;
   - rank-level comparison of pathway medians.
+- **Alcohol extension:** the liver cohorts compare disease with health, not drinking with abstaining, with 5–15
+  samples per group. The MR uses distance pruning instead of LD clumping, the outcome (UK Biobank) overlaps the
+  exposure GWAS, and the estimate depends on the ADH region.
 - **Analysis history:** many analyses were added after seeing earlier results. They are reported with the robustness
   checks that followed, and a specification curve (section 4.15) shows the training and inactivity results do not
   hinge on any one choice; still, effect sizes from later notebooks should be read as exploratory.
@@ -618,12 +664,15 @@ same size agree (0.67–0.85). Sex-specific models never beat the pooled model, 
    the age gap closed; two weeks of immobilisation open about a third of it. The training shift is not a change in
    fibre-type mix or cell composition (−29% after fibre adjustment, −37% after deconvolution); part of the short-term
    inactivity effect is.
-4. The estimate is for ranking people within a cohort and following change within a person. Calibrated individual
+4. In human liver, alcohol-related disease has a reproducible mitochondrial pathway signature but no consistent link to
+   ageing or exercise (none of 30 tests significant), and a Mendelian randomization of alcohol on blood mtDNA copy
+   number is not robust once the ADH region is removed.
+5. The estimate is for ranking people within a cohort and following change within a person. Calibrated individual
    ranges are wide and do not survive a change of laboratory, and it is not a reliable marker of sarcopenia.
 
 ## 8. Reproducibility
 
-`bash scripts/download_data.sh`, then `bash scripts/run_all.sh` re-runs the unit tests, notebooks 01–25 (with the
+`bash scripts/download_data.sh`, then `bash scripts/run_all.sh` re-runs the unit tests, notebooks 01–27 (with the
 GSE97084 DESeq2 step) and the web page data, in about 3.5 hours. Each notebook ends with a "Reading the results"
 section. All numbers in this report come from `results/tables/`; `scripts/check_numbers.py` checks the key
 quoted numbers against those tables.
@@ -656,6 +705,10 @@ quoted numbers against those tables.
 - Lanza I.R. et al. Endurance exercise as a countermeasure for aging. *Diabetes* 2008 (GSE9103).
 - Abadi A. et al. Limb immobilization induces a coordinate down-regulation of mitochondrial and other metabolic
   pathways in men and women. *PLoS One* 2009 (GSE14901).
+- Evangelou E. et al. 2019. GWAS of alcohol consumption (GWAS Catalog GCST008757).
+- Chong M. et al. 2022. GWAS of blood mitochondrial DNA copy number, UK Biobank (GWAS Catalog GCST90026372).
+- Perreault K. et al. 2016; Powell et al. 2020 (UK Biobank): physical activity and alcohol-related outcomes. Cited as
+  background; not re-checked against the sources for this report.
 - Simonsohn U., Simmons J.P., Nelson L.D. Specification curve analysis. *Nature Human Behaviour* 2020.
 - Angelopoulos A.N., Bates S. Conformal prediction: a gentle introduction. *Foundations and Trends in Machine
   Learning* 2023.

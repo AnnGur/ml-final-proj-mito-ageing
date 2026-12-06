@@ -434,6 +434,32 @@ footer { font-size: var(--step--1); color: var(--muted); border-top: 1px solid v
     <details class="table-view"><summary>All models tried (mitochondrial genes, error in years)</summary><div class="scroll-x" id="table-ma"></div></details>
   </section>
 
+  <section class="stack-lg" id="alcohol" hidden>
+    <div class="stack col">
+      <span class="eyebrow">Extension: alcohol</span>
+      <h2>Does alcohol damage mitochondria like ageing does?</h2>
+      <p>Human data only. First, three public liver studies compare alcohol-related liver disease with healthy liver, reduced to the same MitoCarta pathway scores. Second, a Mendelian randomization asks whether genetically higher alcohol intake lowers mitochondrial DNA copy number in blood. Neither gives a firm answer.</p>
+    </div>
+    <div class="ex-grid">
+      <div class="stack">
+        <h3>Liver disease signature vs ageing and exercise</h3>
+        <p class="note" id="alc-rho-note"></p>
+        <div class="scroll-x" id="table-alc-rho"></div>
+      </div>
+      <div class="stack">
+        <h3>Pathways that move the same way in all three cohorts</h3>
+        <p class="note" id="alc-path-note"></p>
+        <div class="scroll-x" id="table-alc-path"></div>
+      </div>
+    </div>
+    <div class="stack">
+      <h3>Genetically predicted alcohol intake and blood mtDNA copy number</h3>
+      <p class="note" id="alc-mr-note"></p>
+      <div class="chart scroll-x" id="chart-alc-mr"></div>
+    </div>
+    <p class="caveat">The liver studies compare disease with health, not drinking with abstaining, and have 5–15 samples per group. The MR uses distance pruning instead of LD clumping, and the outcome comes from UK Biobank, which overlaps the alcohol GWAS. Exercise reducing alcohol harm has no open human mitochondrial dataset, so it is not tested here.</p>
+  </section>
+
   <section class="stack-lg">
     <div class="stack col"><span class="eyebrow">Read with care</span><h2>Limits of the data</h2></div>
     <div class="limits">
@@ -444,6 +470,7 @@ footer { font-size: var(--step--1); color: var(--muted); border-top: 1px solid v
       <div><b>Not an individual age clock</b><p class="note">Calibrated 90% ranges for one person span about 3.5 of 6 age brackets, and they fail in other laboratories. Mitochondrial age is for ranking people within a study and following change within a person.</p></div>
       <div><b>Small clinical cohorts</b><p class="note">Bed-rest groups have 6–19 people; sarcopenia cohorts have 4–24 sarcopenic men each, all men.</p></div>
       <div><b>No calorie restriction</b><p class="note">CALERIE's public release has only per-gene summaries pooled over both trial arms. Per-person data needs an application to the NIA Aging Research Biobank.</p></div>
+      <div><b>Alcohol extension</b><p class="note">Liver cohorts show disease, not drinking, with 5–15 samples per group. The Mendelian randomization estimate depends on the ADH gene region and shows strong heterogeneity.</p></div>
       <div><b>Associations</b><p class="note">Nothing here is a causal effect. Nested and overlapping pathways share credit.</p></div>
       <div><b>Pathways move together</b><p class="note">Mitochondrial genes rise and fall as one programme, so pathway-level correlations mostly reflect that shared axis, not separate pathways.</p></div>
     </div>
@@ -1521,6 +1548,43 @@ const xs = { tissue: "muscle_skeletal", week: "8w", data: "standard" };
   const MN = { median_baseline: "Guess the median", ordinal_logistic: "Ordinal logistic", ridge: "Ridge", elastic_net: "Elastic net", svr_rbf: "RBF support vectors", hist_gbm: "Gradient boosting" };
   const mm = A.mito_models, order = ["ordinal_logistic", "ridge", "elastic_net", "svr_rbf", "hist_gbm", "median_baseline"].filter((k) => mm.models.includes(k));
   $("#table-ma").innerHTML = table([{ h: "Model", f: (k) => MN[k] || k }, ...mm.tissues.map((t, j) => ({ h: short(t), num: true, f: (k) => f2(mm.mae[mm.models.indexOf(k)][j]) }))], order);
+})();
+
+// ------------------------------------------------------------------ alcohol extension (notebooks 26-27)
+(function alcohol() {
+  const A = D.alcohol; if (!A) return;
+  $("#alcohol").hidden = false;
+  const nm = (s) => s.replace(/_/g, " ");
+  const test = A.rho, nSig = test.filter((r) => r.q_fdr < 0.05).length;
+  const liver = test.filter((r) => r.reference === "GTEx liver ageing");
+  $("#alc-rho-note").textContent = `${test.length} comparisons (3 cohorts, alcoholic hepatitis and cirrhosis, six reference signatures); ${nSig} pass FDR 0.05. Liver disease is negatively correlated with liver ageing in ${liver.filter((r) => r.rho < 0).length} of ${liver.length} cohorts (mean ρ ${signed(liver.reduce((a, r) => a + r.rho, 0) / liver.length)}), so it does not look like faster mitochondrial ageing.`;
+  $("#table-alc-rho").innerHTML = table([{ h: "Cohort", f: (r) => r.cohort + " " + (r.disease === "cirrhosis" ? "cirrhosis" : "AH") }, { h: "Compared with", f: (r) => r.reference },
+    { h: "ρ", num: 1, f: (r) => signed(r.rho) }, { h: "p", num: 1, f: (r) => f2(r.p_sample_perm) }, { h: "FDR", num: 1, f: (r) => f2(r.q_fdr) }], test.filter((r) => r.disease === "alcoholic_hepatitis"));
+  $("#alc-path-note").textContent = `${A.n_consistent} pathways share a direction in all three alcoholic hepatitis cohorts (log2 fold change vs healthy liver; about 27 of 107 expected by chance). Strongest down: liver metabolism. Up: mtDNA maintenance and cristae.`;
+  $("#table-alc-path").innerHTML = table([{ h: "Pathway", f: (r) => nm(r.pathway) }, { h: "Mean log2FC", num: 1, f: (r) => signed(r.mean_log2fc) }], [...A.down, ...A.up]);
+
+  const rows = A.mr.filter((r) => r.method !== "MR-Egger" || true), sets = [...new Set(rows.map((r) => r.instrument_set))];
+  const MCOL = { "IVW (random effects)": "var(--accent)", "MR-Egger": "var(--muted)", "Weighted median": "var(--ink-2)" };
+  const W = 760, rowH = 24, left = 250, right = 30, top = 26, ext = 0.4, H = top + rows.length * rowH + sets.length * 14 + 10;
+  const x = (v) => left + ((Math.max(-ext, Math.min(ext, v)) + ext) / (2 * ext)) * (W - left - right);
+  const svg = svgRoot(W, H, "Mendelian randomization estimates of alcohol on mtDNA copy number");
+  [-0.4, -0.2, 0, 0.2, 0.4].forEach((v) => { S("line", { x1: x(v), x2: x(v), y1: 16, y2: H, stroke: v ? "var(--grid, #ddd)" : "var(--axis)" }, svg); T(svg, x(v), 11, signed(v, 1), { "text-anchor": "middle", class: "t-muted t-mono", "font-size": 10 }); });
+  let y = top;
+  sets.forEach((s) => {
+    T(svg, 0, y + 10, s.toUpperCase(), { class: "t-muted t-mono", "font-size": 10, "letter-spacing": "0.05em" }); y += 14;
+    rows.filter((r) => r.instrument_set === s).forEach((r) => {
+      const cy = y + rowH / 2;
+      T(svg, 12, cy + 4, `${r.method} · ${r.n_snps} SNPs`, { class: "t-ink", "font-size": 11.5 });
+      S("line", { x1: x(r.ci_low), x2: x(r.ci_high), y1: cy, y2: cy, stroke: MCOL[r.method], "stroke-width": 2 }, svg);
+      const dot = S("circle", { cx: x(r.beta), cy, r: 4.5, fill: MCOL[r.method], tabindex: 0 }, svg);
+      hover(dot, `<b>${s}</b><br>${r.method}<br>β ${signed(r.beta, 3)} (${signed(r.ci_low, 3)} to ${signed(r.ci_high, 3)}), p = ${r.p < 0.001 ? "<0.001" : r.p.toFixed(3)}`);
+      y += rowH;
+    });
+  });
+  $("#chart-alc-mr").appendChild(svg);
+  const m = (s, k) => A.mr.find((r) => r.instrument_set === s && r.method === k);
+  const a = m("main (p < 5e-8)", "IVW (random effects)"), b = m("without ADH region", "IVW (random effects)"), c = m("without ADH region", "Weighted median");
+  $("#alc-mr-note").textContent = `Effect on mtDNA copy number (SD units) per SD of alcohol intake. With all 87 genome-wide-significant variants, IVW gives ${signed(a.beta, 3)} (p = ${a.p.toFixed(3)}). Without the ADH gene cluster it shrinks to ${signed(b.beta, 3)} (p = ${b.p.toFixed(2)}) and the weighted median turns to ${signed(c.beta, 3)}. The result depends on one region, so it is not robust.`;
 })();
 
 })();
