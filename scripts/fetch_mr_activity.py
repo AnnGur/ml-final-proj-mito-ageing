@@ -66,6 +66,8 @@ def filter_exposure(raw: Path, gz: bool, cols: tuple, dest: Path) -> tuple[set, 
 
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
+    if (OUT / "FETCH_DONE.txt").exists():
+        print("already fetched:\n" + (OUT / "FETCH_DONE.txt").read_text().strip()); return
     tmp = OUT / "_download"; tmp.mkdir(exist_ok=True)
     all_keys, log = {}, []
     for name, (url, gz, cols) in EXPOSURES.items():
