@@ -153,6 +153,19 @@ add("nb27 main Egger / WM", f"MR-Egger {m(mr.loc[(a, 'MR-Egger'), 'beta'], 3)} a
 add("nb27 without ADH", f"IVW {m(mr.loc[(b, 'IVW (random effects)'), 'beta'], 3)} (p {mr.loc[(b, 'IVW (random effects)'), 'p']:.2f})", ("report",))
 add("nb27 without ADH WM", f"weighted median of +{mr.loc[(b, 'Weighted median'), 'beta']:.3f} (p {mr.loc[(b, 'Weighted median'), 'p']:.2f})", ("report",))
 
+# notebook 28: physical activity -> mtDNA copy number (IVW, genome-wide significant instruments, per SD)
+pa = t("28_mr_activity_estimates.csv")
+pa = pa[(pa["threshold"] == "p < 5e-8") & pa["method"].str.startswith("IVW")].set_index("exposure")
+inst28 = t("28_mr_activity_instruments.csv").query("threshold == 'p < 5e-8'").set_index("exposure")
+for ex, label in [("accelerometer", "Accelerometer, average acceleration"), ("mvpa", "Leisure-time MVPA, self-reported"),
+                  ("screen_time", "Leisure screen time, self-reported")]:
+    r = pa.loc[ex]
+    est = f"+{r['beta_per_SD']:.3f}" if r["beta_per_SD"] >= 0 else m(r["beta_per_SD"], 3)
+    lo, hi = m(r["ci_low_per_SD"], 3), f"+{r['ci_high_per_SD']:.3f}"
+    add(f"nb28 {ex} row", f"| {label} | {inst28.loc[ex, 'n_variants']} | {inst28.loc[ex, 'mean_F']:.0f} | {est} ({lo} to {hi}) | {r['p']:.2f} |", ("report",))
+acc = pa.loc["accelerometer"]
+add("nb28 README accelerometer", f"+{acc['beta_per_SD']:.3f}\n  (95% CI {m(acc['ci_low_per_SD'], 3)} to +{acc['ci_high_per_SD']:.3f})", ("README",))
+
 bad = 0
 for desc, text, docs in checks:
     norm = re.sub(r"\s+", " ", text)

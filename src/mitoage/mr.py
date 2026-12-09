@@ -18,13 +18,14 @@ ADH_REGION = ("4", 99_000_000, 100_600_000)
 MHC_REGION = ("6", 25_000_000, 34_000_000)
 
 
-def load_pairs() -> pd.DataFrame:
+def load_pairs(directory=None) -> pd.DataFrame:
     """Exposure candidates joined to the outcome at the same chr:pos, alleles harmonised to the exposure effect allele.
 
     Drops variants whose alleles do not match as the same pair, and strand-ambiguous (A/T, C/G) variants.
     """
-    e = pd.read_csv(MR_DIR / "exposure_candidates.tsv.gz", sep="\t", dtype={"chr": str})
-    o = pd.read_csv(MR_DIR / "outcome_at_candidates.tsv.gz", sep="\t")
+    d0 = MR_DIR if directory is None else directory
+    e = pd.read_csv(d0 / "exposure_candidates.tsv.gz", sep="\t", dtype={"chr": str})
+    o = pd.read_csv(d0 / "outcome_at_candidates.tsv.gz", sep="\t")
     o = o.drop_duplicates("key", keep=False)                      # ambiguous positions with several outcome rows
     d = e.merge(o, on="key", suffixes=("_x", "_y"))
     d = d.rename(columns={"beta_x": "bx", "se_x": "sx", "p_x": "px", "beta_y": "by", "se_y": "sy", "p_y": "py"})

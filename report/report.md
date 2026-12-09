@@ -46,7 +46,9 @@ p = 0.001).
 **Alcohol (extension, human data only).** Three liver cohorts show a reproducible mitochondrial signature of
 alcohol-related liver disease (liver metabolism down, mtDNA maintenance and cristae up) but no consistent link to
 ageing or exercise (none of 30 tests significant). A Mendelian randomization of alcohol on blood mtDNA copy number
-(IVW −0.087, p 0.017) vanishes without the ADH region (−0.049, p 0.24), so it is not robust.
+(IVW −0.087, p 0.017) vanishes without the ADH region (−0.049, p 0.24), so it is not robust. The same design with
+physical activity as the exposure finds no effect on blood mtDNA copy number (accelerometer +0.014 per SD, 95% CI
+−0.052 to +0.080).
 
 **Systemic component.** A donor's tissues deviate from their age-expected mitochondrial profile together (ρ ≈ 0.2
 after adjustment for death type, sample quality and batch). Men and women show the same mitochondrial ageing pattern.
@@ -68,6 +70,7 @@ All findings are associations in open-access data with age in 10-year brackets.
    adjustment with a single-nucleus reference, and do they depend on the analysis choices?
 10. Extension (human data only): do liver cohorts with alcohol-related disease show a mitochondrial signature that
     resembles ageing or opposes exercise, and does genetically predicted alcohol intake lower blood mtDNA copy number?
+11. Does genetically predicted physical activity (a randomisation-like human test) change blood mtDNA copy number?
 
 ## 2. Data
 
@@ -166,6 +169,13 @@ correlation; FDR is over all 30 tests.
 variants with p < 5e-8, pruned by 500 kb distance (no LD panel offline), alleles harmonised and palindromic variants
 dropped. Estimators: inverse-variance weighted with random effects, MR-Egger and weighted median; Cochran Q and
 leave-one-out. Sensitivity: removing the ADH region (chr4:99–100.6 Mb) and the MHC, and relaxing the p threshold.
+
+**Mendelian randomization of physical activity (notebook 28).** Same pipeline and outcome as notebook 27, with three
+exposures: accelerometer-measured average acceleration (Klimentidis 2018, GCST006099, N 91,084), self-reported
+leisure-time moderate-to-vigorous activity and leisure screen time (Wang 2022, GCST90104341 and GCST90104339, N
+608,595 and 526,725). Instruments at p < 5e-8, 5e-7 and 5e-6; estimates also per SD of the exposure, with the SD
+implied by the variants; sensitivity without the 17q21 inversion, where distance pruning cannot make variants
+independent.
 
 **Calibrated ranges.** Split conformal prediction on the ordinal model's bracket probabilities, nested in the
 donor-grouped CV (a quarter of each training fold calibrates). Four set constructions: uncalibrated, probability
@@ -582,6 +592,29 @@ moves IVW to −0.014 (p 0.60). The estimate is therefore not robust evidence of
 Whether exercise reduces alcohol harm cannot be tested here: no open human mitochondrial dataset has both exposures.
 That question rests on epidemiology (for example Perreault 2016; Powell 2020 in UK Biobank).
 
+### 4.19 Physical activity and blood mtDNA copy number: a Mendelian randomization
+No human training study here had a randomised untrained control group. Mendelian randomization is the closest open
+substitute: variants that make people more or less active are assigned at conception. With the notebook 27 pipeline:
+
+| Exposure (genome-wide significant instruments) | Variants | Mean F | IVW per SD of exposure (95% CI) | p |
+|---|---|---|---|---|
+| Accelerometer, average acceleration | 10 | 34 | +0.014 (−0.052 to +0.080) | 0.68 |
+| Leisure-time MVPA, self-reported | 17 | 39 | +0.025 (−0.078 to +0.127) | 0.65 |
+| Leisure screen time, self-reported | 136 | 39 | +0.003 (−0.030 to +0.036) | 0.86 |
+
+- The null holds with weaker instruments (p < 5e-6: 72, 164 and 503 variants; accelerometer +0.015, p = 0.18), with
+  MR-Egger and the weighted median (one nominal estimate among 27), in leave-one-out (no p below 0.24) and without
+  the 17q21 inversion (accelerometer −0.048, p = 0.17).
+- Under the MR assumptions, one SD more device-measured activity raises blood mtDNA copy number by at most about
+  0.04–0.08 SD.
+- This is not in conflict with the muscle results: training changed the *composition* of the muscle mitochondrial
+  programme, not its amount (section 4.8), and mtDNA copy number in blood is an amount measure in another tissue.
+
+All exposures and the outcome share UK Biobank participants, self-reported activity carries education and personality
+pleiotropy, and instruments are pruned by distance, not LD.
+
+![Mendelian randomization: physical activity and mtDNA copy number](../results/figures/28_mr_activity.png)
+
 ## 5. Discussion
 
 **What the data support.**
@@ -671,13 +704,14 @@ That question rests on epidemiology (for example Perreault 2016; Powell 2020 in 
    inactivity effect is.
 4. In human liver, alcohol-related disease has a reproducible mitochondrial pathway signature but no consistent link to
    ageing or exercise (none of 30 tests significant), and a Mendelian randomization of alcohol on blood mtDNA copy
-   number is not robust once the ADH region is removed.
+   number is not robust once the ADH region is removed. Genetically predicted physical activity has no detectable
+   effect on blood mtDNA copy number.
 5. The estimate is for ranking people within a cohort and following change within a person. Calibrated individual
    ranges are wide and do not survive a change of laboratory, and it is not a reliable marker of sarcopenia.
 
 ## 8. Reproducibility
 
-`bash scripts/download_data.sh`, then `bash scripts/run_all.sh` re-runs the unit tests, notebooks 01–27 (with the
+`bash scripts/download_data.sh`, then `bash scripts/run_all.sh` re-runs the unit tests, notebooks 01–28 (with the
 GSE97084 DESeq2 step) and the web page data, in about 3.5 hours. Each notebook ends with a "Reading the results"
 section. All numbers in this report come from `results/tables/`; `scripts/check_numbers.py` checks the key
 quoted numbers against those tables.
@@ -712,6 +746,10 @@ quoted numbers against those tables.
   pathways in men and women. *PLoS One* 2009 (GSE14901).
 - Evangelou E. et al. 2019. GWAS of alcohol consumption (GWAS Catalog GCST008757).
 - Chong M. et al. 2022. GWAS of blood mitochondrial DNA copy number, UK Biobank (GWAS Catalog GCST90026372).
+- Klimentidis Y.C. et al. Genome-wide association study of habitual physical activity in over 377,000 UK Biobank
+  participants. *International Journal of Obesity* 2018 (GCST006099).
+- Wang Z. et al. Genome-wide association analyses of physical activity and sedentary behavior. *Nature Genetics* 2022
+  (GCST90104341, GCST90104339).
 - Perreault K. et al. 2016; Powell et al. 2020 (UK Biobank): physical activity and alcohol-related outcomes. Cited as
   background; not re-checked against the sources for this report.
 - Simonsohn U., Simmons J.P., Nelson L.D. Specification curve analysis. *Nature Human Behaviour* 2020.

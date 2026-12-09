@@ -172,6 +172,9 @@ fetch "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GPL570&targ=self&form=
 echo "== GWAS summary statistics for the alcohol -> mtDNA copy number MR (notebook 27; streams about 670 MB, keeps about 0.6 MB) =="
 .venv/bin/python -I scripts/fetch_mr_data.py
 
+echo "== GWAS summary statistics for the physical activity -> mtDNA copy number MR (notebook 28; streams about 3 GB, keeps about 2 MB) =="
+.venv/bin/python -I scripts/fetch_mr_activity.py
+
 echo
 if (( ${#failed[@]} )); then
   echo "Some GTEx tissues failed: ${failed[*]}"

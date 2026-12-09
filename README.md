@@ -118,6 +118,11 @@ Final project, KSE · Machine Learning for Bioinformatics.
   of 8 mitochondrial models × 3 adjustments × 3 training studies: 88% of 72 training analyses point younger, 61% are
   significant, 1% significant the other way (joint permutation p = 0.001). Inactivity: 79% of 96 point older
   (p = 0.001). Only the pathway-averaged models are weak.
+- **Lifelong activity and blood mtDNA copy number (notebook 28).** A Mendelian randomization, the closest open
+  human design to a randomised exercise trial, finds no effect: per SD of accelerometer-measured activity +0.014
+  (95% CI −0.052 to +0.080), of self-reported leisure-time activity +0.025, of screen time +0.003 (all p ≥ 0.65).
+  This concerns the *amount* of mitochondrial DNA in blood; the training effect in muscle was in the programme's
+  composition, not its amount.
 
 All results are associations in open-access data with age in 10-year brackets; see Limitations.
 
@@ -218,6 +223,7 @@ Run the notebooks in order:
 | `25_specification_curve` | Every combination of 8 mitochondrial models, 3 adjustments (none, fibre score, deconvolution) and the training / inactivity studies; joint permutation test; which choices matter |
 | `26_alcohol_liver_disease` | Three public human liver cohorts (GSE142530, GSE167308, GSE28619): alcohol-related liver disease vs healthy liver at MitoPathway level, compared with the ageing and exercise signatures; sample-label permutation test, FDR |
 | `27_alcohol_mtdna_mr` | Mendelian randomization: alcohol consumption (Evangelou 2019) -> blood mtDNA copy number (Chong 2022). IVW, MR-Egger, weighted median; with and without the ADH region; leave-one-out. Data streamed by `scripts/fetch_mr_data.py` |
+| `28_activity_mtdna_mr` | Mendelian randomization: physical activity (accelerometer, Klimentidis 2018; self-reported MVPA and leisure screen time, Wang 2022) -> blood mtDNA copy number (Chong 2022). Three instrument thresholds, IVW, MR-Egger, weighted median, leave-one-out, 17q21 sensitivity. Data streamed by `scripts/fetch_mr_activity.py` |
 
 Tables go to `results/tables/`, figures to `results/figures/`. Each notebook ends with a
 **Reading the results** section summarising its findings.
@@ -232,7 +238,7 @@ or a shorter `MODELS` list in its settings cell.
 ## Re-run everything, and tests
 
 ```bash
-bash scripts/run_all.sh            # unit tests, notebooks 01-25 (+ DESeq2 step), web data, number check; about 3.5 hours
+bash scripts/run_all.sh            # unit tests, notebooks 01-28 (+ DESeq2 step), web data, number check; about 3.5 hours
 FROM=09 bash scripts/run_all.sh    # resume from a later notebook
 uv run pytest -q tests              # unit tests only (seconds, no data needed)
 ```
