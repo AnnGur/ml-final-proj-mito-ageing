@@ -607,8 +607,10 @@ That question rests on epidemiology (for example Perreault 2016; Powell 2020 in 
 - Mitochondrial age as a sarcopenia or physical-function marker: one of four cohorts shows a clear difference, and it
   does not beat age at recognising sarcopenia.
 - Heart and lung conclusions: heart has no reliable signal, and lung's signal is specific to ventilator donors.
-- Strong causal claims in humans: neither human training study had an untrained control group; the controlled
-  evidence comes from young rats. "Younger" describes the muscle's mitochondrial programme, not the person.
+- Strong causal claims in humans: no human training study had a randomised untrained control group. The controlled
+  evidence comes from rats (trained vs sedentary), from a small randomised bed-rest study (exercise vs none during
+  bed rest, 13 people), and from a non-randomised comparison of trained and sedentary older adults. "Younger"
+  describes the muscle's mitochondrial programme, not the person.
 
 **Methodological lessons.**
 - In GTEx, any age model must be judged against covariates, especially death type.
@@ -628,8 +630,11 @@ That question rests on epidemiology (for example Perreault 2016; Powell 2020 in 
   - compressed (about 0.3 estimated years per true year);
   - its absolute level shifts between labs;
   - the GTEx pattern only partly matches living muscle.
-- **Training effect:** two human studies (7–11 and 23–24 people per arm), neither with an untrained control group.
-  The controlled evidence comes from young rats scored with a human model (5 per sex per group, ortholog-mapped).
+- **Training effect:** two human before/after studies (7–11 and 23–24 people per arm); no human *training* study had
+  a randomised untrained control group. The controlled evidence comes from rats (trained vs sedentary, 5 per sex per
+  group, scored with a human model through orthologs), from a small randomised bed-rest study (exercise vs none
+  during bed rest, 13 people), and from a non-randomised comparison of trained and sedentary older adults (about 10
+  per group).
 - **Cell types** are estimated from a nuclear reference of intercostal, not leg, muscle (13 donors), calibrated per
   dataset: the shares rank samples within a dataset but are not absolute proportions.
 - **Arrays and long-term training:** GSE9103 is cross-sectional (about 10 people per group) and, like GSE14901,

@@ -57,7 +57,7 @@ Final project, KSE · Machine Learning for Bioinformatics.
 - It transfers best between living cohorts: living muscle shares a mitochondrial ageing pattern that post-mortem
   GTEx only partly matches.
 - **12 weeks of training moved older adults' mitochondrial age 32–37% of the way to young adults'** (two independent
-  models, p < 0.001; no untrained control group). The whole-transcriptome classifier did not move. The shift is in
+  models, p < 0.001; no untrained control group in that study). The whole-transcriptome classifier did not move. The shift is in
   the *composition* of the mitochondrial programme, not just more mitochondria: models blind to total mitochondrial
   amount still show −23% to −47% (notebook 15). **It replicates** in an independent trial (MASTERS, resistance
   training, placebo arm: −25% to −31%, FDR ≤ 0.002, notebook 16). With metformin the drop is somewhat smaller (not
@@ -72,7 +72,9 @@ Final project, KSE · Machine Learning for Bioinformatics.
   (ρ −0.68 and +0.67 across pathways, permutation p = 0.04 and 0.003), although no single pathway stands out.
 - **Rats with a sedentary control group** (MoTrPAC per-animal data): the human living-muscle model scores trained rats
   as younger than sedentary controls in both leg muscles (vastus lateralis d −0.83, FDR 0.008; 8 weeks d −1.0 to −1.3).
-  This is the project's only test against an untrained control (notebook 18).
+  This is the project's only training study with a randomised sedentary control (notebook 18). The closest human
+  evidence: a small randomised bed-rest study, exercise vs none during bed rest (notebook 21), and a non-randomised
+  comparison of trained and sedentary older adults (notebook 23).
 - A person's tissues share their mitochondrial age gap (ρ about 0.2 after adjusting for death type, sample quality
   and batch; one shared factor carries 37.5% of the variance vs 23% by chance).
 - Men and women show the same mitochondrial ageing pattern.
@@ -349,8 +351,10 @@ Aging Research Biobank, including IRB approval.
   human training arms n = 7-24; bed-rest groups n = 6-19; sarcopenia cohorts have 4-24 cases.
 - Mitochondrial age is compressed towards the middle (about 0.3 estimated years per true year); its absolute level
   shifts between labs, and GTEx's mitochondrial ageing pattern only partly matches living muscle (notebook 10).
-- The human training effect comes from two studies (GSE97084, MASTERS), neither with an untrained control group;
-  the controlled evidence comes from young rats scored with a human model (notebook 18);
+- The human training effect comes from two before/after studies (GSE97084, MASTERS); no human *training* study had
+  a randomised untrained control group. The controlled evidence comes from rats (trained vs sedentary, scored with a
+  human model; notebook 18), from a small randomised bed-rest study (exercise vs none during bed rest, 13 people;
+  notebook 21), and from a non-randomised comparison of trained and sedentary older adults (GSE9103; notebook 23);
   "younger" describes the muscle's mitochondrial programme, not the person.
 - The shared mitochondrial age gap across tissues may be a donor-level mitochondrial state (fitness, body composition,
   agonal duration) rather than a rate of ageing; open-access GTEx cannot separate them.
