@@ -460,6 +460,20 @@ footer { font-size: var(--step--1); color: var(--muted); border-top: 1px solid v
     <p class="caveat">The liver studies compare disease with health, not drinking with abstaining, and have 5–15 samples per group. The MR uses distance pruning instead of LD clumping, and the outcome comes from UK Biobank, which overlaps the alcohol GWAS. Exercise reducing alcohol harm has no open human mitochondrial dataset, so it is not tested here.</p>
   </section>
 
+  <section class="stack-lg" id="activitymr" hidden>
+    <div class="stack col">
+      <span class="eyebrow">Extension: a genetic test of activity</span>
+      <h2>Do people with genes for being active carry more mitochondrial DNA?</h2>
+      <p>No human training study here had a randomised untrained group. Mendelian randomization is the closest open substitute: genetic variants that make people more or less active are assigned at conception, so comparing people by those variants works like a lifelong randomised experiment. Three activity measures, each against mitochondrial DNA copy number in blood.</p>
+    </div>
+    <div class="stack">
+      <h3>Physical activity and screen time → blood mtDNA copy number</h3>
+      <p class="note" id="amr-note"></p>
+      <div class="chart scroll-x" id="chart-amr"></div>
+    </div>
+    <p class="caveat">All activity studies and the outcome share UK Biobank participants; self-reported activity also reflects education and personality; variants are pruned by distance, not linkage; and the outcome is blood, not muscle. Training changed the composition of the muscle mitochondrial programme, not its amount, so a null on blood copy number does not contradict the muscle results.</p>
+  </section>
+
   <section class="stack-lg">
     <div class="stack col"><span class="eyebrow">Read with care</span><h2>Limits of the data</h2></div>
     <div class="limits">
@@ -1548,6 +1562,37 @@ const xs = { tissue: "muscle_skeletal", week: "8w", data: "standard" };
   const MN = { median_baseline: "Guess the median", ordinal_logistic: "Ordinal logistic", ridge: "Ridge", elastic_net: "Elastic net", svr_rbf: "RBF support vectors", hist_gbm: "Gradient boosting" };
   const mm = A.mito_models, order = ["ordinal_logistic", "ridge", "elastic_net", "svr_rbf", "hist_gbm", "median_baseline"].filter((k) => mm.models.includes(k));
   $("#table-ma").innerHTML = table([{ h: "Model", f: (k) => MN[k] || k }, ...mm.tissues.map((t, j) => ({ h: short(t), num: true, f: (k) => f2(mm.mae[mm.models.indexOf(k)][j]) }))], order);
+})();
+
+// ------------------------------------------------------------------ activity MR (notebook 28)
+(function activityMR() {
+  const A = D.activity_mr; if (!A) return;
+  $("#activitymr").hidden = false;
+  const NAME = { accelerometer: "Accelerometer (measured)", mvpa: "Leisure-time MVPA (self-report)", screen_time: "Screen time (self-report)" };
+  const MCOL = { "IVW (random effects)": "var(--accent)", "MR-Egger": "var(--muted)", "Weighted median": "var(--ink-2)" };
+  const groups = [...new Set(A.estimates.map((r) => r.exposure + "|" + r.threshold))];
+  const W = 760, rowH = 22, left = 250, right = 30, top = 26, ext = 0.3;
+  const H = top + A.estimates.length * rowH + groups.length * 16 + 10;
+  const x = (v) => left + ((Math.max(-ext, Math.min(ext, v)) + ext) / (2 * ext)) * (W - left - right);
+  const svg = svgRoot(W, H, "Mendelian randomization estimates of physical activity and screen time on mtDNA copy number");
+  [-0.3, -0.15, 0, 0.15, 0.3].forEach((v) => { S("line", { x1: x(v), x2: x(v), y1: 16, y2: H, stroke: v ? "var(--grid, #ddd)" : "var(--axis)" }, svg); T(svg, x(v), 11, signed(v, 2), { "text-anchor": "middle", class: "t-muted t-mono", "font-size": 10 }); });
+  let y = top;
+  groups.forEach((g) => {
+    const [e, thr] = g.split("|");
+    T(svg, 0, y + 11, `${NAME[e]} · ${thr}`.toUpperCase(), { class: "t-muted t-mono", "font-size": 10, "letter-spacing": "0.04em" }); y += 16;
+    A.estimates.filter((r) => r.exposure === e && r.threshold === thr).forEach((r) => {
+      const cy = y + rowH / 2;
+      T(svg, 12, cy + 4, `${r.method} · ${r.n_snps} variants`, { class: "t-ink", "font-size": 11.5 });
+      S("line", { x1: x(r.ci_low_per_SD), x2: x(r.ci_high_per_SD), y1: cy, y2: cy, stroke: MCOL[r.method], "stroke-width": 2 }, svg);
+      const dot = S("circle", { cx: x(r.beta_per_SD), cy, r: 4.5, fill: MCOL[r.method], tabindex: 0 }, svg);
+      hover(dot, `<b>${NAME[e]}</b> · ${thr}<br>${r.method}<br>${signed(r.beta_per_SD, 3)} SD per SD (${signed(r.ci_low_per_SD, 3)} to ${signed(r.ci_high_per_SD, 3)}), p = ${r.p < 0.001 ? "<0.001" : r.p.toFixed(3)}`);
+      y += rowH;
+    });
+  });
+  $("#chart-amr").appendChild(svg);
+  const iv = (e) => A.estimates.find((r) => r.exposure === e && r.threshold === "p < 5e-8" && r.method.startsWith("IVW"));
+  const a = iv("accelerometer"), m = iv("mvpa"), s = iv("screen_time");
+  $("#amr-note").textContent = `Effect on blood mtDNA copy number (SD) per SD of the exposure. With genome-wide-significant variants: measured activity ${signed(a.beta_per_SD, 3)} (95% CI ${signed(a.ci_low_per_SD, 3)} to ${signed(a.ci_high_per_SD, 3)}), self-reported activity ${signed(m.beta_per_SD, 3)}, screen time ${signed(s.beta_per_SD, 3)}; none is significant (p ≥ ${Math.min(a.p, m.p, s.p).toFixed(2)}). Weaker variants, other estimators and leaving out single variants agree: no detectable effect.`;
 })();
 
 // ------------------------------------------------------------------ alcohol extension (notebooks 26-27)

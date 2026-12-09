@@ -149,6 +149,17 @@ def human():
     return {"rows": rows, "rat_cols": rat_cols, "human_cols": human_cols, "agree": agree, "signatures": pts}
 
 
+def activity_mr():
+    """Notebook 28: physical activity -> blood mtDNA copy number MR (per SD of exposure); None if not run."""
+    est, inst = read("28_mr_activity_estimates.csv"), read("28_mr_activity_instruments.csv")
+    if est is None or inst is None:
+        return None
+    est = est[est["threshold"].isin(["p < 5e-8", "p < 5e-6"])]
+    return {"estimates": records(est[["exposure", "threshold", "method", "n_snps", "beta_per_SD", "ci_low_per_SD",
+                                      "ci_high_per_SD", "p"]], 4),
+            "instruments": records(inst, 2)}
+
+
 def alcohol():
     """Notebooks 26-27: alcohol-related liver disease cohorts and the alcohol -> mtDNA copy number MR; None if not run."""
     coh, rho, cons, mr = (read("26_alcohol_cohorts.csv"), read("26_alcohol_vs_ageing_exercise.csv"),
@@ -352,7 +363,7 @@ def models():
 def main():
     explorer, game = models()
     data = {"labels": LABEL, "model_tissues": MODEL_TISSUES, "confounding": confounding(), "ageing": ageing(),
-            "exercise": exercise(), "nb02": nb02_results(), "human": human(), "alcohol": alcohol(), "robust": robustness(), "mito_age": mito_age(), "explorer": explorer, "game": game}
+            "exercise": exercise(), "nb02": nb02_results(), "human": human(), "alcohol": alcohol(), "activity_mr": activity_mr(), "robust": robustness(), "mito_age": mito_age(), "explorer": explorer, "game": game}
     OUT.parent.mkdir(exist_ok=True)
     OUT.write_text("window.MITO_DATA = " + json.dumps(data, separators=(",", ":"), allow_nan=False) + ";\n")
     print(f"wrote {OUT} ({OUT.stat().st_size / 1e6:.2f} MB) | nb02 section: {'yes' if data['nb02'] else 'pending'}")
