@@ -318,7 +318,9 @@ notebook 10 shows a model trained on living biopsies transfers better.
 - **Target:** open-access GTEx gives age in 10-year brackets only → binary young vs old (main),
   3 groups and bracket-midpoint regression (secondary); the mitochondrial age estimate (notebooks 09–14) models all
   brackets 20–79 with an ordinal model.
-- **Report:** `report/report.md` is the full write-up (methods, results 01–15, discussion, limitations).
+- **Report:** `report/report.md` is the main report (about 9 pages: questions, data, methods, results, discussion,
+  limitations, conclusions); `report/appendix.md` is the detailed write-up of every analysis (notebooks 01–30), cited
+  from the main report as "Appendix §4.x".
 - **Leakage-safe:** gene filter, pathway z-scores, scaling, PCA and the model sit in one sklearn
   `Pipeline`; CV refits them per fold.
 - **Splits:** 20% of donors held out per tissue; model selection by 5-fold `StratifiedGroupKFold`
@@ -370,7 +372,7 @@ calibrated cell-type deconvolution).
 `scripts/`: `download_data.sh`, `gse97084_deseq2.R` (paired DESeq2), `export_web_data.py` (web page data),
 `download_motrpac_standard_da.R` (fallback export), `fit_scorers.py` (refit the saved scorers in `models/`),
 `run_all.sh` (tests + all notebooks + web data + number check), `check_numbers.py` (checks that key numbers quoted
-in this README and the report match `results/tables/`). `tests/`: unit tests (pytest), run on every push by GitHub
+in this README, the report and its appendix match `results/tables/`). `tests/`: unit tests (pytest), run on every push by GitHub
 Actions (`.github/workflows/tests.yml`).
 
 **Not used:** CALERIE calorie-restriction muscle RNA-seq. The public Dryad release (doi:10.5061/dryad.pzgmsbcxh)

@@ -17,8 +17,10 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 T = ROOT / "results" / "tables"
-DOCS = {"README": ROOT / "README.md", "report": ROOT / "report" / "report.md"}
-TEXT = {k: re.sub(r"\s+", " ", p.read_text()) for k, p in DOCS.items()}
+DOCS = {"README": [ROOT / "README.md"], "report": [ROOT / "report" / "report.md", ROOT / "report" / "appendix.md"],
+        "main": [ROOT / "report" / "report.md"]}
+# the main report and its appendix are checked together: a number may be quoted in either
+TEXT = {k: re.sub(r"\s+", " ", " ".join(p.read_text() for p in ps)) for k, ps in DOCS.items()}
 
 
 def t(name):
@@ -174,6 +176,19 @@ o30 = t("30_training_contrasts.csv").set_index(["age_group", "score"])
 r30 = o30.loc[("old", "living_model")]
 add("nb30 primary d", f"**d {m(r30['d'], 2)}** (95% CI {m(r30['d_ci_low'], 2)} to +{r30['d_ci_high']:.2f})", ("report",))
 add("nb30 share", f"d {m(r30['d'], 2)}, {m(r30['pct_of_own_gap'], 0)}% (confirmed", ("README",))
+# main report (report.md alone): its headline numbers
+pm2 = t("17_pooled_meta.csv").query("pooled == 'older adults, no metformin' and model == 'living (leave-one-cohort-out)'").iloc[0]
+add("main pooled", f"−{abs(pm2['pooled_change_pct']):.0f}% of the older−young gap (95% CI −{abs(pm2['ci_lo']):.0f} to −{abs(pm2['ci_hi']):.0f}%)", ("main",))
+sc2 = t("25_summary.csv").set_index("block").loc["training"]
+add("main spec curve", f"{int(sc2['specifications'])} combinations of model, adjustment and study, "
+    f"{100 * sc2['share_expected_direction']:.0f}% point younger, {100 * sc2['share_significant_expected']:.0f}% are significant", ("main",))
+pc2 = t("24_pooled_training_composition.csv").query("score == 'GTEx mito age' and version == 'deconvolution'").iloc[0]
+add("main deconvolution", f"−{abs(pc2['pooled_pct_of_gap']):.0f}%** of the older−young gap on GTEx mitochondrial age "
+    f"(95% CI −{abs(pc2['ci_lo']):.0f}% to −{abs(pc2['ci_hi']):.0f}%)", ("main",))
+r30b = t("30_training_contrasts.csv").set_index(["age_group", "score"]).loc[("old", "living_model")]
+add("main prereg", f"by d {m(r30b['d'], 2)} and {abs(r30b['pct_of_own_gap']):.0f}% of the gap", ("main",))
+ps2 = t("29_sample_sizes_presets.csv").set_index("scenario")["n (people, or per arm)"]
+add("main sample size", f"a study needs {ps2['12-14 weeks of training, older adults']} people for training in older adults", ("main",))
 acc = pa.loc["accelerometer"]
 add("nb28 README accelerometer", f"+{acc['beta_per_SD']:.3f}\n  (95% CI {m(acc['ci_low_per_SD'], 3)} to +{acc['ci_high_per_SD']:.3f})", ("README",))
 
