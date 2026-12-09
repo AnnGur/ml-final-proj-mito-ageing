@@ -149,6 +149,22 @@ def human():
     return {"rows": rows, "rat_cols": rat_cols, "human_cols": human_cols, "agree": agree, "signatures": pts}
 
 
+def tool_data():
+    """Notebook 29: the scoring tool's validation and the sample-size presets; None if not run."""
+    pre, val = read("29_sample_sizes_presets.csv"), read("29_tool_validation.csv")
+    ref_path = C.ROOT / "models" / "tool_reference.json"
+    if pre is None or val is None or not ref_path.exists():
+        return None
+    ref = json.loads(ref_path.read_text())
+    from mitoage import tool
+    effects = [round(e, 2) for e in np.arange(0.20, 2.001, 0.01)]
+    table = {f"{design}|{pw}": [next(iter(v for k, v in tool.sample_size(design, effect=e, power=pw).items() if k.startswith("n_")))
+                                for e in effects]
+             for design in ["paired", "two-arms"] for pw in [0.8, 0.9]}
+    return {"presets": records(pre, 3), "effects": effects, "n_table": table, "gaps": {k: v["older_young_gap_median"] for k, v in ref["scores"].items()},
+            "max_dz_difference": float((val["tool_dz"] - val["nb21_dz"]).abs().max())}
+
+
 def activity_mr():
     """Notebook 28: physical activity -> blood mtDNA copy number MR (per SD of exposure); None if not run."""
     est, inst = read("28_mr_activity_estimates.csv"), read("28_mr_activity_instruments.csv")
@@ -363,7 +379,7 @@ def models():
 def main():
     explorer, game = models()
     data = {"labels": LABEL, "model_tissues": MODEL_TISSUES, "confounding": confounding(), "ageing": ageing(),
-            "exercise": exercise(), "nb02": nb02_results(), "human": human(), "alcohol": alcohol(), "activity_mr": activity_mr(), "robust": robustness(), "mito_age": mito_age(), "explorer": explorer, "game": game}
+            "exercise": exercise(), "nb02": nb02_results(), "human": human(), "alcohol": alcohol(), "activity_mr": activity_mr(), "tool": tool_data(), "robust": robustness(), "mito_age": mito_age(), "explorer": explorer, "game": game}
     OUT.parent.mkdir(exist_ok=True)
     OUT.write_text("window.MITO_DATA = " + json.dumps(data, separators=(",", ":"), allow_nan=False) + ";\n")
     print(f"wrote {OUT} ({OUT.stat().st_size / 1e6:.2f} MB) | nb02 section: {'yes' if data['nb02'] else 'pending'}")

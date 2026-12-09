@@ -224,6 +224,7 @@ Run the notebooks in order:
 | `26_alcohol_liver_disease` | Three public human liver cohorts (GSE142530, GSE167308, GSE28619): alcohol-related liver disease vs healthy liver at MitoPathway level, compared with the ageing and exercise signatures; sample-label permutation test, FDR |
 | `27_alcohol_mtdna_mr` | Mendelian randomization: alcohol consumption (Evangelou 2019) -> blood mtDNA copy number (Chong 2022). IVW, MR-Egger, weighted median; with and without the ADH region; leave-one-out. Data streamed by `scripts/fetch_mr_data.py` |
 | `28_activity_mtdna_mr` | Mendelian randomization: physical activity (accelerometer, Klimentidis 2018; self-reported MVPA and leisure screen time, Wang 2022) -> blood mtDNA copy number (Chong 2022). Three instrument thresholds, IVW, MR-Egger, weighted median, leave-one-out, 17q21 sensitivity. Data streamed by `scripts/fetch_mr_activity.py` |
+| `29_scoring_tool` | Validation of the command-line tool (`python -m mitoage.tool`) on raw public files against notebook 21, and sample sizes for trials with mitochondrial age as the endpoint |
 
 Tables go to `results/tables/`, figures to `results/figures/`. Each notebook ends with a
 **Reading the results** section summarising its findings.
@@ -238,7 +239,7 @@ or a shorter `MODELS` list in its settings cell.
 ## Re-run everything, and tests
 
 ```bash
-bash scripts/run_all.sh            # unit tests, notebooks 01-28 (+ DESeq2 step), web data, number check; about 3.5 hours
+bash scripts/run_all.sh            # unit tests, notebooks 01-29 (+ DESeq2 step), web data, number check; about 3.5 hours
 FROM=09 bash scripts/run_all.sh    # resume from a later notebook
 uv run pytest -q tests              # unit tests only (seconds, no data needed)
 ```
@@ -247,6 +248,32 @@ The tests use small synthetic data and check that the leakage-safe transformers 
 that splits never put one donor on both sides, the ordinal age model, the bootstrap, the death-type joint test,
 the scorer's input handling, the conformal coverage guarantee, the array-to-RNA-seq quantile mapping and the
 calibrated deconvolution.
+
+## Score your own muscle study (command-line tool)
+
+`src/mitoage/tool.py` turns the project into a readout for muscle studies: it ranks people within a study and
+follows change within a person (notebook 29 validates it on raw public files).
+
+```bash
+# every sample, plus each person's change and a summary per group (and between two groups)
+uv run python -m mitoage.tool score counts.csv --samples sheet.csv --subject subject --time time \
+    --before pre --after post --group arm --out results/my_study
+
+# sample size: from one of this project's observed effects, from your own effect size, or the reverse
+uv run python -m mitoage.tool power --preset "12-14 weeks of training, older adults"   # 9 people
+uv run python -m mitoage.tool power --design two-arms --effect 0.6                    # 45 per arm
+uv run python -m mitoage.tool power --design paired --n 12                            # detectable dz 0.89
+```
+
+- **Input:** a table with genes in rows (gene symbols or Ensembl IDs) and samples in columns; raw counts, TPM or
+  log2(TPM + 1), detected automatically. The sample sheet's first column holds the same sample names.
+- **Output:** `scores.csv` (living-muscle model and GTEx mitochondrial age per sample), `changes.csv` (per person),
+  `summary.csv` (mean change, 95% CI, effect size, p, and the change as a share of the older−young gap in
+  independent living cohorts) and `summary.txt` in words.
+- **Guardrails:** inputs with under 80% of the model genes are refused, and every result carries the limits:
+  scores are compared only within one study; they are not a person's age or a sarcopenia test; skeletal muscle only.
+- `scripts/build_tool_reference.py` rebuilds the shipped reference files (`models/gene_lengths.tsv.gz`,
+  `models/tool_reference.json`) from the result tables.
 
 ## Using the muscle age-group scorer on new data
 
@@ -328,7 +355,8 @@ models (no image or sequence input).
 `mitoclock.py` (ordinal mitochondrial age model, within-sample normalisation, bias correction, donor bootstrap),
 `interventions.py` (MASTERS and nicotinamide riboside loaders),
 `cohorts.py` (sarcopenia, bed-rest and Affymetrix array loaders; quantile mapping onto the RNA-seq scale),
-`conformal.py` (conformal prediction sets for the ordinal age model), `deconv.py` (single-nucleus reference,
+`conformal.py` (conformal prediction sets for the ordinal age model), `tool.py` (command-line scoring and
+sample-size tool), `deconv.py` (single-nucleus reference,
 calibrated cell-type deconvolution).
 
 `scripts/`: `download_data.sh`, `gse97084_deseq2.R` (paired DESeq2), `export_web_data.py` (web page data),

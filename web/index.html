@@ -460,6 +460,27 @@ footer { font-size: var(--step--1); color: var(--muted); border-top: 1px solid v
     <p class="caveat">The liver studies compare disease with health, not drinking with abstaining, and have 5–15 samples per group. The MR uses distance pruning instead of LD clumping, and the outcome comes from UK Biobank, which overlaps the alcohol GWAS. Exercise reducing alcohol harm has no open human mitochondrial dataset, so it is not tested here.</p>
   </section>
 
+  <section class="stack-lg" id="toolsec" hidden>
+    <div class="stack col">
+      <span class="eyebrow">Use it in a study</span>
+      <h2>How many people does a muscle study need?</h2>
+      <p>The model is not an age for one person, but it ranks people within a study and follows change within a person, and the effects of training and disuse are large. That makes it a practical endpoint for small muscle studies. The project ships it as a command-line tool (<code>python -m mitoage.tool</code>) that scores raw RNA-seq files and reports each person's change; run on GEO's raw files, it reproduces the bed-rest results. Plan a study here.</p>
+    </div>
+    <div class="bench">
+      <div class="controls">
+        <div class="field"><label for="ss-preset">Start from an effect seen in this project</label><select id="ss-preset"></select></div>
+        <div class="field"><span>Design</span><div class="seg" id="ss-design"><button type="button" data-v="paired">Before / after, one group</button><button type="button" data-v="two">Two randomised arms</button></div></div>
+        <div class="field"><span>Power</span><div class="seg" id="ss-power"><button type="button" data-v="0.8">80%</button><button type="button" data-v="0.9">90%</button></div></div>
+      </div>
+      <div class="field"><label for="ss-effect">Effect size (<span id="ss-effect-name">dz</span>): <output id="ss-effect-out"></output></label><input type="range" id="ss-effect" min="0.2" max="2" step="0.01"></div>
+      <div class="stack">
+        <div class="big" id="ss-n">–</div>
+        <p class="note" id="ss-note"></p>
+      </div>
+    </div>
+    <p class="caveat">Sample sizes use a two-sided α of 0.05 and the effect sizes measured on the living-muscle model in this project's studies; a new study's effect may be smaller. Scores are compared only within one study, and the endpoint needs a muscle biopsy.</p>
+  </section>
+
   <section class="stack-lg" id="activitymr" hidden>
     <div class="stack col">
       <span class="eyebrow">Extension: a genetic test of activity</span>
@@ -1562,6 +1583,36 @@ const xs = { tissue: "muscle_skeletal", week: "8w", data: "standard" };
   const MN = { median_baseline: "Guess the median", ordinal_logistic: "Ordinal logistic", ridge: "Ridge", elastic_net: "Elastic net", svr_rbf: "RBF support vectors", hist_gbm: "Gradient boosting" };
   const mm = A.mito_models, order = ["ordinal_logistic", "ridge", "elastic_net", "svr_rbf", "hist_gbm", "median_baseline"].filter((k) => mm.models.includes(k));
   $("#table-ma").innerHTML = table([{ h: "Model", f: (k) => MN[k] || k }, ...mm.tissues.map((t, j) => ({ h: short(t), num: true, f: (k) => f2(mm.mae[mm.models.indexOf(k)][j]) }))], order);
+})();
+
+// ------------------------------------------------------------------ sample-size calculator (notebook 29)
+(function sampleSize() {
+  const TL = D.tool; if (!TL) return;
+  $("#toolsec").hidden = false;
+  // exact sample sizes from the tool (statsmodels t-test power), precomputed for every slider step
+  const nNeeded = (design, e, power) => { const i = Math.round((e - TL.effects[0]) * 100);
+    return TL.n_table[`${design === "paired" ? "paired" : "two-arms"}|${power}`][Math.max(0, Math.min(TL.effects.length - 1, i))]; };
+  const st = { design: "paired", power: 0.8, effect: 1.13 };
+  const sel = $("#ss-preset");
+  sel.innerHTML = `<option value="">Your own effect size</option>` + TL.presets.map((p, i) => `<option value="${i}">${p.scenario} (${p.design === "paired" ? "dz" : "d"} ${p.effect_size.toFixed(2)})</option>`).join("");
+  sel.value = "0";
+  const segs = (id, key, cast) => $(id).querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { st[key] = cast(b.dataset.v); sel.value = ""; draw(); }));
+  segs("#ss-design", "design", (v) => (v === "paired" ? "paired" : "two"));
+  $("#ss-power").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { st.power = +b.dataset.v; draw(); }));
+  const rng = $("#ss-effect");
+  rng.addEventListener("input", () => { st.effect = +rng.value; sel.value = ""; draw(); });
+  sel.addEventListener("change", () => { if (sel.value === "") return; const p = TL.presets[+sel.value]; st.effect = p.effect_size; st.design = p.design === "paired" ? "paired" : "two"; draw(); });
+  function draw() {
+    $("#ss-design").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String((b.dataset.v === "paired") === (st.design === "paired"))));
+    $("#ss-power").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.v === st.power)));
+    rng.value = st.effect; $("#ss-effect-out").textContent = st.effect.toFixed(2);
+    $("#ss-effect-name").textContent = st.design === "paired" ? "dz, mean change ÷ SD of change" : "d, difference between arms ÷ SD";
+    const n = nNeeded(st.design, st.effect, st.power);
+    $("#ss-n").textContent = st.design === "paired" ? `${n} people` : `${n} per arm (${2 * n} in total)`;
+    const gap = TL.gaps["living model"];
+    $("#ss-note").textContent = `${Math.round(st.power * 100)}% power to detect an effect size of ${st.effect.toFixed(2)} at p < 0.05. For reference: 12–14 weeks of training in older adults gave dz 1.13 (about a third of the older–young gap; the gap is ${gap.toFixed(1)} units on the living-muscle model), 14 days of leg immobilisation 1.12, and 5 days of bed rest in older adults 1.02.`;
+  }
+  draw();
 })();
 
 // ------------------------------------------------------------------ activity MR (notebook 28)

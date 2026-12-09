@@ -1,0 +1,6 @@
+scenario,design,effect_size,"n (people, or per arm)",effect from
+"12-14 weeks of training, older adults",paired,1.13,9,"MASTERS older, 14 wk + placebo"
+"12 weeks of training, older adults (GSE97084)",paired,1.44,6,"GSE97084 older, 12 wk"
+14 days of leg immobilisation,paired,1.12,9,"Immobilisation 14 d, young"
+"5 days of bed rest, older adults",paired,1.02,10,"Bed rest 5 d, older"
+35 days of bed rest vs bed rest with exercise,two-arms,0.61,44,GSE186045 arm difference

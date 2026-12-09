@@ -163,6 +163,12 @@ for ex, label in [("accelerometer", "Accelerometer, average acceleration"), ("mv
     est = f"+{r['beta_per_SD']:.3f}" if r["beta_per_SD"] >= 0 else m(r["beta_per_SD"], 3)
     lo, hi = m(r["ci_low_per_SD"], 3), f"+{r['ci_high_per_SD']:.3f}"
     add(f"nb28 {ex} row", f"| {label} | {inst28.loc[ex, 'n_variants']} | {inst28.loc[ex, 'mean_F']:.0f} | {est} ({lo} to {hi}) | {r['p']:.2f} |", ("report",))
+# notebook 29: tool validation and sample sizes
+v29 = t("29_tool_validation.csv")
+add("nb29 validation dz", f"effect sizes within {(v29['tool_dz'] - v29['nb21_dz']).abs().max():.2f} for GSE186045", ("report",))
+ps = t("29_sample_sizes_presets.csv").set_index("scenario")["n (people, or per arm)"]
+add("nb29 training n", f"{ps['12-14 weeks of training, older adults']} people for 12–14 weeks of training in older adults", ("report",))
+add("nb29 arms n", f"{ps['35 days of bed rest vs bed rest with exercise']} per arm for the between-arm difference", ("report",))
 acc = pa.loc["accelerometer"]
 add("nb28 README accelerometer", f"+{acc['beta_per_SD']:.3f}\n  (95% CI {m(acc['ci_low_per_SD'], 3)} to +{acc['ci_high_per_SD']:.3f})", ("README",))
 

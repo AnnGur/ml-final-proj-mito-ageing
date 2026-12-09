@@ -1,0 +1,50 @@
+{
+  "scores": {
+    "living model": {
+      "older_young_gap_by_cohort": {
+        "GSE167186": 4.93482982769941,
+        "GSE113165": 5.907876321881782,
+        "GSE9103 (arrays, sedentary)": 3.836965835534167
+      },
+      "older_young_gap_median": 4.93482982769941
+    },
+    "GTEx mito age": {
+      "older_young_gap_by_cohort": {
+        "GSE164471": 7.496692189248549,
+        "GSE97084": 22.031525225445264,
+        "MASTERS": 26.83860731077821,
+        "GSE167186": 19.23999512988219,
+        "GSE113165": 22.086332235276867,
+        "GSE9103 (arrays, sedentary)": 17.64757873005226
+      },
+      "older_young_gap_median": 20.635760177663727
+    }
+  },
+  "presets": {
+    "12-14 weeks of training, older adults": {
+      "design": "paired",
+      "effect_size": 1.13,
+      "source": "MASTERS older, 14 wk + placebo"
+    },
+    "12 weeks of training, older adults (GSE97084)": {
+      "design": "paired",
+      "effect_size": 1.44,
+      "source": "GSE97084 older, 12 wk"
+    },
+    "14 days of leg immobilisation": {
+      "design": "paired",
+      "effect_size": 1.12,
+      "source": "Immobilisation 14 d, young"
+    },
+    "5 days of bed rest, older adults": {
+      "design": "paired",
+      "effect_size": 1.02,
+      "source": "Bed rest 5 d, older"
+    },
+    "35 days of bed rest vs bed rest with exercise": {
+      "design": "two arms",
+      "effect_size": 0.61,
+      "source": "GSE186045 arm difference"
+    }
+  }
+}

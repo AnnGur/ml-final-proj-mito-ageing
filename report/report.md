@@ -615,6 +615,26 @@ pleiotropy, and instruments are pruned by distance, not LD.
 
 ![Mendelian randomization: physical activity and mtDNA copy number](../results/figures/28_mr_activity.png)
 
+### 4.20 A usable application: a readout and sample-size tool for muscle studies
+The model is not an individual age clock (section 4.11), but it reliably ranks people within a study and follows
+change within a person, and the effects of training and disuse are large. `src/mitoage/tool.py` packages this as a
+command-line tool: it reads raw counts, TPM or log2(TPM + 1), refuses inputs with under 80% of the model genes,
+scores every sample, and from a sample sheet reports each person's change with a 95% CI and as a share of the
+older−young gap in independent living cohorts. It prints its limits with every result.
+
+- **Validation (notebook 29).** Run on GEO's raw files, it reproduces notebook 21: identical results for GSE113165
+  (raw counts) and effect sizes within 0.06 for GSE186045 (coding-gene TPM).
+- **Sample sizes** for a trial with mitochondrial age as the endpoint (80% power, α 0.05), from this project's
+  observed effects: 9 people for 12–14 weeks of training in older adults, 9 for 14 days of immobilisation, 10 for
+  5 days of bed rest; 44 per arm for the between-arm difference of the 35-day bed-rest trial. An effect of dz 0.5
+  needs 34 people before/after, or 64 per arm.
+
+The intended use is a secondary endpoint in small muscle studies of exercise, disuse, rehabilitation (including
+spaceflight analogues such as bed rest) or drugs that target mitochondria. It needs a biopsy, and scores are compared
+only within one study.
+
+![Sample size with mitochondrial age as the endpoint](../results/figures/29_sample_size.png)
+
 ## 5. Discussion
 
 **What the data support.**
@@ -707,11 +727,13 @@ pleiotropy, and instruments are pruned by distance, not LD.
    number is not robust once the ADH region is removed. Genetically predicted physical activity has no detectable
    effect on blood mtDNA copy number.
 5. The estimate is for ranking people within a cohort and following change within a person. Calibrated individual
-   ranges are wide and do not survive a change of laboratory, and it is not a reliable marker of sarcopenia.
+   ranges are wide and do not survive a change of laboratory, and it is not a reliable marker of sarcopenia. Used that
+   way, as a command-line tool, it is a practical endpoint for small muscle studies: about 9–10 people detect the
+   training and disuse effects seen here.
 
 ## 8. Reproducibility
 
-`bash scripts/download_data.sh`, then `bash scripts/run_all.sh` re-runs the unit tests, notebooks 01–28 (with the
+`bash scripts/download_data.sh`, then `bash scripts/run_all.sh` re-runs the unit tests, notebooks 01–29 (with the
 GSE97084 DESeq2 step) and the web page data, in about 3.5 hours. Each notebook ends with a "Reading the results"
 section. All numbers in this report come from `results/tables/`; `scripts/check_numbers.py` checks the key
 quoted numbers against those tables.
