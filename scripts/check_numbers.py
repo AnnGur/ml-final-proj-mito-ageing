@@ -200,4 +200,11 @@ for desc, text, docs in checks:
     bad += bool(missing)
     print(f"[{status}] {desc}: “{norm}”")
 print(f"\n{len(checks) - bad} of {len(checks)} quoted numbers found")
-sys.exit(1 if bad else 0)
+
+# The web page computes its numbers from web/data.js, so it is current exactly when data.js was exported after the
+# newest result table (scripts/export_web_data.py).
+newest = max(T.glob("*.csv"), key=lambda p: p.stat().st_mtime)
+web_js = ROOT / "web" / "data.js"
+web_stale = web_js.stat().st_mtime < newest.stat().st_mtime
+print("web page data: " + (f"STALE (older than {newest.name}); run scripts/export_web_data.py" if web_stale else "up to date"))
+sys.exit(1 if bad or web_stale else 0)
