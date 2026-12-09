@@ -17,7 +17,7 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 T = ROOT / "results" / "tables"
-DOCS = {"README": [ROOT / "README.md"], "report": [ROOT / "report" / "report.md", ROOT / "report" / "appendix.md"],
+DOCS = {"README": [ROOT / "README.md", ROOT / "docs" / "findings.md", ROOT / "docs" / "tool.md"], "report": [ROOT / "report" / "report.md", ROOT / "report" / "appendix.md"],
         "main": [ROOT / "report" / "report.md"]}
 # the main report and its appendix are checked together: a number may be quoted in either
 TEXT = {k: re.sub(r"\s+", " ", " ".join(p.read_text() for p in ps)) for k, ps in DOCS.items()}
