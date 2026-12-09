@@ -71,6 +71,7 @@ All findings are associations in open-access data with age in 10-year brackets.
 10. Extension (human data only): do liver cohorts with alcohol-related disease show a mitochondrial signature that
     resembles ageing or opposes exercise, and does genetically predicted alcohol intake lower blood mtDNA copy number?
 11. Does genetically predicted physical activity (a randomisation-like human test) change blood mtDNA copy number?
+12. Does the training effect hold in a pre-registered test on a study the models have never seen?
 
 ## 2. Data
 
@@ -176,6 +177,12 @@ leisure-time moderate-to-vigorous activity and leisure screen time (Wang 2022, G
 608,595 and 526,725). Instruments at p < 5e-8, 5e-7 and 5e-6; estimates also per SD of the exposure, with the SD
 implied by the variants; sensitivity without the 17q21 inversion, where distance pruning cannot make variants
 independent.
+
+**Pre-registered prospective test (notebook 30).** Predictions, processing and decision rules for GSE28422 were written
+in `prereg/30_gse28422_prediction.md` and committed before its expression data were downloaded. The arrays are
+processed with the notebook 23 method and scored with the tool's unchanged models. GEO gives no subject IDs, so the
+primary contrast compares trained and untrained resting biopsies as groups: d = difference / SD of the untrained
+group, with a bootstrap CI.
 
 **Calibrated ranges.** Split conformal prediction on the ordinal model's bracket probabilities, nested in the
 donor-grouped CV (a quarter of each training fold calibrates). Four set constructions: uncalibrated, probability
@@ -635,6 +642,25 @@ only within one study.
 
 ![Sample size with mitochondrial age as the endpoint](../results/figures/29_sample_size.png)
 
+### 4.21 A pre-registered prospective test
+Before GSE28422 (Raue et al. 2012: 12 weeks of resistance training in 16 young and 12 old adults aged about 84,
+arrays) was downloaded, the predictions and decision rules were committed to the repository. The study had never been
+used by any model; its summary statistics are only part of MetaMEx.
+
+| Prediction | Predicted | Observed | Verdict |
+|---|---|---|---|
+| Old vs young, untrained (positive control) | AUC ≥ 0.85 / ≥ 0.80 | 0.87 / 0.91 | confirmed |
+| **Training in old adults (primary)** | d −0.8 (−0.3 to −1.5) | **d −0.71** (95% CI −1.79 to +0.32) | **confirmed** |
+| Same, as a share of the study's own gap | −30% (−10% to −55%) | −31% | inside range |
+| Young adults change less than old | yes | young −40%, old −31% | not confirmed |
+
+The primary effect matched the prediction almost exactly but is not significant on its own (one-sided p = 0.08):
+an unpaired comparison of 12 biopsies per visit had about 47% power, as stated in advance. Re-identifying people to
+pair their biopsies, the pre-specified secondary analysis, matched no one on arrays and was not run. Young adults
+moved at least as much as old adults in this resistance-training study, which was not predicted.
+
+![Pre-registered prospective test](../results/figures/30_prospective_test.png)
+
 ## 5. Discussion
 
 **What the data support.**
@@ -733,7 +759,7 @@ only within one study.
 
 ## 8. Reproducibility
 
-`bash scripts/download_data.sh`, then `bash scripts/run_all.sh` re-runs the unit tests, notebooks 01–29 (with the
+`bash scripts/download_data.sh`, then `bash scripts/run_all.sh` re-runs the unit tests, notebooks 01–30 (with the
 GSE97084 DESeq2 step) and the web page data, in about 3.5 hours. Each notebook ends with a "Reading the results"
 section. All numbers in this report come from `results/tables/`; `scripts/check_numbers.py` checks the key
 quoted numbers against those tables.
@@ -774,6 +800,8 @@ quoted numbers against those tables.
   (GCST90104341, GCST90104339).
 - Perreault K. et al. 2016; Powell et al. 2020 (UK Biobank): physical activity and alcohol-related outcomes. Cited as
   background; not re-checked against the sources for this report.
+- Raue U. et al. Transcriptome signature of resistance exercise adaptations: mixed muscle and fiber type specific
+  profiles in young and old adults. *Journal of Applied Physiology* 2012 (GSE28422).
 - Simonsohn U., Simmons J.P., Nelson L.D. Specification curve analysis. *Nature Human Behaviour* 2020.
 - Angelopoulos A.N., Bates S. Conformal prediction: a gentle introduction. *Foundations and Trends in Machine
   Learning* 2023.

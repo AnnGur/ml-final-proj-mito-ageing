@@ -169,6 +169,11 @@ add("nb29 validation dz", f"effect sizes within {(v29['tool_dz'] - v29['nb21_dz'
 ps = t("29_sample_sizes_presets.csv").set_index("scenario")["n (people, or per arm)"]
 add("nb29 training n", f"{ps['12-14 weeks of training, older adults']} people for 12–14 weeks of training in older adults", ("report",))
 add("nb29 arms n", f"{ps['35 days of bed rest vs bed rest with exercise']} per arm for the between-arm difference", ("report",))
+# notebook 30: pre-registered test
+o30 = t("30_training_contrasts.csv").set_index(["age_group", "score"])
+r30 = o30.loc[("old", "living_model")]
+add("nb30 primary d", f"**d {m(r30['d'], 2)}** (95% CI {m(r30['d_ci_low'], 2)} to +{r30['d_ci_high']:.2f})", ("report",))
+add("nb30 share", f"d {m(r30['d'], 2)}, {m(r30['pct_of_own_gap'], 0)}% (confirmed", ("README",))
 acc = pa.loc["accelerometer"]
 add("nb28 README accelerometer", f"+{acc['beta_per_SD']:.3f}\n  (95% CI {m(acc['ci_low_per_SD'], 3)} to +{acc['ci_high_per_SD']:.3f})", ("README",))
 

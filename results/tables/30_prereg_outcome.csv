@@ -1,0 +1,7 @@
+prediction,score,n_old,n_young,estimate,ci_low,ci_high,predicted,verdict
+P1,living_model,12.0,15.0,0.8722222222222222,0.7166666666666667,0.9777777777777779,AUC ≥ 0.85,confirmed
+P1,gtex_mito_age,12.0,15.0,0.9111111111111112,0.7833333333333333,1.0,AUC ≥ 0.8,confirmed
+P2 (primary),living_model,,,-0.7066493494504598,-1.7913067119769523,0.3209895203680686,d −0.8 (−0.3 to −1.5),confirmed
+"P2, share of gap",living_model,,,-31.00601609951151,,,−30% (−10% to −55%),inside range
+"P2, secondary score",gtex_mito_age,,,-0.2932067100911039,-2.1453160142254393,0.4130383815133133,negative,confirmed
+P3,living_model,,,-39.715877970276594,,,|young %| < |old %| (-31%),not confirmed

@@ -262,3 +262,16 @@ def gse14901():
                          "time": s["time"].map({"0": "0 d", "2 days": "2 d", "14 days": "14 d"}),
                          "sex": s["gender"].str.lower()}, index=X.index)
     return X, meta
+
+
+def gse28422():
+    """Raue 2012 (prospective test, notebook 30). Returns (X on the RNA-seq scale, meta[age_group young/old, sex,
+    state untrained/trained, timepoint rest/acute, visit T1-T4]). No subject IDs in GEO."""
+    d = C.DATA_RAW / "prospective" / "GSE28422"
+    X = quantile_map(array_to_genes(series_matrix(d / "GSE28422_series_matrix.txt.gz")))
+    s = geo_samples(d / "samples.txt").set_index("gsm").reindex(X.index)
+    meta = pd.DataFrame({"title": s["title"], "visit": s["title"].str.extract(r"^(T\d)")[0],
+                         "age_group": s["age"].str.lower(), "sex": s["gender"].str.lower(),
+                         "state": s["training state"].str.lower(),
+                         "timepoint": s["time point"].map({"Basal": "rest", "4hrs post exercise": "acute"})}, index=X.index)
+    return X, meta

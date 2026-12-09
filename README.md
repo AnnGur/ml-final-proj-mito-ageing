@@ -123,6 +123,11 @@ Final project, KSE · Machine Learning for Bioinformatics.
   (95% CI −0.052 to +0.080), of self-reported leisure-time activity +0.025, of screen time +0.003 (all p ≥ 0.65).
   This concerns the *amount* of mitochondrial DNA in blood; the training effect in muscle was in the programme's
   composition, not its amount.
+- **A pre-registered prospective test (notebook 30).** Before downloading GSE28422 (resistance training, 12 old
+  adults aged about 84 and 16 young), we committed a prediction (`prereg/30_gse28422_prediction.md`): training
+  lowers the old adults' score by d −0.8, about 30% of the older−young gap. Observed: d −0.71, −31% (confirmed;
+  not significant on its own, one-sided p = 0.08, as the 47% power anticipated). The positive control held (AUC
+  0.87–0.91); the prediction that young adults change less failed (young −40%).
 
 All results are associations in open-access data with age in 10-year brackets; see Limitations.
 
@@ -171,6 +176,8 @@ skeletal-muscle exercise datasets:
 - `data/raw/inactivity/`: GEO **GSE113165** (5-day bed rest, young and older adults) and **GSE186045** (35-day bed
   rest with or without exercise) and **GSE14901** (Abadi et al. 2009; 24 young adults, leg immobilised 48 h and
   14 days, Affymetrix arrays), notebooks 21 and 23.
+- `data/raw/prospective/GSE28422/`: GEO **GSE28422** (Raue et al. 2012; resistance training in young and old adults,
+  Affymetrix arrays), the pre-registered test of notebook 30.
 - `data/raw/longterm/`: GEO **GSE9103** (Lanza et al. 2008; young and older adults, sedentary or endurance-trained
   for years, Affymetrix arrays), notebook 23. `data/raw/external/gpl570/`: the array's probe-to-gene table.
 - `data/raw/external/muscle_ageing_atlas/`: the human skeletal muscle ageing atlas (Kedlian et al. 2024, single
@@ -225,6 +232,7 @@ Run the notebooks in order:
 | `27_alcohol_mtdna_mr` | Mendelian randomization: alcohol consumption (Evangelou 2019) -> blood mtDNA copy number (Chong 2022). IVW, MR-Egger, weighted median; with and without the ADH region; leave-one-out. Data streamed by `scripts/fetch_mr_data.py` |
 | `28_activity_mtdna_mr` | Mendelian randomization: physical activity (accelerometer, Klimentidis 2018; self-reported MVPA and leisure screen time, Wang 2022) -> blood mtDNA copy number (Chong 2022). Three instrument thresholds, IVW, MR-Egger, weighted median, leave-one-out, 17q21 sensitivity. Data streamed by `scripts/fetch_mr_activity.py` |
 | `29_scoring_tool` | Validation of the command-line tool (`python -m mitoage.tool`) on raw public files against notebook 21, and sample sizes for trials with mitochondrial age as the endpoint |
+| `30_prospective_test` | Pre-registered prospective test of the tool on GSE28422 (resistance training, young and 84-year-old adults): predictions committed before the data were downloaded, then scored as specified |
 
 Tables go to `results/tables/`, figures to `results/figures/`. Each notebook ends with a
 **Reading the results** section summarising its findings.
@@ -239,7 +247,7 @@ or a shorter `MODELS` list in its settings cell.
 ## Re-run everything, and tests
 
 ```bash
-bash scripts/run_all.sh            # unit tests, notebooks 01-29 (+ DESeq2 step), web data, number check; about 3.5 hours
+bash scripts/run_all.sh            # unit tests, notebooks 01-30 (+ DESeq2 step), web data, number check; about 3.5 hours
 FROM=09 bash scripts/run_all.sh    # resume from a later notebook
 uv run pytest -q tests              # unit tests only (seconds, no data needed)
 ```
