@@ -23,9 +23,16 @@ OUTCOME_URL = ("https://ftp.ebi.ac.uk/pub/databases/gwas/summary_statistics/"
 P_KEEP = 1e-5
 
 
-def _content_length(url: str) -> int:
-    out = subprocess.run(["curl", "-sIL", "--max-time", "60", url], capture_output=True, text=True).stdout
-    return int([ln.split(":")[1] for ln in out.splitlines() if ln.lower().startswith("content-length")][-1])
+def _content_length(url: str, tries: int = 8) -> int:
+    """File size from a HEAD request; the EBI server sometimes answers without a size, so retry."""
+    import time
+    for attempt in range(tries):
+        out = subprocess.run(["curl", "-sIL", "--max-time", "60", url], capture_output=True, text=True).stdout
+        sizes = [ln.split(":")[1] for ln in out.splitlines() if ln.lower().startswith("content-length")]
+        if sizes:
+            return int(sizes[-1])
+        time.sleep(10 * (attempt + 1))
+    raise RuntimeError(f"no Content-Length from {url} after {tries} tries")
 
 
 def _fetch_chunk(url: str, start: int, end: int, path: Path) -> None:
