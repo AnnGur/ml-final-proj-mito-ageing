@@ -128,6 +128,12 @@
   lowers the old adults' score by d −0.8, about 30% of the older−young gap. Observed: d −0.71, −31% (confirmed;
   not significant on its own, one-sided p = 0.08, as the 47% power anticipated). The positive control held (AUC
   0.87–0.91); the prediction that young adults change less failed (young −40%).
+- **A screen of 12 unseen public studies (notebook 31).** The tool, unchanged, finds the young−older gap inside a new
+  study (−122% of the reference gap) and moves muscle towards old in all 7 disuse contrasts (median +39%: one-leg
+  unloading +75%, bed rest and dry immersion +33% to +49%) and towards young with training and reloading (median
+  −47%: recovery after unloading −92%, resistance training −25% to −60%). Most drugs and other exposures (metformin,
+  erythropoietin, parathyroid surgery, cold) are within ±5%; Friedreich's ataxia looks older than healthy muscle
+  (+63%). Metformin during bed rest: +12% vs +41% on placebo, not significantly different.
 
 All results are associations in open-access data with age in 10-year brackets; see Limitations.
 

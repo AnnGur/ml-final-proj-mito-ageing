@@ -49,6 +49,13 @@ skeletal-muscle exercise datasets:
   14 days, Affymetrix arrays), notebooks 21 and 23.
 - `data/raw/prospective/GSE28422/`: GEO **GSE28422** (Raue et al. 2012; resistance training in young and old adults,
   Affymetrix arrays), the pre-registered test of notebook 30.
+- `data/raw/screen/<GSE>/`: 12 GEO RNA-seq series screened in notebook 31, each with its count table and series
+  matrix: **GSE211204** (10-day one-leg unloading and recovery), **GSE310858** (20-day head-down bed rest),
+  **GSE271606** (6-day dry immersion with electrical stimulation), **GSE224900** (metformin and 5-day bed rest, adults
+  60+), **GSE157988** (NMN), **GSE282733** (16-week weight loss), **GSE283368** (parathyroidectomy), **GSE312780**
+  (resistance training with or without blood-flow restriction), **GSE309217** (sleep restriction), **GSE271452**
+  (cold acclimation), **GSE226646** (Friedreich's ataxia, erythropoietin), **GSE144304** (young, fit and frail
+  adults).
 - `data/raw/longterm/`: GEO **GSE9103** (Lanza et al. 2008; young and older adults, sedentary or endurance-trained
   for years, Affymetrix arrays), notebook 23. `data/raw/external/gpl570/`: the array's probe-to-gene table.
 - `data/raw/external/muscle_ageing_atlas/`: the human skeletal muscle ageing atlas (Kedlian et al. 2024, single

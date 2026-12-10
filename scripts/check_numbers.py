@@ -176,6 +176,21 @@ o30 = t("30_training_contrasts.csv").set_index(["age_group", "score"])
 r30 = o30.loc[("old", "living_model")]
 add("nb30 primary d", f"**d {m(r30['d'], 2)}** (95% CI {m(r30['d_ci_low'], 2)} to +{r30['d_ci_high']:.2f})", ("report",))
 add("nb30 share", f"d {m(r30['d'], 2)}, {m(r30['pct_of_own_gap'], 0)}% (confirmed", ("README",))
+# notebook 31: screen of unseen public studies
+r31 = t("31_ranking_living_model.csv").set_index("contrast")
+g31 = t("31_summary_by_group.csv").set_index("group")
+pct31 = lambda c: f"{'+' if r31.loc[c, 'pct_of_older_young_gap'] >= 0 else ''}{m(r31.loc[c, 'pct_of_older_young_gap'])}%"
+add("nb31 positive control", f"study (−{abs(r31.loc['Young vs fit older adults (positive control)', 'pct_of_older_young_gap']):.0f}% of the reference gap)",
+    ("README", "main"))
+add("nb31 disuse", f"all {g31.loc['Disuse', 'contrasts']} disuse contrasts (median +{g31.loc['Disuse', 'median_pct']:.0f}%",
+    ("README",))
+add("nb31 disuse count", f"| Disuse (unloading, bed rest, dry immersion) | {g31.loc['Disuse', 'contrasts']} | "
+    f"+{g31.loc['Disuse', 'median_pct']:.0f}% | {g31.loc['Disuse', 'older_looking']} of {g31.loc['Disuse', 'contrasts']} | "
+    f"{g31.loc['Disuse', 'significant_fdr']} |", ("report",))
+add("nb31 training", f"training and reloading look younger (median {m(g31.loc['Training and recovery', 'median_pct'])}%)", ("main",))
+add("nb31 unloading + recovery", f"one-leg unloading {pct31('10 days of one-leg unloading (ULLS)')}", ("report",))
+add("nb31 recovery", f"active recovery after unloading {pct31('Recovery after unloading (ULLS → active recovery)')}", ("report",))
+add("nb31 Friedreich", f"Friedreich's ataxia {pct31('Friedreich' + chr(39) + 's ataxia vs healthy (mitochondrial disease)')} vs healthy", ("report",))
 # main report (report.md alone): its headline numbers
 pm2 = t("17_pooled_meta.csv").query("pooled == 'older adults, no metformin' and model == 'living (leave-one-cohort-out)'").iloc[0]
 add("main pooled", f"−{abs(pm2['pooled_change_pct']):.0f}% of the older−young gap (95% CI −{abs(pm2['ci_lo']):.0f} to −{abs(pm2['ci_hi']):.0f}%)", ("main",))

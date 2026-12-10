@@ -22,7 +22,8 @@ data? And does exercise move it the other way? Machine learning on GTEx (seven t
   (d −0.71, predicted −0.8).
 - **Use, and limits.** It is not an age for one person (calibrated ranges span about 3.5 of 6 age brackets), but it is
   a practical endpoint for small muscle studies: about 9–10 people detect the effects seen here. A command-line tool
-  scores new studies.
+  scores new studies; on 12 unseen public studies it finds every disuse contrast older-looking (7 of 7) and training
+  and reloading younger-looking.
 - **Associations in open data**, with age in 10-year brackets; no human training study had a randomised untrained
   control group.
 
@@ -42,7 +43,7 @@ data? And does exercise move it the other way? Machine learning on GTEx (seven t
 ```bash
 uv sync                               # Python environment (add --extra boost for XGBoost / LightGBM)
 bash scripts/download_data.sh         # public data: about 4 GB kept on disk (GWAS files are streamed and filtered)
-bash scripts/run_all.sh               # tests, notebooks 01-30, web data, number check (a few hours)
+bash scripts/run_all.sh               # tests, notebooks 01-31, web data, number check (a few hours)
 ```
 
 Notebook 05 also needs R with Bioconductor `DESeq2`. Details: [`docs/data.md`](docs/data.md) (setup and every
@@ -62,7 +63,7 @@ Inputs, outputs and guardrails: [`docs/tool.md`](docs/tool.md).
 
 | Folder | Contents |
 |---|---|
-| `notebooks/` | 30 analysis notebooks, run in order; each ends with "Reading the results" |
+| `notebooks/` | 31 analysis notebooks, run in order; each ends with "Reading the results" |
 | `src/mitoage/` | the package: loaders, leakage-safe pipelines, models, statistics, deconvolution, the tool |
 | `scripts/` | downloads, the full pipeline, web export, the number check |
 | `results/` | every table and figure the report quotes |

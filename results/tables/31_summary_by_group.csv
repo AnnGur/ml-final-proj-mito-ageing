@@ -1,0 +1,5 @@
+group,contrasts,median_pct,older_looking,significant_fdr
+Conditions,2,37.36993632242657,2,1
+Disuse,7,39.2166868193175,7,5
+Drugs and other exposures,7,2.694433897393534,5,0
+Training and recovery,4,-47.35146834970718,0,1

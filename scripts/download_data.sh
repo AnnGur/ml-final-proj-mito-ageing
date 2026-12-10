@@ -146,6 +146,21 @@ d=data/raw/prospective/GSE28422; mkdir -p "$d"
 fetch "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE28nnn/GSE28422/matrix/GSE28422_series_matrix.txt.gz" "$d/GSE28422_series_matrix.txt.gz"
 geo_samples GSE28422 "$d"
 
+echo "== Screen of unseen public muscle studies, 12 GEO series (notebook 31; about 30 MB) =="
+S=data/raw/screen
+for pair in GSE224900:GSE224900_19565R_counts.txt.gz GSE224900:GSE224900_20063R_counts.txt.gz \
+            GSE211204:GSE211204_RawCountFile_RSEM_genes.txt.gz GSE310858:GSE310858_Read_counts.txt.gz \
+            GSE157988:GSE157988_NMN_all.gene_counts.xlsx GSE282733:GSE282733_SAMS2_count_table.txt.gz \
+            GSE283368:GSE283368_raw_count_matrix.txt.gz GSE312780:GSE312780_salmon.merged.gene_counts.tsv.gz \
+            GSE309217:GSE309217_Raw_counts.txt.gz GSE271452:GSE271452_TxImport.GeneLevel.counts.GEO.tar.gz \
+            GSE271606:GSE271606_Read_counts_EMS.txt.gz GSE226646:GSE226646_raw_counts.csv.gz \
+            GSE144304:GSE144304_JoinedCounts.txt.gz; do
+  g=${pair%%:*}; f=${pair##*:}; n=${g:0:${#g}-3}nnn; mkdir -p "$S/$g"
+  fetch "https://ftp.ncbi.nlm.nih.gov/geo/series/$n/$g/suppl/$f" "$S/$g/$f"
+  fetch "https://ftp.ncbi.nlm.nih.gov/geo/series/$n/$g/matrix/${g}_series_matrix.txt.gz" "$S/$g/${g}_series_matrix.txt.gz"
+done
+mkdir -p "$S/GSE271452/x" && tar -xzf "$S/GSE271452/GSE271452_TxImport.GeneLevel.counts.GEO.tar.gz" -C "$S/GSE271452/x"
+
 echo "== Main single-nucleus reference: human skeletal muscle ageing atlas (notebook 24; 2 GB) =="
 d=data/raw/external/muscle_ageing_atlas; mkdir -p "$d"
 fetch "https://cellgeni.cog.sanger.ac.uk/muscleageingcellatlas/SKM_human_pp_cells2nuclei_2023-06-22.h5ad" "$d/SKM_human_pp_cells2nuclei_2023-06-22.h5ad"

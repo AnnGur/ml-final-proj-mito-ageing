@@ -2,7 +2,7 @@
 
 *Final project · Machine Learning for Bioinformatics, KSE. This is the main report; every section is expanded in the
 appendix (`report/appendix.md`, cited as "Appendix §4.x"). Code, notebooks and result tables: this repository
-(`notebooks/01`–`30`, `results/`). Interactive summary: `web/index.html`. Archived code and data products:
+(`notebooks/01`–`31`, `results/`). Interactive summary: `web/index.html`. Archived code and data products:
 [doi:10.5281/zenodo.25054002](https://doi.org/10.5281/zenodo.25054002).*
 
 ## Abstract
@@ -168,6 +168,10 @@ AUC 0.91–1.00; ρ 0.67 with exact age in GSE164471) (Appendix §4.6–4.7, §4
   command-line tool (`python -m mitoage.tool`), it reproduces the bed-rest results from GEO's raw files, and with the
   effects seen here a study needs 9 people for training in older adults, 9 for immobilisation, 10 for 5 days of bed
   rest, or 44 per arm to compare two randomised arms (80% power) (Appendix §4.11, §4.20).
+- **A screen of unseen studies.** Applied unchanged to 12 public muscle studies no model had seen, the tool finds the
+  young−older gap inside a new study (−122% of the reference gap) and ranks exposures consistently: every one of 7
+  disuse contrasts looks older (median +39%), training and reloading look younger (median −47%), and most drugs and
+  other exposures show no measurable shift at their sample sizes (Appendix §4.22).
 
 ![Sample size with mitochondrial age as the endpoint](../results/figures/29_sample_size.png)
 
@@ -230,7 +234,7 @@ Appendix §6 gives the full list.
 
 ## 8. Reproducibility
 
-`bash scripts/download_data.sh`, then `bash scripts/run_all.sh` re-runs the unit tests, notebooks 01–30 (with the
+`bash scripts/download_data.sh`, then `bash scripts/run_all.sh` re-runs the unit tests, notebooks 01–31 (with the
 GSE97084 DESeq2 step) and the web page data. Each notebook ends with a "Reading the results" section. All numbers come
 from `results/tables/`; `scripts/check_numbers.py` checks the quoted numbers in this report, the appendix and the
 README against those tables.

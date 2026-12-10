@@ -42,6 +42,7 @@ Run the notebooks in order:
 | `28_activity_mtdna_mr` | Mendelian randomization: physical activity (accelerometer, Klimentidis 2018; self-reported MVPA and leisure screen time, Wang 2022) -> blood mtDNA copy number (Chong 2022). Three instrument thresholds, IVW, MR-Egger, weighted median, leave-one-out, 17q21 sensitivity. Data streamed by `scripts/fetch_mr_activity.py` |
 | `29_scoring_tool` | Validation of the command-line tool (`python -m mitoage.tool`) on raw public files against notebook 21, and sample sizes for trials with mitochondrial age as the endpoint |
 | `30_prospective_test` | Pre-registered prospective test of the tool on GSE28422 (resistance training, young and 84-year-old adults): predictions committed before the data were downloaded, then scored as specified |
+| `31_screen_public_studies` | The tool, unchanged, on 12 unseen public muscle RNA-seq studies (disuse, drugs and other exposures, training methods, Friedreich's ataxia, frailty): ranking by share of the older − young gap, FDR, a young-vs-older positive control. Loaders and contrasts in `src/mitoage/screen.py` |
 
 Tables go to `results/tables/`, figures to `results/figures/`. Each notebook ends with a
 **Reading the results** section summarising its findings.
@@ -56,7 +57,7 @@ or a shorter `MODELS` list in its settings cell.
 ## Re-run everything, and tests
 
 ```bash
-bash scripts/run_all.sh            # unit tests, notebooks 01-30 (+ DESeq2 step), web data, number check; about 3.5 hours
+bash scripts/run_all.sh            # unit tests, notebooks 01-31 (+ DESeq2 step), web data, number check; about 3.5 hours
 FROM=09 bash scripts/run_all.sh    # resume from a later notebook
 uv run pytest -q tests              # unit tests only (seconds, no data needed)
 ```

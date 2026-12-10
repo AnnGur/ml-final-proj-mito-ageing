@@ -8,7 +8,7 @@
   3 groups and bracket-midpoint regression (secondary); the mitochondrial age estimate (notebooks 09–14) models all
   brackets 20–79 with an ordinal model.
 - **Report:** `report/report.md` is the main report (about 9 pages: questions, data, methods, results, discussion,
-  limitations, conclusions); `report/appendix.md` is the detailed write-up of every analysis (notebooks 01–30), cited
+  limitations, conclusions); `report/appendix.md` is the detailed write-up of every analysis (notebooks 01–31), cited
   from the main report as "Appendix §4.x".
 - **Leakage-safe:** gene filter, pathway z-scores, scaling, PCA and the model sit in one sklearn
   `Pipeline`; CV refits them per fold.

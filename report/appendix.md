@@ -2,7 +2,7 @@
 
 *Companion to the main report (`report.md`). This is the complete write-up of every analysis, section by section,
 with all figures and numbers. Main-report sections point here as "Appendix §4.x". Code, notebooks and result
-tables: this repository (`notebooks/01`–`30`, `results/`). Interactive summary: `web/index.html`. Archived code
+tables: this repository (`notebooks/01`–`31`, `results/`). Interactive summary: `web/index.html`. Archived code
 and data products: [doi:10.5281/zenodo.25054002](https://doi.org/10.5281/zenodo.25054002).*
 
 ## Abstract
@@ -663,6 +663,40 @@ moved at least as much as old adults in this resistance-training study, which wa
 
 ![Pre-registered prospective test](../results/figures/30_prospective_test.png)
 
+### 4.22 Screening unseen public studies with the tool
+To see what the model says about interventions it has never met, the tool, unchanged, scored 12 public muscle RNA-seq
+studies from GEO that no earlier notebook used (notebook 31). They were found by a GEO search (human skeletal muscle,
+RNA-seq, an intervention or disease) and kept when they publish a count table and a readable before/after or
+case/control design. Two fell just under the tool's 80% gene-coverage rule and were not scored (an NMN trial, 79.8%,
+and a weight-loss trial, 80.0% rounded down from 79.98%). Changes are shares of the older − young gap in independent
+living cohorts; Benjamini–Hochberg FDR across the 20 screened contrasts.
+
+| Group | Contrasts | Median shift | Older-looking | FDR < 0.05 |
+|---|---|---|---|---|
+| Disuse (unloading, bed rest, dry immersion) | 7 | +39% | 7 of 7 | 5 |
+| Training and reloading | 4 | −47% | 0 of 4 | 1 |
+| Drugs and other exposures | 7 | +3% | 5 of 7 | 0 |
+| Conditions (Friedreich's ataxia, frailty) | 2 | +37% | 2 of 2 | 1 |
+
+- **Positive control:** young vs fit older adults inside one new study (GSE144304) −122% (d −3.4).
+- **Disuse ages muscle in every study:** 10 days of one-leg unloading +75%, 6 days of dry immersion +33% (vastus) and
+  +49% (soleus), 20 days of head-down bed rest +39% in soleus, 5 days of bed rest in adults over 60 +41%. The exception
+  is vastus lateralis after 20-day bed rest (+2%), while the same people's soleus, the postural muscle, moved.
+- **Reloading and training move it back:** active recovery after unloading −92%; resistance training −60% with
+  blood-flow restriction and −25% conventional (p 0.03 and 0.02; q 0.07 and 0.05).
+- **Most drugs and other exposures show nothing** at these sizes: 2 weeks of metformin, erythropoietin in Friedreich's
+  ataxia, parathyroid surgery and cold acclimation are all within ±5%. Sleep restriction (+19%) and frailty (+12%)
+  lean older, not significantly. Older adults on metformin moved +12% during bed rest against +41% on placebo; the
+  difference (−29%, 95% CI −68 to +9) is a hint, not a finding.
+- **A mitochondrial disease looks older:** Friedreich's ataxia +63% vs healthy controls (7 vs 6 people, q 0.047).
+- The GTEx mitochondrial-age model separates young from old (−25 years) but barely moves with these short exposures.
+
+The ranking compares studies from different laboratories, so only the direction and size class are meaningful, not
+the order of neighbouring rows; the drug results are mostly underpowered nulls. The screen generates hypotheses, for
+example that metformin blunts disuse, to be tested as in §4.21.
+
+![Twelve unseen public muscle studies, scored with the tool](../results/figures/31_screen_ranking.png)
+
 ## 5. Discussion
 
 **What the data support.**
@@ -761,7 +795,7 @@ moved at least as much as old adults in this resistance-training study, which wa
 
 ## 8. Reproducibility
 
-`bash scripts/download_data.sh`, then `bash scripts/run_all.sh` re-runs the unit tests, notebooks 01–30 (with the
+`bash scripts/download_data.sh`, then `bash scripts/run_all.sh` re-runs the unit tests, notebooks 01–31 (with the
 GSE97084 DESeq2 step) and the web page data, in about 3.5 hours. Each notebook ends with a "Reading the results"
 section. All numbers in this report come from `results/tables/`; `scripts/check_numbers.py` checks the key
 quoted numbers against those tables.
