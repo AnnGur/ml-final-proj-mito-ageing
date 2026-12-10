@@ -1,5 +1,7 @@
 # Mitochondrial ageing signatures, and how exercise moves them
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25054002.svg)](https://doi.org/10.5281/zenodo.25054002)
+
 Final project · Machine Learning for Bioinformatics, KSE.
 
 Do the genes that build mitochondria carry information about age? Does that survive the confounders of post-mortem
@@ -78,4 +80,7 @@ the documentation and the report from `results/tables/`, and fails if any text i
 
 Code: MIT licence (see [`LICENSE`](LICENSE)). The data are not redistributed here; `scripts/download_data.sh`
 fetches them from their public sources (GTEx, MitoCarta, MoTrPAC, GEO, the GWAS Catalog, the muscle ageing atlas),
-and each keeps its own terms of use. To cite this work, see [`CITATION.cff`](CITATION.cff).
+and each keeps its own terms of use.
+
+**Citing.** Archived on Zenodo: [doi:10.5281/zenodo.25054002](https://doi.org/10.5281/zenodo.25054002) (always the
+latest version; see also [`CITATION.cff`](CITATION.cff)).
