@@ -2,7 +2,8 @@
 
 *Final project · Machine Learning for Bioinformatics, KSE. This is the main report; every section is expanded in the
 appendix (`report/appendix.md`, cited as "Appendix §4.x"). Code, notebooks and result tables: this repository
-(`notebooks/01`–`30`, `results/`). Interactive summary: `web/index.html`.*
+(`notebooks/01`–`30`, `results/`). Interactive summary: `web/index.html`. Archived code and data products:
+[doi:10.5281/zenodo.25054002](https://doi.org/10.5281/zenodo.25054002).*
 
 ## Abstract
 
