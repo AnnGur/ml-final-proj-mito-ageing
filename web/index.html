@@ -180,9 +180,9 @@ footer { font-size: var(--step--1); color: var(--muted); border-top: 1px solid v
 
   <header class="hero">
     <div class="stack">
-      <span class="eyebrow">GTEx v8 · MitoCarta3.0 · MoTrPAC</span>
+      <span class="eyebrow">GTEx v8 · MitoCarta3.0 · living muscle biopsies</span>
       <h1>Mitochondrial ageing signatures</h1>
-      <p class="lede col">Do the 149 MitoCarta pathways change with age in human tissues, can they tell young donors from old ones, and does endurance training push them the other way? A machine-learning project on post-mortem gene expression from about 800 GTEx donors, compared with six months of rat training data from MoTrPAC.</p>
+      <p class="lede col">Do the 149 MitoCarta pathways change with age in human tissues, can they tell young donors from old ones, and does exercise push them the other way? A machine-learning project on post-mortem gene expression from about 800 GTEx donors, tested on muscle biopsies from living people before and after training, bed rest and immobilisation. Human data only.</p>
     </div>
     <div class="qa" id="qa"></div>
   </header>
@@ -293,51 +293,18 @@ footer { font-size: var(--step--1); color: var(--muted); border-top: 1px solid v
     </div>
   </section>
 
-  <section class="stack-lg" id="exercise">
+  <section class="stack-lg" id="humans" hidden>
     <div class="stack col">
       <span class="eyebrow">Question 4</span>
       <h2>Does training push pathways against ageing?</h2>
-      <p>For each pathway, the GTEx ageing effect is set against the median rat gene response to 1–8 weeks of endurance training (MoTrPAC, mapped to human orthologs). A negative Spearman ρ means pathways that fall with age tend to rise with training.</p>
-    </div>
-    <div class="controls">
-      <div class="field"><label for="x-tissue">Tissue</label><select id="x-tissue"></select></div>
-      <div class="field"><span>Training</span><div class="seg" id="x-week"><button type="button" data-v="1w">1 wk</button><button type="button" data-v="2w">2 wk</button><button type="button" data-v="4w">4 wk</button><button type="button" data-v="8w">8 wk</button></div></div>
-      <div class="field"><span>Exercise results</span><div class="seg" id="x-data"><button type="button" data-v="standard">Standard</button><button type="button" data-v="mito_adjusted">Adjusted for mito content</button></div></div>
-    </div>
-    <div class="ex-grid">
-      <div class="stack">
-        <div class="legend"><span><i class="sw" style="background:var(--accent)"></i>Training opposes the ageing direction</span><span><i class="sw" style="background:var(--same)"></i>Same direction as ageing</span></div>
-        <div class="chart" id="chart-scatter"></div>
-      </div>
-      <div class="stack">
-        <div><span class="eyebrow">Spearman ρ, ageing vs training</span><div class="rho-big" id="x-rho"></div><p class="note" id="x-rho-note"></p></div>
-        <div class="chart" id="chart-rho"></div>
-        <p class="note">Lines show ρ over training time for every tissue; the selected tissue is highlighted.</p>
-      </div>
-    </div>
-    <details class="table-view"><summary>Show ρ for all tissues as a table</summary><div class="scroll-x" id="table-rho"></div></details>
-  </section>
-
-  <section class="stack-lg" id="humans" hidden>
-    <div class="stack col">
-      <span class="eyebrow">Question 4, in people</span>
-      <h2>Do humans respond like rats?</h2>
-      <p>The same pathway comparison with human thigh-muscle biopsies: 12 weeks of training in young and older adults (GSE97084, our own DESeq2 analysis), a random-effects meta-analysis of published training and inactivity studies in healthy people (MetaMEx), and old vs young muscle in living people. Each bar is the Spearman ρ between that signature and GTEx muscle ageing across MitoPathways.</p>
+      <p>For each pathway, the GTEx muscle ageing effect is set against the response to training in human thigh-muscle biopsies: 12 weeks of training in young and older adults (GSE97084, our own DESeq2 analysis), a random-effects meta-analysis of published training and inactivity studies in healthy people (MetaMEx), and old vs young muscle in living people. Each bar is the Spearman ρ between that signature and GTEx muscle ageing across MitoPathways. A negative ρ means pathways that fall with age tend to rise with training.</p>
     </div>
     <div class="legend"><span><i class="sw sq" style="background:var(--accent)"></i>Moves pathways against ageing (ρ &lt; 0)</span><span><i class="sw sq" style="background:var(--div-pos)"></i>Moves pathways with ageing (ρ &gt; 0)</span></div>
     <div class="chart" id="chart-human-rho"></div>
-    <div class="ex-grid">
-      <div class="stack">
-        <div class="controls"><div class="field"><label for="h-sig">Signature</label><select id="h-sig"></select></div></div>
+<div class="controls"><div class="field"><label for="h-sig">Signature</label><select id="h-sig"></select></div></div>
         <div class="legend"><span><i class="sw" style="background:var(--accent)"></i>Pathway moves against its ageing direction</span><span><i class="sw" style="background:var(--same)"></i>Same direction as ageing</span></div>
-        <div class="chart" id="chart-human-scatter"></div>
-      </div>
-      <div class="stack">
-        <div><span class="eyebrow">Rat vs human training</span><p class="note">Spearman ρ between each human training signature and rat training at each week. Positive means the two species move pathways the same way.</p></div>
-        <div class="chart scroll-x" id="chart-agree"></div>
-      </div>
-    </div>
-    <p class="caveat">GTEx and the rats are calf muscle; the human biopsies are thigh muscle. GSE97084 is also one of the MetaMEx HIIT and resistance studies. Mitochondrial pathways move together, so no single correlation here is significant on its own once people rather than genes are permuted; the evidence is that the direction repeats across independent datasets (next section).</p>
+        <div class="chart" id="chart-human-scatter" style="max-width:640px"></div>
+    <p class="caveat">GTEx is calf muscle; the human biopsies are thigh muscle. GSE97084 is also one of the MetaMEx HIIT and resistance studies. Mitochondrial pathways move together, so no single correlation here is significant on its own once people rather than genes are permuted; the evidence is that the direction repeats across independent datasets (next section).</p>
     <details class="table-view"><summary>Show as table</summary><div class="scroll-x" id="table-human"></div></details>
   </section>
 
@@ -395,12 +362,6 @@ footer { font-size: var(--step--1); color: var(--muted); border-top: 1px solid v
       <p class="note">Change in mitochondrial age as a share of each study's baseline gap between older and young adults: GSE97084 (12 weeks of training, older 65–80 vs young 18–30) and the independent MASTERS trial (14 weeks of resistance training in adults 65+, with placebo or metformin). −100% would mean an older person's muscle now matches a young person's. No model saw these people's data during training.</p>
       <div class="legend" id="ma-train-legend"></div>
       <div class="chart scroll-x" id="chart-ma-train"></div>
-    </div>
-    <div class="stack" id="ma-rats-wrap" hidden>
-      <h3>Against a sedentary control: rats</h3>
-      <p class="note">Neither human training study had a randomised untrained group; MoTrPAC did. 50 rats per muscle (10 sedentary, 10 per training duration, half female), mapped to human genes and scored with the human living-muscle model, which never saw rat data. Points show how far trained rats sit from sedentary rats of the same age, in standard deviations of the sedentary group (Cohen's d); below zero = younger-looking.</p>
-      <div class="legend"><span><i class="sw" style="background:var(--accent)"></i>Vastus lateralis (thigh, as in the human biopsies)</span><span><i class="sw sq" style="background:var(--ink-2)"></i>Gastrocnemius (calf, as in GTEx)</span></div>
-      <div class="chart scroll-x" id="chart-ma-rats"></div>
     </div>
     <div class="stack" id="ma-map-wrap" hidden>
       <h3>Everything on one scale</h3>
@@ -501,7 +462,7 @@ footer { font-size: var(--step--1); color: var(--muted); border-top: 1px solid v
       <div><b>Age in brackets</b><p class="note">Open-access GTEx gives 10-year brackets only, so the main task is young vs old, and the mitochondrial age estimate predicts brackets, not exact age.</p></div>
       <div><b>Post-mortem tissue</b><p class="note">Death type, ischemic time and RNA quality all shape expression and are linked to age.</p></div>
       <div><b>Cell composition</b><p class="note">Tissues change their cell mix with age; a pathway score can follow that rather than the cells themselves.</p></div>
-      <div><b>Small training studies</b><p class="note">Human training arms have 7–24 people (GSE97084, MASTERS), and no human training study had a randomised untrained group. The controlled evidence comes from rats (trained vs sedentary, 5 per sex per group, scored through human orthologs with a human model), a small randomised bed-rest study (exercise vs none during bed rest, 13 people) and a non-randomised comparison of trained and sedentary older adults.</p></div>
+      <div><b>Small training studies</b><p class="note">Human training arms have 7–24 people (GSE97084, MASTERS), and no human training study had a randomised untrained group. The closest controlled evidence is a small randomised bed-rest study (exercise vs none during bed rest, 13 people) and a non-randomised comparison of trained and sedentary older adults.</p></div>
       <div><b>Not an individual age clock</b><p class="note">Calibrated 90% ranges for one person span about 3.5 of 6 age brackets, and they fail in other laboratories. Mitochondrial age is for ranking people within a study and following change within a person.</p></div>
       <div><b>Small clinical cohorts</b><p class="note">Bed-rest groups have 6–19 people; sarcopenia cohorts have 4–24 sarcopenic men each, all men.</p></div>
       <div><b>No calorie restriction</b><p class="note">CALERIE's public release has only per-gene summaries pooled over both trial arms. Per-person data needs an application to the NIA Aging Research Biobank.</p></div>
@@ -513,7 +474,7 @@ footer { font-size: var(--step--1); color: var(--muted); border-top: 1px solid v
 
   <footer>
     <span>Final project · Machine Learning for Bioinformatics, KSE.</span>
-    <span>Data: GTEx v8 open access (gene TPM, 7 tissues), MitoCarta3.0 MitoPathways, MoTrPAC rat endurance training transcriptomics (standard and mitochondria-content-adjusted results), MoTrPAC per-animal muscle RNA-seq, human muscle training (GSE97084, MetaMEx, MASTERS GSE157585), nicotinamide riboside (GSE133261), living-muscle ageing (GSE97084, GSE164471, GSE157585), sarcopenia (GSE111016, GSE111010, GSE111006, GSE167186) and bed rest (GSE113165, GSE186045).</span>
+    <span>Data: GTEx v8 open access (gene TPM, 7 tissues), MitoCarta3.0 MitoPathways, human muscle training (GSE97084, MetaMEx, MASTERS GSE157585), nicotinamide riboside (GSE133261), living-muscle ageing (GSE97084, GSE164471, GSE157585), sarcopenia (GSE111016, GSE111010, GSE111006, GSE167186) and bed rest (GSE113165, GSE186045).</span>
   </footer>
 </div>
 <div id="tip" role="tooltip"></div>
@@ -583,9 +544,6 @@ const assoc = D.ageing.assoc;
 const ageEff = {}; const ageFdr = {};
 assoc.forEach((r) => { (ageEff[r.tissue] ||= {})[r.pathway] = r.effect_per_decade; (ageFdr[r.tissue] ||= {})[r.pathway] = r.fdr; });
 const ALL_TISSUES = Object.keys(L);
-const rhoRows = D.exercise.rho;
-const rhoOf = (data, t, g) => { const r = rhoRows.find((x) => x.data === data && x.gtex_tissue === t && x.group === g); return r ? r.spearman_rho : null; };
-const perm = Object.fromEntries(D.exercise.perm.map((r) => [r.tissue, r]));
 const hb = D.confounding.hardy_by_age;
 const vent = (t, g) => hb.find((r) => r.tissue === t && r.group === g);
 
@@ -593,10 +551,7 @@ const vent = (t, g) => hb.find((r) => r.tissue === t && r.group === g);
 (function hero() {
   const ventY = ALL_TISSUES.map((t) => vent(t, "young").ventilator), ventO = ALL_TISSUES.map((t) => vent(t, "old").ventilator);
   const nSig = ALL_TISSUES.map((t) => [t, assoc.filter((r) => r.tissue === t && r.fdr < 0.05).length]).sort((a, b) => b[1] - a[1]);
-  const mus8 = rhoOf("standard", "muscle_skeletal", "8w");
   const none = nSig.filter((d) => d[1] === 0).map((d) => L[d[0]].replace(/ \(.*\)/, "").toLowerCase());
-  const pm = perm.muscle_skeletal, pTxt = pm ? (pm.p_perm_one_sided <= 0.002 ? "p < 0.002" : `p = ${pm.p_perm_one_sided.toFixed(3)}`) : "";
-  const notEx = Object.keys(D.exercise.tissue_map).filter((t) => rhoOf("standard", t, "8w") > -0.2).map((t) => L[t].replace(/ \(.*\)/, "").toLowerCase());
   const list = (a) => (a.length > 1 ? a.slice(0, -1).join(", ") + " or " + a[a.length - 1] : a[0] || "");
   const humAer = D.human ? D.human.rows.find((r) => r.key === "MetaMEx aerobic") : null;
   let q1 = "Results being updated", q1src = "notebook 02";
@@ -613,10 +568,9 @@ const vent = (t, g) => hb.find((r) => r.tissue === t && r.group === g);
     ["Can mitochondrial programmes predict a donor's age group?", q1, q1src],
     ["Which pathways carry the signal, and in which tissues?", `Most in ${L[nSig[0][0]].toLowerCase()}, ${L[nSig[1][0]].toLowerCase()} and ${L[nSig[2][0]].toLowerCase()} (${nSig[2][1]}–${nSig[0][1]} pathways)${none.length ? `; none in ${list(none)}` : ""}`, "notebook 03 · FDR < 5%"],
     ["Does death type confound the age signal?", `Yes. ${pct(Math.min(...ventY))}–${pct(Math.max(...ventY))} of young donors died on a ventilator, vs ${pct(Math.min(...ventO))}–${pct(Math.max(...ventO))} of old donors`, "notebook 01 · 7 tissues"],
-    ["Does endurance training oppose ageing?", `In skeletal muscle: ρ = ${f2(mus8)} after 8 weeks of rat training` +
-      (humAer ? `, ${f2(humAer.rho)} for human aerobic training` : "") +
-      (D.robust ? `. Each study alone is weak, but ${D.robust.sign_hits} of ${D.robust.signs.length} independent datasets point the same way` : ` (permutation ${pTxt})`) +
-      `. Not in ${list(notEx)}`, D.robust ? "notebooks 04–06 · rat and human muscle" : "notebook 04 · MoTrPAC rat"],
+    ["Does training oppose ageing in muscle?", (humAer ? `Across pathways, human aerobic training runs against muscle ageing (ρ = ${f2(humAer.rho)})` : "Results being updated") +
+      (D.robust ? `. Each study alone is weak, but ${D.robust.sign_hits} of ${D.robust.signs.length} independent human datasets point the same way (sign test p = ${f2(D.robust.sign_p)})` : ""),
+      "notebooks 05–06 · human muscle"],
   ];
   $("#qa").innerHTML = items.map(([q, a, s]) => `<div><span class="q">${q}</span><span class="a">${a}</span><span class="src">${s}</span></div>`).join("");
 })();
@@ -921,13 +875,9 @@ const game = { tissue: "muscle_skeletal", order: [], i: 0, you: [], model: [], a
     const size = D.ageing.pathway_size[p];
     detail.innerHTML = `<div class="field"><label for="heat-pick">Any pathway</label><select id="heat-pick">${allSorted.map((k) => `<option ${k === p ? "selected" : ""} value="${k}">${pretty(k)}</option>`).join("")}</select></div>
       <h3>${pretty(p)}</h3><p class="note">${size} genes in MitoCarta3.0 · significant in ${nSig[p] || 0} of 7 tissues</p>
-      <div><span class="eyebrow">Ageing effect per decade</span><div class="chart" id="d-age"></div></div>
-      <div><span class="eyebrow">Rat training, 8 weeks (median logFC)</span><div class="chart" id="d-ex"></div></div>`;
+      <div><span class="eyebrow">Ageing effect per decade</span><div class="chart" id="d-age"></div></div>`;
     $("#heat-pick").addEventListener("change", (e) => { const k = e.target.value; const r = [...svg.querySelectorAll(".heat-row")].find((g) => g.querySelector(".rowlabel").textContent === pretty(k)); select(k, r); });
     bars($("#d-age"), ALL_TISSUES.map((t) => [L[t], ageEff[t][p], ageFdr[t][p] < 0.05]), 3, true);
-    const tm = D.exercise.tissue_map;
-    const exv = Object.entries(tm).map(([gt, mo]) => { const r = D.exercise.logfc.find((x) => x.data === "standard" && x.tissue_code === mo && x.group === "8w" && x.pathway === p); return [L[gt], r ? r.logfc : null, false]; }).filter((d) => d[1] != null);
-    if (exv.length) bars($("#d-ex"), exv, 4, false); else $("#d-ex").innerHTML = `<p class="note">Fewer than 5 mapped genes in MoTrPAC.</p>`;
   }
   function bars(el, items, dec, useDiv) {
     const W = 380, rowH = 22, left = 150, right = 56, H = items.length * rowH + 4;
@@ -945,83 +895,6 @@ const game = { tissue: "muscle_skeletal", order: [], i: 0, you: [], model: [], a
     el.innerHTML = ""; el.appendChild(s);
   }
   select(...selRow);
-})();
-
-// ------------------------------------------------------------------ exercise vs ageing
-const xs = { tissue: "muscle_skeletal", week: "8w", data: "standard" };
-(function exerciseSec() {
-  const tm = D.exercise.tissue_map, tis = Object.keys(tm), WEEKS = ["1w", "2w", "4w", "8w"];
-  fillSelect($("#x-tissue"), tis, xs.tissue);
-  $("#x-tissue").addEventListener("change", (e) => { xs.tissue = e.target.value; draw(); });
-  segmented($("#x-week"), xs.week, (v) => { xs.week = v; draw(); });
-  segmented($("#x-data"), xs.data, (v) => { xs.data = v; draw(); });
-  const fcIdx = {};
-  D.exercise.logfc.forEach((r) => { ((fcIdx[r.data] ||= {})[r.tissue_code + "|" + r.group] ||= {})[r.pathway] = r.logfc; });
-
-  function draw() { scatter(); rhoLines(); }
-  function scatter() {
-    const ex = fcIdx[xs.data][tm[xs.tissue] + "|" + xs.week] || {}, age = ageEff[xs.tissue];
-    const pts = Object.keys(ex).filter((p) => age[p] != null).map((p) => ({ p, x: age[p], y: ex[p] }));
-    const W = 560, H = 400, m = { l: 58, r: 18, t: 16, b: 46 };
-    const xe = Math.max(...pts.map((d) => Math.abs(d.x))) * 1.1, ye = Math.max(...pts.map((d) => Math.abs(d.y))) * 1.1;
-    const X = (v) => m.l + ((v + xe) / (2 * xe)) * (W - m.l - m.r), Y = (v) => H - m.b - ((v + ye) / (2 * ye)) * (H - m.t - m.b);
-    const svg = svgRoot(W, H, "Ageing effect vs training response per pathway");
-    const g = S("g", { class: "grid" }, svg);
-    const tx = ticks(xe), ty = ticks(ye);
-    tx.forEach((v) => { S("line", { x1: X(v), x2: X(v), y1: m.t, y2: H - m.b }, g); T(svg, X(v), H - m.b + 16, v.toFixed(2), { "text-anchor": "middle", class: "t-muted t-mono", "font-size": 10 }); });
-    ty.forEach((v) => { S("line", { x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v) }, g); T(svg, m.l - 6, Y(v) + 3, v.toFixed(3), { "text-anchor": "end", class: "t-muted t-mono", "font-size": 10 }); });
-    S("line", { x1: X(0), x2: X(0), y1: m.t, y2: H - m.b, stroke: css("--axis"), "stroke-width": 1.5 }, svg);
-    S("line", { x1: m.l, x2: W - m.r, y1: Y(0), y2: Y(0), stroke: css("--axis"), "stroke-width": 1.5 }, svg);
-    T(svg, (m.l + W - m.r) / 2, H - 8, "GTEx ageing effect (score units per decade)", { "text-anchor": "middle", "font-size": 11.5 });
-    T(svg, 14, (m.t + H - m.b) / 2, "MoTrPAC training, median logFC", { "text-anchor": "middle", "font-size": 11.5, transform: `rotate(-90 14 ${(m.t + H - m.b) / 2})` });
-    T(svg, W - m.r - 4, m.t + 12, "older ↑, trained ↑", { "text-anchor": "end", class: "t-muted t-mono", "font-size": 10 });
-    T(svg, m.l + 4, m.t + 12, "older ↓, trained ↑", { class: "t-muted t-mono", "font-size": 10 });
-    const top = [...pts].sort((a, b) => Math.abs(b.x) / xe + Math.abs(b.y) / ye - (Math.abs(a.x) / xe + Math.abs(a.y) / ye)).slice(0, 5).map((d) => d.p);
-    pts.forEach((d) => {
-      const opp = d.x * d.y < 0;
-      const c = S("circle", { cx: X(d.x), cy: Y(d.y), r: 4.5, fill: opp ? "var(--accent)" : "var(--same)", stroke: "var(--paper)", "stroke-width": 1.5, tabindex: 0 }, svg);
-      hover(c, `<b>${pretty(d.p)}</b><br>Ageing: ${signed(d.x, 3)} per decade<br>Training: ${signed(d.y, 4)} logFC<br>${opp ? "Opposes ageing" : "Same direction as ageing"}`);
-    });
-    top.forEach((p) => { const d = pts.find((q) => q.p === p); const lab = pretty(p); T(svg, X(d.x) + (d.x > 0 ? -7 : 7), Y(d.y) - 7, lab.length > 24 ? lab.slice(0, 23) + "…" : lab, { "font-size": 10.5, "text-anchor": d.x > 0 ? "end" : "start", class: "t-ink" }); });
-    const el = $("#chart-scatter"); el.innerHTML = ""; el.appendChild(svg);
-    const rho = rhoOf(xs.data, xs.tissue, xs.week);
-    $("#x-rho").textContent = `ρ = ${f2(rho)}`;
-    const pm = perm[xs.tissue];
-    $("#x-rho-note").textContent = `${pts.length} pathways · ${L[xs.tissue]} vs rat ${tm[xs.tissue]} · ${xs.week.replace("w", " weeks")}` +
-      (xs.week === "8w" && xs.data === "standard" && pm ? ` · gene-permutation p ${pm.p_perm_one_sided <= 0.002 ? "< 0.002" : "= " + pm.p_perm_one_sided.toFixed(3)} (optimistic, see robustness)` : "");
-  }
-  function ticks(e) { const s = e > 0.1 ? 0.1 : e > 0.04 ? 0.02 : e > 0.01 ? 0.005 : 0.002; const out = []; for (let v = -Math.floor(e / s) * s; v <= e + 1e-9; v += s) out.push(+v.toFixed(4)); return out; }
-  function rhoLines() {
-    const W = 420, H = 300, m = { l: 44, r: 120, t: 14, b: 34 }, lo = -0.7, hi = 0.6;
-    const X = (i) => m.l + (i / 3) * (W - m.l - m.r), Y = (v) => m.t + ((hi - v) / (hi - lo)) * (H - m.t - m.b);
-    const svg = svgRoot(W, H, "Spearman rho over training weeks per tissue");
-    const g = S("g", { class: "grid" }, svg);
-    [-0.6, -0.4, -0.2, 0, 0.2, 0.4].forEach((v) => { S("line", { x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v) }, g); T(svg, m.l - 6, Y(v) + 3, v.toFixed(1), { "text-anchor": "end", class: "t-muted t-mono", "font-size": 10 }); });
-    S("line", { x1: m.l, x2: W - m.r, y1: Y(0), y2: Y(0), stroke: css("--axis"), "stroke-width": 1.5 }, svg);
-    WEEKS.forEach((w, i) => T(svg, X(i), H - 12, w.replace("w", " wk"), { "text-anchor": "middle", class: "t-muted t-mono", "font-size": 10 }));
-    const order = [...tis.filter((t) => t !== xs.tissue), xs.tissue];
-    const ends = [];
-    order.forEach((t) => {
-      const sel = t === xs.tissue, vals = WEEKS.map((w) => rhoOf(xs.data, t, w));
-      const d = vals.map((v, i) => `${i ? "L" : "M"}${X(i)},${Y(v)}`).join("");
-      S("path", { d, fill: "none", stroke: sel ? "var(--accent)" : "var(--same)", "stroke-width": sel ? 2.5 : 1.5, "stroke-linejoin": "round" }, svg);
-      vals.forEach((v, i) => {
-        const c = S("circle", { cx: X(i), cy: Y(v), r: sel ? 5 : 3.5, fill: sel ? "var(--accent)" : "var(--same)", stroke: "var(--paper)", "stroke-width": 1.5, tabindex: sel ? 0 : -1 }, svg);
-        const hit = S("circle", { cx: X(i), cy: Y(v), r: 12, fill: "transparent" }, svg);
-        hover(hit, `<b>${L[t]}</b> · ${WEEKS[i].replace("w", " weeks")}<br>ρ = ${f2(v)}`);
-        if (sel) hover(c, `<b>${L[t]}</b> · ${WEEKS[i].replace("w", " weeks")}<br>ρ = ${f2(v)}`);
-      });
-      ends.push({ t, y: Y(vals[3]), sel });
-    });
-    ends.sort((a, b) => a.y - b.y);
-    for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 13) ends[i].y = ends[i - 1].y + 13;
-    ends.forEach((e) => T(svg, W - m.r + 8, e.y + 4, L[e.t], { "font-size": 11, class: e.sel ? "t-ink" : "t-muted", "font-weight": e.sel ? 600 : 400 }));
-    const el = $("#chart-rho"); el.innerHTML = ""; el.appendChild(svg);
-  }
-  $("#table-rho").innerHTML = table([{ h: "Tissue", f: (t) => L[t[0]] }, { h: "Results", f: (t) => (t[1] === "standard" ? "Standard" : "Mito-content adjusted") },
-    ...WEEKS.map((w) => ({ h: w.replace("w", " wk"), num: 1, f: (t) => f2(rhoOf(t[1], t[0], w)) }))],
-    tis.flatMap((t) => [[t, "standard"], [t, "mito_adjusted"]]));
-  draw();
 })();
 
 // ------------------------------------------------------------------ robustness (notebooks 03, 05-07)
@@ -1124,11 +997,11 @@ const xs = { tissue: "muscle_skeletal", week: "8w", data: "standard" };
     <p><b>In GSE97084, training did not make muscle look younger to the whole-transcriptome classifier.</b> After 12 weeks its age score did not drop consistently in any group${younger.length ? `; the only significant change was ${younger.map((r) => `${r.arm} in ${r.age.toLowerCase()} adults (${r.features.replace("_", " ")})`).join(", ")}, which looked older` : ""}. In the MASTERS trial it dropped modestly. The mitochondrial age estimate dropped clearly in both studies: see the next section.</p>`;
 })();
 
-// ------------------------------------------------------------------ humans vs rats (notebook 05)
+// ------------------------------------------------------------------ human training vs ageing (notebook 05)
 (function humans() {
   const Hd = D.human; if (!Hd) return;
   $("#humans").hidden = false;
-  const GROUPS = [["check", "Ageing checks"], ["rat", "Rat training (MoTrPAC)"], ["human", "Human training"]];
+  const GROUPS = [["check", "Ageing checks"], ["human", "Human training"]];
   const byKey = Object.fromEntries(Hd.rows.map((r) => [r.key, r]));
   const sigLabel = (k) => (byKey[k] ? byKey[k].label + (byKey[k].source.startsWith("GSE97084") ? " · GSE97084" : byKey[k].source.startsWith("MetaMEx") ? " · MetaMEx" : "") : k);
 
@@ -1162,7 +1035,7 @@ const xs = { tissue: "muscle_skeletal", week: "8w", data: "standard" };
 
   // scatter: GTEx ageing vs chosen signature
   const sel = $("#h-sig");
-  const choices = Hd.rows.filter((r) => r.group !== "rat").map((r) => r.key);
+  const choices = Hd.rows.map((r) => r.key);
   sel.innerHTML = choices.map((k) => `<option value="${k}">${sigLabel(k)}</option>`).join("");
   sel.value = choices.includes("MetaMEx aerobic") ? "MetaMEx aerobic" : choices[0];
   sel.addEventListener("change", scatter);
@@ -1193,24 +1066,6 @@ const xs = { tissue: "muscle_skeletal", week: "8w", data: "standard" };
   }
   scatter();
 
-  // rat vs human agreement grid
-  (function agree() {
-    const rows = Hd.human_cols, cols = Hd.rat_cols, cw = 52, ch = 26, left = 230, top = 26, W = left + cols.length * cw + 4, H = top + rows.length * ch + 4;
-    const svg = svgRoot(W, H, "Spearman rho between human and rat training signatures");
-    svg.style.minWidth = "420px";
-    const mix = (v) => `color-mix(in oklab, var(${v >= 0 ? "--div-pos" : "--div-neg"}) ${Math.round(Math.min(1, Math.abs(v)) * 100)}%, var(--div-mid))`;
-    cols.forEach((c, j) => T(svg, left + j * cw + cw / 2, top - 9, c.replace("Rat ", "").replace("w", " wk"), { "text-anchor": "middle", class: "t-muted t-mono", "font-size": 10.5 }));
-    rows.forEach((r, i) => {
-      T(svg, left - 8, top + i * ch + ch / 2 + 4, sigLabel(r), { "text-anchor": "end", "font-size": 11 });
-      cols.forEach((c, j) => {
-        const v = Hd.agree[i][j];
-        const cell = S("rect", { x: left + j * cw + 1, y: top + i * ch + 1, width: cw - 2, height: ch - 2, rx: 3, fill: mix(v), tabindex: 0 }, svg);
-        T(svg, left + j * cw + cw / 2, top + i * ch + ch / 2 + 4, f2(v), { "text-anchor": "middle", class: "t-mono", "font-size": 10, fill: Math.abs(v) > 0.55 ? "var(--paper)" : "var(--ink)", "pointer-events": "none" });
-        hover(cell, `<b>${sigLabel(r)}</b><br>vs ${byKey[c] ? byKey[c].label : c}<br>ρ = ${signed(v)}`);
-      });
-    });
-    $("#chart-agree").appendChild(svg);
-  })();
 })();
 
 // ---------------------------------------------------------------- mitochondrial age (notebook 09)
@@ -1313,36 +1168,6 @@ const xs = { tissue: "muscle_skeletal", week: "8w", data: "standard" };
     $("#chart-ma-train").appendChild(svg);
   })();
 
-  // rats: trained vs sedentary controls (living-muscle model), Cohen's d per training duration and muscle
-  (function ratChart() {
-    const RT = (A.rats || []).filter((r) => r.model === "living model"); if (!RT.length) return;
-    $("#ma-rats-wrap").hidden = false;
-    const rowsR = ["1 week", "2 weeks", "4 weeks", "8 weeks", "any (sex-adjusted)"];
-    const LBL = { "1 week": "1 week", "2 weeks": "2 weeks", "4 weeks": "4 weeks", "8 weeks": "8 weeks", "any (sex-adjusted)": "All trained (sex-adjusted)" };
-    const MUS = [{ k: "vastus lateralis", shape: "circle" }, { k: "gastrocnemius", shape: "square" }];
-    const W = 560, rowH = 34, left = 190, right = 24, top = 26, H = top + rowsR.length * rowH + 30, lo = -1.6, hi = 0.8;
-    const x = (v) => left + ((Math.max(lo, Math.min(hi, v)) - lo) / (hi - lo)) * (W - left - right);
-    const svg = svgRoot(W, H, "Trained vs sedentary rats, Cohen's d of the living-muscle mitochondrial score");
-    const g0 = S("g", { class: "grid" }, svg);
-    [-1.5, -1, -0.5, 0, 0.5].forEach((v) => { S("line", { x1: x(v), x2: x(v), y1: top - 8, y2: H - 22 }, g0); T(svg, x(v), top - 14, `${v > 0 ? "+" : ""}${v}`, { "text-anchor": "middle", class: "t-muted t-mono", "font-size": 10 }); });
-    S("line", { x1: x(0), x2: x(0), y1: top - 8, y2: H - 22, stroke: "var(--axis)", "stroke-width": 1.5 }, svg);
-    rowsR.forEach((grp, i) => {
-      const cy = top + i * rowH + rowH / 2 + (grp.startsWith("any") ? 8 : 0);
-      T(svg, left - 10, cy + 4, LBL[grp], { "text-anchor": "end", "font-size": 11.5, "font-weight": grp.startsWith("any") ? 600 : 400 });
-      MUS.forEach((m, j) => {
-        const r = RT.find((x) => x.muscle === m.k && x.trained === grp); if (!r) return;
-        const cyj = cy + (j - 0.5) * 9;
-        const mk = m.shape === "square"
-          ? S("rect", { x: x(r.cohens_d) - 4.5, y: cyj - 4.5, width: 9, height: 9, rx: 1.5, fill: "var(--ink-2)", stroke: "var(--paper)", "stroke-width": 1.5, tabindex: 0 }, svg)
-          : S("circle", { cx: x(r.cohens_d), cy: cyj, r: 5, fill: "var(--accent)", stroke: "var(--paper)", "stroke-width": 1.5, tabindex: 0 }, svg);
-        hover(mk, `<b>${m.k}, ${LBL[grp].toLowerCase()}</b><br>d = ${signed(r.cohens_d)} vs ${r.n_control} sedentary rats (${r.n_trained} trained)<br>p = ${f2(r.p)} · FDR = ${f2(r.fdr)}`);
-      });
-    });
-    T(svg, x(0) - 6, H - 6, "← trained rats look younger", { "text-anchor": "end", class: "t-muted", "font-size": 10.5 });
-    svg.style.minWidth = "500px"; svg.style.maxWidth = "680px";
-    $("#chart-ma-rats").appendChild(svg);
-  })();
-
   // shared dot-row chart: rows (with optional block headings) x series (circle / square / ring), optional CI whiskers
   const SHAPES = {
     circle: { fill: "var(--accent)", sw: "background:var(--accent)" },
@@ -1389,7 +1214,6 @@ const xs = { tissue: "muscle_skeletal", week: "8w", data: "standard" };
                   Inactivity: "Inactivity", "Sarcopenia: sarcopenic vs healthy": "Sarcopenia: sarcopenic vs healthy older men" };
     const NICE = { "GSE97084 older, 12 wk": "Older, 12 wk (GSE97084)", "GSE97084 young, 12 wk": "Young, 12 wk (GSE97084)",
                    "MASTERS older, 14 wk + placebo": "Older, 14 wk + placebo (MASTERS)", "MASTERS older, 14 wk + metformin": "Older, 14 wk + metformin (MASTERS)",
-                   "Rats, vastus lateralis: trained vs sedentary": "Rats vs sedentary, thigh", "Rats, gastrocnemius: trained vs sedentary": "Rats vs sedentary, calf",
                    "Nicotinamide riboside vs placebo": "Nicotinamide riboside vs placebo", "Bed rest 5 d, older": "Bed rest 5 days, older",
                    "Bed rest 5 d, young": "Bed rest 5 days, young", "Bed rest 35 d, alone": "Bed rest 35 days, alone",
                    "Bed rest 35 d, with exercise": "Bed rest 35 days + exercise", GSE167186: "GSE167186 (US)", Hertfordshire: "Hertfordshire (UK)",
@@ -1565,8 +1389,6 @@ const xs = { tissue: "muscle_skeletal", week: "8w", data: "standard" };
   const poolL = (A.pooled || []).find((r) => r.model.startsWith("living") && r.pooled === "older adults, no metformin");
   const metT = (A.met_vs_training || []).find((r) => r.comparison.includes("training response"));
   const metA = (A.met_vs_training || []).find((r) => r.comparison.includes("ageing"));
-  const ratAny = (A.rats || []).find((r) => r.model === "living model" && r.muscle === "vastus lateralis" && r.trained.startsWith("any"));
-  const rat8 = (A.rats || []).find((r) => r.model === "living model" && r.muscle === "vastus lateralis" && r.trained === "8 weeks");
   const adj3 = best3.map((b) => (A.adjusted || []).find((r) => r.tissue === b.tissue)).filter(Boolean);
   $("#ma-notes").innerHTML = `
     <p><b>It works inside GTEx in ${andList(best3.map((r) => short(r.tissue).toLowerCase()))}.</b> Average error ${andList(best3.map((r) => `${fmt1(r.mae_best_mito)} years in ${short(r.tissue).toLowerCase()}`))}, against ${fmt1(Math.min(...best3.map((r) => r.mae_baseline)))}–${fmt1(Math.max(...best3.map((r) => r.mae_baseline)))} for guessing. ${worst.length ? `${andList(worst.map((r, i) => (i ? short(r.tissue).toLowerCase() : short(r.tissue))))} improve on guessing by less than a year.` : ""} Mitochondrial genes must be used directly: averaged into pathway scores they reach only ${fmt1(Math.min(...pw))}–${fmt1(Math.max(...pw))} years.</p>
@@ -1574,7 +1396,7 @@ const xs = { tissue: "muscle_skeletal", week: "8w", data: "standard" };
     ${adjT.length ? `<p><b>It survives batch, cell mix and mitochondrial content.</b> Adjusted for all of them, the estimate keeps ${rng(adjT.map((r) => 100 * r.share_of_unadjusted))}% of its slope with age in every tissue. Unlike single pathways, it does not fade. Given those covariates, MitoCarta genes still improve the age estimate by ${andList(adj3.map((r) => `${fmt1(r.gain_years)} years in ${short(r.tissue).toLowerCase()}`))}.</p>` : ""}
     <p><b>It squeezes towards the middle.</b> The order is right, but in ${andList(best3.map((r) => short(r.tissue).toLowerCase()))}, donors in their 20s are estimated ${rng(best3.map((r) => edge(r.tissue, 0)))} years too old and those in their 70s ${rng(best3.map((r) => -edge(r.tissue, -1)))} years too young: the signal is modest, so the model hedges towards the average.</p>
     ${tr.length ? `<p><b>Training lowers it, most in older adults.</b> After 12 weeks of training (GSE97084), older adults' mitochondrial age moved ${pct(trOld)} of the way to young adults' baseline, by two independent models (one trained on GTEx, one on living muscle; p &lt; 0.001). Young adults moved ${pct(trYoung)}. ${relOld.length ? `It is not just more mitochondria: models blind to the total amount, or without the mitochondrial-DNA genes, still show older adults moving ${andList(relOld.map((r) => `${Math.round(-r.change_pct_of_old_young_gap)}%`))}. Training shifts the programme's composition towards a younger pattern.` : ""}${ivPla.length ? ` <b>It replicates</b> in an independent trial (MASTERS, adults 65+, 14 weeks of resistance training): ${pctRange(ivPla)}% with placebo in all five mitochondrial models (FDR ${fdrTxt(Math.max(...ivPla.map((r) => r.fdr)))}), a little less with metformin (${pctRange(ivMet)}%, difference not significant), and nothing for an NAD⁺ supplement (nicotinamide riboside vs placebo, all FDR ≥ ${f2(Math.min(...ivNR.map((r) => r.fdr)))}).` : ""} This describes the muscle, not the person.</p>` : ""}
-    ${poolL ? `<p><b>Pooled and controlled.</b> Across both studies, scored only by models that never saw them, older adults without metformin moved ${Math.round(-poolL.pooled_change_pct)}% of the way to the young baseline (95% CI ${Math.round(-poolL.ci_hi)}–${Math.round(-poolL.ci_lo)}%, ${poolL.n_people} people); the effect is larger in older than in young adults, smaller with HIIT, and the same in men and women. ${metT ? `Metformin pushes the other way: across pathways its effect runs against the training response (ρ ${signed(metT.rho)}) and with the ageing direction (ρ ${signed(metA.rho)}), although no single pathway stands out.` : ""} ${ratAny ? `Neither human training study had a randomised untrained group, but the rat study did: trained rats look younger than sedentary rats of the same age to the human living-muscle model (vastus lateralis d ${signed(ratAny.cohens_d)}, FDR ${fdrTxt(ratAny.fdr)}; after 8 weeks d ${signed(rat8.cohens_d)}).` : ""}</p>` : ""}
+    ${poolL ? `<p><b>Pooled and controlled.</b> Across both studies, scored only by models that never saw them, older adults without metformin moved ${Math.round(-poolL.pooled_change_pct)}% of the way to the young baseline (95% CI ${Math.round(-poolL.ci_hi)}–${Math.round(-poolL.ci_lo)}%, ${poolL.n_people} people); the effect is larger in older than in young adults, smaller with HIIT, and the same in men and women. ${metT ? `Metformin pushes the other way: across pathways its effect runs against the training response (ρ ${signed(metT.rho)}) and with the ageing direction (ρ ${signed(metA.rho)}), although no single pathway stands out.` : ""}</p>` : ""}
     ${st ? `<p><b>A person's tissues move together.</b> Adjusted for death type, sample quality and processing batch, the mitochondrial age gap still correlates between tissues of the same donor (${andList(core.map((r) => `${r.pair.replace(" – ", "–")} ρ ${f2(r.rho)}`))}). One shared factor carries ${Math.round(st.factor.pc1_share * 100)}% of the variation across five tissues, against ${Math.round(st.factor.null_mean * 100)}% by chance (${st.factor.n_donors} donors). Part of it is a whole-body mitochondrial state rather than a rate of ageing.</p>` : ""}
     <p><b>It transfers best between living cohorts.</b> A GTEx muscle version separates young from older adults in GSE97084 (AUC ${f2(em.GSE97084_auc_old_vs_young)}) but barely tracks exact age in GSE164471, ages 22–83 (ρ ${f2(em.GSE164471_rho)}), where the whole-transcriptome estimate holds (ρ ${f2(ea.GSE164471_rho)}). A mitochondrial model trained on one living cohort does transfer to the other, so living muscle shares a mitochondrial ageing pattern that post-mortem GTEx only partly matches.</p>
     <p><b>What drives it in muscle.</b> Higher in older donors: ${names(tp.filter((p) => p.coef > 0).reverse())}. Lower: ${names(tp.filter((p) => p.coef < 0))}.</p>

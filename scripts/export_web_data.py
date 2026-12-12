@@ -42,6 +42,7 @@ def evidence_map():
     ev = read("22_evidence_map.csv")
     if ev is None:
         return None
+    ev = ev[~ev["block"].str.startswith("Rat") & ~ev["contrast"].str.startswith("Rat")]     # human data only
     new = read("24_contrasts_composition_adjusted.csv")
     if new is not None and "raw_lo" in new:
         new = new[~new["contrast"].isin(ev["contrast"])]
@@ -86,31 +87,9 @@ def ageing():
             "pathway_size": sizes}
 
 
-def exercise():
-    fc = read("04_motrpac_pathway_logfc_standard.csv")
-    fc_adj = read("04_motrpac_pathway_logfc_mito_adjusted.csv")
-    out = {"rho": records(pd.concat([read("04_ageing_vs_exercise_standard.csv"),
-                                    read("04_ageing_vs_exercise_mito_adjusted.csv")]), 4),
-           "perm": records(read("04_permutation_test_8w.csv"), 4),
-           "by_sex": records(read("04_ageing_vs_exercise_by_sex.csv"), 4)}
-    # per-pathway exercise logFC (sexes averaged) per MoTrPAC tissue and week, both analyses
-    pts = []
-    for data, d in [("standard", fc), ("mito_adjusted", fc_adj)]:
-        g = d.groupby(["tissue_code", "group", "pathway"])["median_logfc"].mean().reset_index()
-        pts.append(g.assign(data=data))
-    pts = pd.concat(pts)
-    out["logfc"] = records(pts.rename(columns={"median_logfc": "logfc"}), 5)
-    out["tissue_map"] = C.MOTRPAC_TISSUES
-    return out
-
-
 HUMAN_LABELS = {
     "Living ageing (old vs young)": ("check", "Living muscle, old vs young", "GSE97084 baseline biopsies, 52 adults"),
     "MetaMEx inactivity": ("check", "Inactivity (bed rest, immobilisation)", "MetaMEx, 16 studies"),
-    "Rat 1w": ("rat", "Rat endurance, 1 week", "MoTrPAC gastrocnemius"),
-    "Rat 2w": ("rat", "Rat endurance, 2 weeks", "MoTrPAC gastrocnemius"),
-    "Rat 4w": ("rat", "Rat endurance, 4 weeks", "MoTrPAC gastrocnemius"),
-    "Rat 8w": ("rat", "Rat endurance, 8 weeks", "MoTrPAC gastrocnemius"),
     "MetaMEx aerobic": ("human", "Aerobic, all ages", "MetaMEx, 21 studies"),
     "MetaMEx aerobic young": ("human", "Aerobic, young", "MetaMEx, 13 studies"),
     "MetaMEx aerobic elderly": ("human", "Aerobic, elderly", "MetaMEx, 7 studies"),
@@ -142,11 +121,8 @@ def human():
         rho = float(corr.loc[name, "GTEx ageing"])
         fdr = float(vs_age.loc[name, "fdr"]) if name in vs_age.index else None
         rows.append({"key": name, "group": group, "label": label, "source": source, "rho": r(rho, 3), "fdr": r(fdr, 4)})
-    human_cols = [k for k, v in HUMAN_LABELS.items() if v[0] == "human" and k in corr.index]
-    rat_cols = [k for k, v in HUMAN_LABELS.items() if v[0] == "rat" and k in corr.columns]
-    agree = [[r(float(corr.loc[h, c]), 3) for c in rat_cols] for h in human_cols]
     pts = {k: {p: r(float(v), 5) for p, v in sig[k].dropna().items()} for k in ["GTEx ageing"] + [x["key"] for x in rows]}
-    return {"rows": rows, "rat_cols": rat_cols, "human_cols": human_cols, "agree": agree, "signatures": pts}
+    return {"rows": rows, "signatures": pts}
 
 
 def tool_data():
@@ -201,7 +177,7 @@ def robustness():
         return None
     corr = read("05_signature_correlation.csv"); corr = corr.set_index(corr.columns[0])
     indep = {"HIIT young": -1, "HIIT old": -1, "RT young": -1, "RT old": -1, "CT young": -1, "CT old": -1,
-             "MetaMEx aerobic": -1, "Rat 8w": -1, "MetaMEx inactivity": +1}
+             "MetaMEx aerobic": -1, "MetaMEx inactivity": +1}
     signs = [{"key": k, "label": HUMAN_LABELS[k][1], "source": HUMAN_LABELS[k][2], "rho": r(float(corr.loc[k, "GTEx ageing"]), 3),
               "expected": e} for k, e in indep.items() if k in corr.index]
     from scipy.stats import binomtest
@@ -221,7 +197,7 @@ def robustness():
         "gain_ext": records(read("06_gain_extended_covariates.csv"), 4),
         "vent_ext": records(read("06_ventilator_extended.csv"), 4),
         "ladder": records(ladder, 3),
-        "exercise_adj": records(read("06_exercise_vs_adjusted_ageing.csv"), 3),
+        "exercise_adj": records(read("06_exercise_vs_adjusted_ageing.csv").query("not signature.str.startswith('Rat')", engine="python"), 3),
         "tuning_max_change": r(float((tv["auc_mean"] - tv["untuned_auc"]).abs().max()), 3),
         "tuning_linear_wins": int(tv["family"].isin(["logreg", "svm_linear"]).sum()), "tuning_cells": int(len(tv)),
         "external": records(read("07_external_validation.csv").drop(columns=["params"]), 4),
@@ -280,8 +256,6 @@ def mito_age():
             "pooled": None if read("17_pooled_meta.csv") is None else records(read("17_pooled_meta.csv"), 4),
             "moderators": None if read("17_effect_moderators.csv") is None else records(read("17_effect_moderators.csv"), 4),
             "met_vs_training": None if read("17_metformin_vs_training.csv") is None else records(read("17_metformin_vs_training.csv"), 4),
-            "rats": None if read("18_rat_trained_vs_control.csv") is None else records(read("18_rat_trained_vs_control.csv"), 4),
-            "rat_dose": None if read("18_rat_dose_response.csv") is None else records(read("18_rat_dose_response.csv"), 4),
             "conformal_gtex": None if read("19_conformal_gtex_coverage.csv") is None else
                 records(read("19_conformal_gtex_coverage.csv").query("alpha == 0.1"), 4),
             "conformal_living": None if read("19_conformal_living_transfer.csv") is None else
@@ -379,7 +353,7 @@ def models():
 def main():
     explorer, game = models()
     data = {"labels": LABEL, "model_tissues": MODEL_TISSUES, "confounding": confounding(), "ageing": ageing(),
-            "exercise": exercise(), "nb02": nb02_results(), "human": human(), "alcohol": alcohol(), "activity_mr": activity_mr(), "tool": tool_data(), "robust": robustness(), "mito_age": mito_age(), "explorer": explorer, "game": game}
+            "nb02": nb02_results(), "human": human(), "alcohol": alcohol(), "activity_mr": activity_mr(), "tool": tool_data(), "robust": robustness(), "mito_age": mito_age(), "explorer": explorer, "game": game}
     OUT.parent.mkdir(exist_ok=True)
     OUT.write_text("window.MITO_DATA = " + json.dumps(data, separators=(",", ":"), allow_nan=False) + ";\n")
     print(f"wrote {OUT} ({OUT.stat().st_size / 1e6:.2f} MB) | nb02 section: {'yes' if data['nb02'] else 'pending'}")
