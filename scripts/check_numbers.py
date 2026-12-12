@@ -88,9 +88,6 @@ add("nb17 pooled (report abstract)", f"it is −{abs(pm['pooled_change_pct']):.0
 lo = t("17_living_model_loco.csv").query("held_out == 'GSE164471' and model.str.startswith('living')", engine="python").iloc[0]
 add("nb17 LOCO GSE164471 rho", f"ρ {lo['rho_exact_age']:.2f} with exact age in GSE164471", ("README",))
 
-# notebook 18: rats
-r18 = t("18_rat_trained_vs_control.csv").query("model == 'living model' and muscle == 'vastus lateralis' and trained == 'any (sex-adjusted)'").iloc[0]
-add("nb18 rat VL", f"d {m(r18['cohens_d'], 2)}, FDR {r18['fdr']:.3f}", ("README",))
 
 # notebook 19: conformal coverage
 cg = t("19_conformal_gtex_coverage.csv").query("alpha == 0.1")
@@ -191,6 +188,10 @@ add("nb31 training", f"training and reloading look younger (median {m(g31.loc['T
 add("nb31 unloading + recovery", f"one-leg unloading {pct31('10 days of one-leg unloading (ULLS)')}", ("report",))
 add("nb31 recovery", f"active recovery after unloading {pct31('Recovery after unloading (ULLS → active recovery)')}", ("report",))
 add("nb31 Friedreich", f"Friedreich's ataxia {pct31('Friedreich' + chr(39) + 's ataxia vs healthy (mitochondrial disease)')} vs healthy", ("report",))
+# notebook 32: SHAP
+g32 = t("32_shap_gtex_pathways.csv"); l32 = t("32_shap_living_genes.csv")
+add("nb32 L1 pathways", f"keeps {int((g32['coefficient'] != 0).sum())} of {len(g32)} pathways", ("README", "report"))
+add("nb32 top-20 share", f"top 20 of {len(l32)} carry about {100 * l32['mean_abs_shap'].head(20).sum() / l32['mean_abs_shap'].sum():.0f}%", ("README", "main"))
 # main report (report.md alone): its headline numbers
 pm2 = t("17_pooled_meta.csv").query("pooled == 'older adults, no metformin' and model == 'living (leave-one-cohort-out)'").iloc[0]
 add("main pooled", f"−{abs(pm2['pooled_change_pct']):.0f}% of the older−young gap (95% CI −{abs(pm2['ci_lo']):.0f} to −{abs(pm2['ci_hi']):.0f}%)", ("main",))

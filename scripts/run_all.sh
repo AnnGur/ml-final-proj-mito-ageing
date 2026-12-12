@@ -19,7 +19,7 @@ STEPS=(01_data_check_and_eda 02_age_classification 03_sex_and_death_type 04_motr
        19_conformal_age_ranges 20_sarcopenia_and_function 21_bed_rest_inactivity 22_fibre_type_and_evidence_map
        23_longterm_training_immobilisation 24_cell_type_deconvolution 25_specification_curve
        26_alcohol_liver_disease 27_alcohol_mtdna_mr 28_activity_mtdna_mr 29_scoring_tool 30_prospective_test
-       31_screen_public_studies)
+       31_screen_public_studies 32_shap_explanations)
 
 echo "== unit tests"
 uv run pytest -q tests

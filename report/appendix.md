@@ -2,7 +2,7 @@
 
 *Companion to the main report (`report.md`). This is the complete write-up of every analysis, section by section,
 with all figures and numbers. Main-report sections point here as "Appendix §4.x". Code, notebooks and result
-tables: this repository (`notebooks/01`–`31`, `results/`). Interactive summary: `web/index.html`. Archived code
+tables: this repository (`notebooks/01`–`32`, `results/`). Interactive summary: `web/index.html`. Archived code
 and data products: [doi:10.5281/zenodo.25054002](https://doi.org/10.5281/zenodo.25054002).*
 
 ## Abstract
@@ -22,14 +22,13 @@ adjustment for death type, sample quality, batch, cell composition and mitochond
 random splits. It is compressed towards the middle of the age range and is 1–1.5 years less accurate than a
 whole-transcriptome model.
 
-**Exercise.** Rat endurance training and human training move muscle mitochondrial pathways against the ageing
-direction (9 of 10 independent signatures; inactivity goes with ageing). Twelve weeks of training moved older adults'
+**Exercise.** Human training moves muscle mitochondrial pathways against the ageing direction (8 of 9 independent
+human signatures; inactivity goes with ageing). Twelve weeks of training moved older adults'
 muscle mitochondrial age 32–37% of the way to young adults' baseline, according to two independent models. Models
 blind to the total amount of mitochondria show the same shift, so it is a change in the programme's composition. The
 effect replicates in an independent trial (resistance training, placebo arm: −25% to −31%); pooled across both
 studies it is −30% (95% CI 22–37%). Metformin pushes against it at the pathway level, and an NAD⁺ precursor does
-nothing. In rats with a sedentary control group, the same human model scores trained animals as younger
-(d ≈ −0.8).
+nothing.
 
 **Precision and use.** Calibrated (conformal) 90% ranges for one person span about 3.5 of the six age brackets
 within GTEx and do not transfer to living people, so the estimate ranks people and tracks change rather than giving
@@ -47,7 +46,7 @@ p = 0.001).
 
 **Alcohol (extension, human data only).** Three liver cohorts show a reproducible mitochondrial signature of
 alcohol-related liver disease (liver metabolism down, mtDNA maintenance and cristae up) but no consistent link to
-ageing or exercise (none of 30 tests significant). A Mendelian randomization of alcohol on blood mtDNA copy number
+ageing or exercise (none of 25 tests significant). A Mendelian randomization of alcohol on blood mtDNA copy number
 (IVW −0.087, p 0.017) vanishes without the ADH region (−0.049, p 0.24), so it is not robust. The same design with
 physical activity as the exposure finds no effect on blood mtDNA copy number (accelerometer +0.014 per SD, 95% CI
 −0.052 to +0.080).
@@ -62,18 +61,18 @@ All findings are associations in open-access data with age in 10-year brackets.
 1. Can mitochondrial gene programmes predict a donor's age group (young 20–39 vs old 60–79)?
 2. Which MitoCarta pathways carry the signal, and in which tissues?
 3. Do pathway scores and the age signal differ by sex and death type?
-4. Does endurance training (MoTrPAC, rat) move the same pathways in the opposite direction to ageing?
-5. Does the same hold for human training, and does inactivity look like ageing?
-6. Are the results robust to batch, cell composition, mitochondrial content, tuning and external cohorts?
-7. Can mitochondrial genes estimate age itself? Does this mitochondrial age respond to training, move together
+4. Does human training move the same pathways in the opposite direction to ageing, and does inactivity look like
+   ageing?
+5. Are the results robust to batch, cell composition, mitochondrial content, tuning and external cohorts?
+6. Can mitochondrial genes estimate age itself? Does this mitochondrial age respond to training, move together
    across a person's tissues, or differ by sex?
-8. How precise is one person's estimate? Does it follow sarcopenia and physical function, and does bed rest raise it?
-9. Do years of training and two weeks of immobilisation fit the same picture, do the results survive a cell-type
+7. How precise is one person's estimate? Does it follow sarcopenia and physical function, and does bed rest raise it?
+8. Do years of training and two weeks of immobilisation fit the same picture, do the results survive a cell-type
    adjustment with a single-nucleus reference, and do they depend on the analysis choices?
-10. Extension (human data only): do liver cohorts with alcohol-related disease show a mitochondrial signature that
+9. Extension: do liver cohorts with alcohol-related disease show a mitochondrial signature that
     resembles ageing or opposes exercise, and does genetically predicted alcohol intake lower blood mtDNA copy number?
-11. Does genetically predicted physical activity (a randomisation-like human test) change blood mtDNA copy number?
-12. Does the training effect hold in a pre-registered test on a study the models have never seen?
+10. Does genetically predicted physical activity (a randomisation-like human test) change blood mtDNA copy number?
+11. Does the training effect hold in a pre-registered test on a study the models have never seen?
 
 ## 2. Data
 
@@ -81,13 +80,11 @@ All findings are associations in open-access data with age in 10-year brackets.
 |---|---|---|
 | GTEx v8, open access | Gene TPM for skeletal muscle, heart (left ventricle), tibial artery, subcutaneous adipose, liver, lung, sun-exposed skin; donor sex, 10-year age bracket, death type (Hardy scale); sample RIN, ischemic time, batch fields | Main data: 226–803 donors per tissue |
 | MitoCarta3.0 | 1,136 human mitochondrial protein genes; 149 MitoPathways | Feature sets |
-| MoTrPAC rat endurance training | Differential expression after 1, 2, 4, 8 weeks, standard and mitochondrial-content-adjusted | Rat exercise signatures |
 | GSE97084 | Vastus lateralis RNA-seq, 52 adults (18–30 and 65–80) before and after 12 weeks of HIIT, resistance or combined training | Human training signatures (own DESeq2); external age validation |
 | MetaMEx | Per-study statistics of human training and inactivity studies | Meta-analysed training and inactivity signatures |
 | GSE164471 (GESTALT) | Vastus lateralis RNA-seq, 53 healthy adults aged 22–83 | Second external cohort, exact ages |
 | GSE157585 (MASTERS) | Vastus lateralis RNA-seq, adults ≥ 65 before/after 14 weeks of resistance training with metformin (23) or placebo (24), plus 21 young adults | Replication of the training effect; metformin; third young-vs-old cohort |
 | GSE133261 | Vastus lateralis RNA-seq, 12 older men: baseline, placebo, nicotinamide riboside 21 days (crossover) | Placebo-controlled supplement test |
-| MoTrPAC per-animal | Rat gastrocnemius and vastus lateralis RNA-seq, 50 animals each: 10 sedentary controls, 10 per training duration | Training effect against an untrained control |
 | GSE111016 / GSE111010 / GSE111006 | Vastus lateralis RNA-seq, 119 older men in Singapore, Jamaica and Hertfordshire, with and without sarcopenia | Sarcopenia; exact-age calibration check |
 | GSE167186 | Vastus lateralis RNA-seq, 19 young, 29 old healthy and 24 sarcopenic men, with strength and walking tests | Sarcopenia, physical function |
 | GSE113165 | Vastus lateralis RNA-seq, 9 young and 19 older adults before and after 5 days of bed rest | Inactivity |
@@ -98,6 +95,9 @@ All findings are associations in open-access data with age in 10-year brackets.
 | GSE167186 single-nucleus | 10x single-nucleus RNA-seq of vastus lateralis, 17 donors (3 deep enough to use, about 50,000 nuclei) | Check reference for deconvolution |
 
 Liver was excluded from prediction (24 young donors) but kept in association analyses. One sample per donor per tissue.
+
+This report uses human data only. The repository also holds analyses of rat endurance training (MoTrPAC; notebooks
+04 and 18), which are not part of the report.
 
 ## 3. Methods
 
@@ -133,7 +133,7 @@ expression features over a covariates-only model on the same folds. Four further
 - Sample-level permutation nulls for signature correlations, and a sign test across independent signatures.
 
 **Exercise comparison.** Each signature is reduced to the median log fold-change per MitoPathway and compared with the
-GTEx muscle ageing direction by Spearman ρ across pathways. Rat genes are mapped to human orthologs. GSE97084 was
+GTEx muscle ageing direction by Spearman ρ across pathways. All signatures are human. GSE97084 was
 analysed with paired DESeq2 per arm and age group; MetaMEx with a random-effects meta-analysis.
 
 **Fibre type.** A within-sample fibre-type score (type I minus type II marker expression) is added to every
@@ -163,9 +163,9 @@ observed number significant in the expected direction is compared with that null
 **Alcohol liver cohorts (notebook 26).** Three public GEO series with a healthy-liver group: GSE142530 (whole liver
 RNA-seq: 11 healthy, 10 severe alcoholic hepatitis, 6 cirrhosis), GSE167308 (microdissected hepatocytes: 5, 7, 7) and
 GSE28619 (Affymetrix: 7 healthy, 15 alcoholic hepatitis). Each disease-vs-healthy contrast is reduced to a MitoPathway
-median log2 difference and compared by Spearman ρ with six reference signatures (GTEx liver and muscle ageing, MetaMEx
-aerobic, resistance and inactivity, rat 8-week training). The null shuffles sample labels, which keeps gene–gene
-correlation; FDR is over all 30 tests.
+median log2 difference and compared by Spearman ρ with five human reference signatures (GTEx liver and muscle ageing, MetaMEx
+aerobic, resistance and inactivity). The null shuffles sample labels, which keeps gene–gene
+correlation; FDR is over all 25 tests.
 
 **Mendelian randomization (notebook 27).** Two-sample MR from public summary statistics: alcohol consumption
 (Evangelou 2019, GCST008757) on blood mtDNA copy number (Chong 2022, GCST90026372, UK Biobank). Instruments are
@@ -242,15 +242,13 @@ and also agree between ventilator and other donors (ρ 0.82). Sex has small effe
 ![Ageing direction before and after full adjustment](../results/figures/06_ageing_direction_adjusted.png)
 
 ### 4.5 Exercise moves muscle mitochondrial pathways against ageing
-- **Rat endurance training** opposes the GTEx muscle ageing direction at every time point (ρ −0.47 to −0.60). This
-  persists in the mitochondrial-content-adjusted results (−0.37 to −0.49), but not in heart, liver or lung.
-- **Human training** gives the same picture: MetaMEx aerobic ρ −0.45; GSE97084 combined training −0.64 (young) and
+- **Human training** opposes the GTEx muscle ageing direction: MetaMEx aerobic ρ −0.45; GSE97084 combined training −0.64 (young) and
   −0.47 (older), HIIT older −0.50, resistance −0.28 to −0.38. HIIT in young adults is the exception (+0.25).
 - **Inactivity** goes with ageing (+0.68).
 
 Mitochondrial pathways are co-regulated, so a sample-level null is wide (SD of ρ about 0.36–0.47) and no single study
-is significant on its own. The direction, however, repeats in 8 of 9 independent signatures (sign test p = 0.02),
-and in 9 of 10 once the MASTERS trial is added (p = 0.011, section 4.9).
+is significant on its own. The direction, however, repeats in 7 of 8 independent human signatures (sign test p = 0.035),
+and in 8 of 9 once the MASTERS trial is added (p = 0.020, section 4.9).
 After adjusting the ageing direction for composition and mitochondrial content, correlations roughly halve but keep
 their sign.
 
@@ -341,11 +339,11 @@ predicted sex: no person's biopsies disagreed.
   relation to ageing (ρ −0.01).
 - **Repeat sampling.** Placebo vs untreated baseline in the same men, weeks apart, did not lower mitochondrial age.
   This is indirect evidence that the training effect is not a repeated-biopsy artefact.
-- **Cross-dataset sign test.** It now stands at 9 of 10 independent signatures (p = 0.011).
+- **Cross-dataset sign test.** It now stands at 8 of 9 independent human signatures (p = 0.020).
 
 ![Intervention effects](../results/figures/16_intervention_effects.png)
 
-### 4.10 A living-muscle model, pooled training effect, metformin and rats
+### 4.10 A living-muscle model, pooled training effect and metformin
 **Living-muscle model.** A young-vs-older classifier on within-sample-centred MitoCarta genes was trained on two living
 cohorts and tested on the third (leave-one-cohort-out). Held-out AUC:
 - GSE164471: 0.91 (GTEx model 0.78), with ρ 0.67 with exact age (GTEx model 0.41);
@@ -363,15 +361,6 @@ XIST/RPS4Y1).
 **Metformin.** No single pathway's training response differs between metformin and placebo (smallest FDR 0.42). Across
 pathways, however, metformin's effect runs opposite to the training response (ρ −0.68, permutation p = 0.04) and with
 the GTEx ageing direction (ρ +0.67, p = 0.003): a distributed push back towards the older pattern.
-
-**Rats with a sedentary control.** MoTrPAC per-animal data (10 sedentary and 40 trained rats per muscle), mapped to
-human orthologs and scored with the human living-muscle model:
-- trained rats look younger than sedentary controls in vastus lateralis (d −0.83, FDR 0.008) and gastrocnemius
-  (d −0.74, p = 0.03);
-- after 8 weeks, d −1.0 to −1.3;
-- the score falls with weeks of training.
-
-The GTEx-derived model did not transfer to rats.
 
 ![Pooled training effect](../results/figures/17_pooled_training_effect.png)
 
@@ -464,7 +453,7 @@ Results:
   model's older-vs-young AUC at 0.85–1.00 (raw 0.91–1.00).
 - **The training effect is not fibre type.** Training barely shifts the fibre score. Adjusted effects keep 83–101% of
   their size in older adults. The **pooled effect in older adults is −31% of the older−young gap raw and −29%
-  fibre-adjusted** (95% CI −37% to −21%). The rat result keeps 90–102%.
+  fibre-adjusted** (95% CI −37% to −21%).
 - **Bed rest is partly fibre type.** Bed rest shifts muscle towards fast fibres (older −0.8 SD, p = 0.005; young −1.4
   SD, p = 0.01), the known slow-to-fast shift of disuse. In older adults, the 5-day rise on the living model keeps 79%
   (p = 0.014). In young adults it falls to 32% on the living model but not on the GTEx model. So the direction holds,
@@ -472,7 +461,7 @@ Results:
 
 **Evidence map.** Every contrast on one scale: a standardised effect (dz for before/after, d for groups) with a 95%
 bootstrap interval, positive = older-looking. Each study is scored by models that never saw it.
-- All training rows point younger: three human studies and two rat muscles.
+- All training rows point younger: two studies, four groups.
 - All bed-rest rows without exercise point older.
 - Nicotinamide riboside sits at zero; metformin sits between placebo and no effect.
 - Sarcopenia is positive in one of four cohorts.
@@ -583,8 +572,8 @@ same size agree (0.67–0.85). Sex-specific models never beat the pooled model, 
 signatures correlate across cohorts (ρ 0.33–0.85 between alcoholic hepatitis cohorts), and 49 of 107 pathways share a
 sign in all three alcoholic hepatitis cohorts, against about 27 expected by chance. Liver metabolic pathways fall
 (glyoxylate, GABA, ketone, lysine, urea cycle, gluconeogenesis, fatty acid oxidation); mtDNA maintenance, replication,
-MICOS and cristae formation rise. Compared with ageing and exercise, however, nothing is established: of 30 tests none
-passes FDR (smallest p 0.044, q 0.77). The liver-disease signature is negatively correlated with GTEx liver ageing in
+MICOS and cristae formation rise. Compared with ageing and exercise, however, nothing is established: of 25 tests none
+passes FDR (smallest p 0.044, q 0.74). The liver-disease signature is negatively correlated with GTEx liver ageing in
 all five comparisons (mean ρ −0.27), so it does not look like faster mitochondrial ageing, and its relation to
 exercise signatures changes sign between cohorts.
 
@@ -697,6 +686,25 @@ example that metformin blunts disuse, to be tested as in §4.21.
 
 ![Twelve unseen public muscle studies, scored with the tool](../results/figures/31_screen_ranking.png)
 
+### 4.23 What the models rely on: SHAP
+SHAP splits each prediction into one additive contribution per feature; for these linear models it is exact
+(`shap.LinearExplainer`, all samples as background). Earlier notebooks used permutation importance and coefficient
+stability; SHAP adds per-sample contributions and a decomposition of the training change (notebook 32).
+- **GTEx muscle classifier (pathway scores, L1 logistic regression).** The model keeps 46 of 109 pathways. Higher
+  intramitochondrial membrane interactions, cristae formation, glycine metabolism and mt-tRNA synthetases push a donor
+  towards young; higher proteases, TCA cycle, fatty acid oxidation and TIM23 import towards old. Pathway scores are
+  correlated, so these signs are conditional on the other pathways.
+- **Living-muscle model (729 MitoCarta genes).** No small gene set drives it: the top 20 genes carry about 10% of the
+  total contribution. Among specific pathways, complex I subunits and assembly factors, the mitochondrial ribosome,
+  apoptosis and iron-sulfur proteins carry the most.
+- **The training effect.** For a linear model a person's change in score is the sum of the genes' changes in SHAP.
+  44 of 47 older adults moved towards young, and the 20 genes that pushed most towards young give 28% of all
+  younger-pushing contributions: training shifts the whole programme, consistent with §4.8.
+
+![SHAP: GTEx muscle classifier](../results/figures/32_shap_gtex_pathways.png)
+
+![SHAP: training change in older adults](../results/figures/32_shap_training_change.png)
+
 ## 5. Discussion
 
 **What the data support.**
@@ -704,10 +712,10 @@ example that metformin blunts disuse, to be tested as in §4.21.
   available in open-access GTEx: death type (four tests), sample quality, batch, cell composition and mitochondrial
   content.
 - In muscle it is present in living people.
-- Training moves the muscle mitochondrial programme towards a younger state, consistently across rat and human data.
+- Training moves the muscle mitochondrial programme towards a younger state, consistently across human studies.
   In older adults the shift equals roughly a third of the young–old difference after 12–14 weeks (pooled −30%), it
   concerns the programme's composition, not just the amount of mitochondria, and it replicated in an independent trial.
-  Against a sedentary control (rats) training also lowers it. Metformin pushes against it; an NAD⁺ precursor does not
+  Metformin pushes against it; an NAD⁺ precursor does not
   reproduce it. Inactivity does the opposite: bed rest raises it within days, and exercise during bed rest prevented
   that in a controlled study. Years of training go with a mitochondrial age about halfway between older sedentary and
   young people, and two weeks of immobilisation move young muscle about a third of the way towards old. None of this
@@ -723,7 +731,7 @@ example that metformin blunts disuse, to be tested as in §4.21.
   does not beat age at recognising sarcopenia.
 - Heart and lung conclusions: heart has no reliable signal, and lung's signal is specific to ventilator donors.
 - Strong causal claims in humans: no human training study had a randomised untrained control group. The controlled
-  evidence comes from rats (trained vs sedentary), from a small randomised bed-rest study (exercise vs none during
+  evidence comes from a small randomised bed-rest study (exercise vs none during
   bed rest, 13 people), and from a non-randomised comparison of trained and sedentary older adults. "Younger"
   describes the muscle's mitochondrial programme, not the person.
 
@@ -746,8 +754,7 @@ example that metformin blunts disuse, to be tested as in §4.21.
   - its absolute level shifts between labs;
   - the GTEx pattern only partly matches living muscle.
 - **Training effect:** two human before/after studies (7–11 and 23–24 people per arm); no human *training* study had
-  a randomised untrained control group. The controlled evidence comes from rats (trained vs sedentary, 5 per sex per
-  group, scored with a human model through orthologs), from a small randomised bed-rest study (exercise vs none
+  a randomised untrained control group. The controlled evidence comes from a small randomised bed-rest study (exercise vs none
   during bed rest, 13 people), and from a non-randomised comparison of trained and sedentary older adults (about 10
   per group).
 - **Cell types** are estimated from a nuclear reference of intercostal, not leg, muscle (13 donors), calibrated per
@@ -758,10 +765,7 @@ example that metformin blunts disuse, to be tested as in §4.21.
   FDRs are 0.02–0.15, and one bed-rest dataset has coding-gene TPM only (changes within a person are unaffected).
 - **CALERIE** (calorie restriction) could not be included. Its public release has only per-gene summaries pooled over both trial arms. Per-sample data
   requires an application to the NIA Aging Research Biobank.
-- **Exercise comparisons:**
-  - rat vs human, young rats vs ageing humans;
-  - gastrocnemius vs vastus lateralis;
-  - rank-level comparison of pathway medians.
+- **Exercise comparisons:** rank-level comparison of pathway medians across studies with different training types.
 - **Alcohol extension:** the liver cohorts compare disease with health, not drinking with abstaining, with 5–15
   samples per group. The MR uses distance pruning instead of LD clumping, the outcome (UK Biobank) overlaps the
   exposure GWAS, and the estimate depends on the ADH region.
@@ -776,16 +780,16 @@ example that metformin blunts disuse, to be tested as in §4.21.
 2. A mitochondrial age estimated from MitoCarta genes is modest but robust within GTEx (3.1, 2.2 and 1.8 years better
    than guessing in artery, muscle and skin). It survives adjustment for death type, batch, cell composition and
    mitochondrial content, and is shared across a person's tissues.
-3. Exercise training, in rats and humans, moves the muscle mitochondrial programme against the ageing direction. In
+3. Exercise training moves the human muscle mitochondrial programme against the ageing direction. In
    older adults, 12 weeks of training shifted mitochondrial age about a third of the way towards young adults. The
    shift is in the programme's composition, not just more mitochondria. It replicated in an independent trial (pooled
-   −30%) and against a sedentary control in rats. Metformin pushes against it; an NAD⁺ precursor did not reproduce it.
+   −30%). Metformin pushes against it; an NAD⁺ precursor did not reproduce it.
    Bed rest moves it the other way, and exercise during bed rest prevented that. Years of training go with about half
    the age gap closed; two weeks of immobilisation open about a third of it. The training shift is not a change in
    fibre-type mix or cell composition (−29% after fibre adjustment, −37% after deconvolution); part of the short-term
    inactivity effect is.
 4. In human liver, alcohol-related disease has a reproducible mitochondrial pathway signature but no consistent link to
-   ageing or exercise (none of 30 tests significant), and a Mendelian randomization of alcohol on blood mtDNA copy
+   ageing or exercise (none of 25 tests significant), and a Mendelian randomization of alcohol on blood mtDNA copy
    number is not robust once the ADH region is removed. Genetically predicted physical activity has no detectable
    effect on blood mtDNA copy number.
 5. The estimate is for ranking people within a cohort and following change within a person. Calibrated individual
@@ -795,7 +799,7 @@ example that metformin blunts disuse, to be tested as in §4.21.
 
 ## 8. Reproducibility
 
-`bash scripts/download_data.sh`, then `bash scripts/run_all.sh` re-runs the unit tests, notebooks 01–31 (with the
+`bash scripts/download_data.sh`, then `bash scripts/run_all.sh` re-runs the unit tests, notebooks 01–32 (with the
 GSE97084 DESeq2 step) and the web page data, in about 3.5 hours. Each notebook ends with a "Reading the results"
 section. All numbers in this report come from `results/tables/`; `scripts/check_numbers.py` checks the key
 quoted numbers against those tables.
@@ -805,7 +809,6 @@ quoted numbers against those tables.
 - GTEx Consortium. The GTEx Consortium atlas of genetic regulatory effects across human tissues. *Science* 2020.
 - Rath S. et al. MitoCarta3.0: an updated mitochondrial proteome now with sub-organelle localization and pathway
   annotations. *Nucleic Acids Research* 2021.
-- MoTrPAC Study Group. Temporal dynamics of the multi-omic response to endurance exercise training. *Nature* 2024.
   Mitochondria-content-adjusted results: Zenodo 10.5281/zenodo.8382114.
 - Robinson M.M. et al. Enhanced protein translation underlies improved metabolic and physical adaptations to different
   exercise training modes in young and old humans. *Cell Metabolism* 2017 (GSE97084).

@@ -6,7 +6,7 @@ Final project · Machine Learning for Bioinformatics, KSE.
 
 Do the genes that build mitochondria carry information about age? Does that survive the confounders of post-mortem
 data? And does exercise move it the other way? Machine learning on GTEx (seven tissues, about 800 donors), tested on
-12 living-muscle studies, rat training data and a pre-registered prospective study.
+12 living-muscle studies and a pre-registered prospective study, all human.
 
 ## Key results
 
@@ -15,7 +15,7 @@ data? And does exercise move it the other way? Machine learning on GTEx (seven t
   on death type. An ordinal model estimates age in artery (6.7 years error), muscle (7.5) and skin (8.0).
 - **Exercise moves muscle towards young.** In older adults, 12–14 weeks of training moved mitochondrial age about a
   third of the way to young adults (pooled −30% of the gap, 95% CI 22–37%), by changing the programme's composition
-  rather than the amount of mitochondria. Trained rats look younger than sedentary rats; bed rest and immobilisation
+  rather than the amount of mitochondria. Bed rest and immobilisation
   move muscle the other way within days.
 - **It holds up.** The effect survives fibre-type and single-nucleus cell-type adjustment, 88% of 72 alternative
   analyses point the same way (joint p = 0.001), and a pre-registered test on an unseen study reproduced its size
@@ -43,7 +43,7 @@ data? And does exercise move it the other way? Machine learning on GTEx (seven t
 ```bash
 uv sync                               # Python environment (add --extra boost for XGBoost / LightGBM)
 bash scripts/download_data.sh         # public data: about 4 GB kept on disk (GWAS files are streamed and filtered)
-bash scripts/run_all.sh               # tests, notebooks 01-31, web data, number check (a few hours)
+bash scripts/run_all.sh               # tests, notebooks 01-32, web data, number check (a few hours)
 ```
 
 Notebook 05 also needs R with Bioconductor `DESeq2`. Details: [`docs/data.md`](docs/data.md) (setup and every
@@ -63,7 +63,7 @@ Inputs, outputs and guardrails: [`docs/tool.md`](docs/tool.md).
 
 | Folder | Contents |
 |---|---|
-| `notebooks/` | 31 analysis notebooks, run in order; each ends with "Reading the results" |
+| `notebooks/` | 32 analysis notebooks, run in order; each ends with "Reading the results" |
 | `src/mitoage/` | the package: loaders, leakage-safe pipelines, models, statistics, deconvolution, the tool |
 | `scripts/` | downloads, the full pipeline, web export, the number check |
 | `results/` | every table and figure the report quotes |
@@ -80,7 +80,7 @@ the documentation and the report from `results/tables/`, and fails if any text i
 ## Licence and data
 
 Code: MIT licence (see [`LICENSE`](LICENSE)). The data are not redistributed here; `scripts/download_data.sh`
-fetches them from their public sources (GTEx, MitoCarta, MoTrPAC, GEO, the GWAS Catalog, the muscle ageing atlas),
+fetches them from their public sources (GTEx, MitoCarta, GEO, the GWAS Catalog, the muscle ageing atlas),
 and each keeps its own terms of use.
 
 **Citing.** Archived on Zenodo: [doi:10.5281/zenodo.25054002](https://doi.org/10.5281/zenodo.25054002) (always the

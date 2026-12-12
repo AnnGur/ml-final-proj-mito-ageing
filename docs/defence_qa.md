@@ -68,10 +68,10 @@ the short-term bed-rest effect *is* the known shift to fast fibres. *Where: main
 22, 24.*
 
 **10. Neither human training study had an untrained control group. How do you know it's the training?**
-Correct, and it's the main limitation. The controlled evidence comes from three places: rats trained vs sedentary rats
-of the same age (d −0.83 with the human model), a randomised human bed-rest study where exercise during bed rest
-prevented the rise (arms 7.6 years apart), and older adults who trained for years vs sedentary peers (58% of the gap,
-not randomised). A repeat-biopsy check (placebo vs baseline weeks apart) showed no drift. *Where: main §4.4–4.5;
+Correct, and it's the main limitation. The controlled human evidence comes from two places: a randomised bed-rest
+study where exercise during bed rest prevented the rise (arms 7.6 years apart), and older adults who trained for years
+vs sedentary peers (58% of the gap, not randomised). The direction also repeats in an unseen study (the pre-registered
+test) and across 12 public studies (disuse older-looking in 7 of 7, training younger-looking). A repeat-biopsy check (placebo vs baseline weeks apart) showed no drift. *Where: main §4.4–4.5;
 appendix §4.9–4.10, §4.13.*
 
 **11. You ran many analyses. Did you pick the one that worked?**
@@ -110,8 +110,8 @@ RNA-seq files and reproduces the bed-rest results from GEO's raw data. *Where: m
 **17. Which pathways matter most?**
 Honestly, single pathways are not robust: per-pathway age effects disappear under composition adjustment except in
 artery, and pathways are co-regulated, so gene-label permutation tests are far too optimistic. The evidence is at the
-level of the whole programme and of consistent direction across independent datasets (9 of 10 training signatures
-oppose ageing). *Where: appendix §4.4–4.5.*
+level of the whole programme and of consistent direction across independent datasets (8 of 9 human training and
+inactivity signatures go the expected way). *Where: appendix §4.4–4.5.*
 
 **18. What would you do with more time or data?**
 A paired, properly powered pre-registered test on an RNA-seq training study with subject IDs; a protein-level check

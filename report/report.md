@@ -2,7 +2,7 @@
 
 *Final project · Machine Learning for Bioinformatics, KSE. This is the main report; every section is expanded in the
 appendix (`report/appendix.md`, cited as "Appendix §4.x"). Code, notebooks and result tables: this repository
-(`notebooks/01`–`31`, `results/`). Interactive summary: `web/index.html`. Archived code and data products:
+(`notebooks/01`–`32`, `results/`). Interactive summary: `web/index.html`. Archived code and data products:
 [doi:10.5281/zenodo.25054002](https://doi.org/10.5281/zenodo.25054002).*
 
 ## Abstract
@@ -17,10 +17,9 @@ predicts age group with AUC 0.73–0.81. An ordinal model on about 1,000 MitoCar
 guessing in artery (error 6.7 years, 3.1 better), muscle (7.5, 2.2 better) and skin (8.0, 1.8 better), and a version
 trained on living muscle separates older from young adults in new cohorts (AUC 0.91–1.00).
 
-Exercise moves the muscle mitochondrial programme against the ageing direction (9 of 10 independent signatures). In
+Exercise moves the muscle mitochondrial programme against the ageing direction (8 of 9 independent human signatures). In
 older adults, 12–14 weeks of training moved mitochondrial age about a third of the way to young adults (pooled −30%,
-95% CI 22–37%), a change in the programme's composition rather than the amount of mitochondria. Trained rats look
-younger than sedentary rats; years of training go with about half the gap closed; bed rest and immobilisation move
+95% CI 22–37%), a change in the programme's composition rather than the amount of mitochondria. Years of training go with about half the gap closed; bed rest and immobilisation move
 muscle the other way within days. The training effect survives fibre-type and single-nucleus cell-type adjustment and
 88% of 72 alternative analyses (joint p = 0.001), and a pre-registered test on an unseen study reproduced its size
 (d −0.71, predicted −0.8). The estimate is not an individual age clock (calibrated ranges span about 3.5 of 6 brackets
@@ -44,7 +43,7 @@ Extensions (alcohol, Mendelian randomization, sex, tissues) are summarised in §
 | GTEx v8 (open access) | Gene TPM for seven tissues, 226–803 donors per tissue; sex, 10-year age bracket, death type, sample quality and batch | Training and confounding analyses |
 | MitoCarta3.0 | 1,136 mitochondrial protein genes, 149 pathways | Features |
 | Living muscle, 12 human studies (GEO) | Vastus lateralis: ageing cohorts (GSE164471, MASTERS), training (GSE97084, MASTERS, GSE9103), a supplement (GSE133261), bed rest (GSE113165, GSE186045), immobilisation (GSE14901), sarcopenia (GSE111016/10/06, GSE167186) | External validation; interventions |
-| MetaMEx; MoTrPAC | Human exercise meta-analysis statistics; rat training with sedentary controls | Exercise signatures; controlled animal test |
+| MetaMEx | Human exercise and inactivity meta-analysis statistics | Exercise signatures |
 | Muscle ageing atlas | 87,181 single nuclei, 13 donors aged 15–75 | Cell-type deconvolution |
 | GSE28422 | Resistance training, 16 young and 12 old adults (arrays) | Pre-registered test |
 
@@ -114,16 +113,15 @@ muscle, the GTEx pattern transfers only partly; a model trained on living cohort
 AUC 0.91–1.00; ρ 0.67 with exact age in GSE164471) (Appendix §4.6–4.7, §4.10).
 
 ### 4.4 Exercise moves the programme towards young
-- **Pathways.** Rat endurance training opposes the GTEx muscle ageing direction at every time point (ρ −0.47 to
-  −0.60), and human training does the same; across independent signatures the direction repeats in 9 of 10
-  (p = 0.011). Inactivity goes with ageing (ρ +0.68).
+- **Pathways.** Human training opposes the GTEx muscle ageing direction (MetaMEx aerobic ρ −0.45; trained arms of
+  GSE97084 −0.28 to −0.64); across independent human signatures the direction repeats in 8 of 9 (p = 0.020).
+  Inactivity goes with ageing (ρ +0.68).
 - **Mitochondrial age.** Twelve weeks of training moved older adults 32% and 37% of the way to young adults' baseline
   on two independent models (GSE97084); 14 weeks of resistance training replicated it in the MASTERS placebo arm (25–31%
   in all five mitochondrial models). Pooled, scored only by models that never saw each study: **−30% of the older−young
   gap (95% CI −37 to −22%)**.
 - **Not just more mitochondria.** Mean MitoCarta expression barely changed, and models blind to the total amount still
   show the shift (−23% to −47%): training changes the programme's composition.
-- **Against a control.** Trained rats look younger than sedentary rats to the human model (d −0.83, FDR 0.008).
 - **Drugs and supplements.** Metformin pushes the training response back towards the older pattern (ρ −0.68 against
   training); nicotinamide riboside does nothing (Appendix §4.5, §4.8–4.10).
 
@@ -145,8 +143,8 @@ AUC 0.91–1.00; ρ 0.67 with exact age in GSE164471) (Appendix §4.6–4.7, §4
   non-muscle share from a single-nucleus atlas makes it slightly larger, **−37%** of the older−young gap on GTEx
   mitochondrial age (95% CI −55% to −19%). Part of the short-term bed-rest effect is the known shift to fast fibres
   (Appendix §4.12, §4.14).
-- **Every study on one scale.** On the evidence map, every training comparison points younger (three human studies,
-  two rat muscles) and every bed-rest comparison without exercise points older.
+- **Every study on one scale.** On the evidence map, every training comparison points younger (two studies, four
+  groups) and every bed-rest comparison without exercise points older.
 - **Analysis choices.** Of 72 combinations of model, adjustment and study, 88% point younger, 61% are significant and
   1% significant the other way (joint permutation test p = 0.001; inactivity: 79% of 96 point older). Only
   pathway-averaged models are weak (Appendix §4.15).
@@ -172,6 +170,9 @@ AUC 0.91–1.00; ρ 0.67 with exact age in GSE164471) (Appendix §4.6–4.7, §4
   young−older gap inside a new study (−122% of the reference gap) and ranks exposures consistently: every one of 7
   disuse contrasts looks older (median +39%), training and reloading look younger (median −47%), and most drugs and
   other exposures show no measurable shift at their sample sizes (Appendix §4.22).
+- **What the models rely on (SHAP).** The living-muscle score is spread over many genes (the top 20 of 729 carry
+  about 10%), and so is the training shift: 44 of 47 older adults moved towards young, with no small gene set
+  responsible (Appendix §4.23).
 
 ![Sample size with mitochondrial age as the endpoint](../results/figures/29_sample_size.png)
 
@@ -190,14 +191,14 @@ AUC 0.91–1.00; ρ 0.67 with exact age in GSE164471) (Appendix §4.6–4.7, §4
 
 **What the data support.** Mitochondrial gene expression carries an age signal in artery, muscle and skin that
 survives every confounder check available in open GTEx, and in muscle it is present in living people. Training moves
-the muscle programme towards a younger state, consistently across rat and human data, by about a third of the
+the muscle programme towards a younger state, consistently across human studies, by about a third of the
 young–old difference in 12–14 weeks; disuse moves it the other way within days, and exercise during bed rest prevented
 that. The effect is not fibre type or cell composition, does not depend on one analysis choice, and its size was
 reproduced in a pre-registered test.
 
 **What they do not support.** Claims about single pathways outside artery; an individual or clinical age clock; a
 sarcopenia marker; conclusions for heart and lung; and strong causal claims in humans: no human training study had a
-randomised untrained control group. The controlled evidence comes from rats, a small randomised bed-rest study and a
+randomised untrained control group. The controlled evidence comes from a small randomised bed-rest study and a
 non-randomised comparison of trained and sedentary adults. "Younger" describes the muscle's mitochondrial programme,
 not the person.
 
@@ -234,7 +235,7 @@ Appendix §6 gives the full list.
 
 ## 8. Reproducibility
 
-`bash scripts/download_data.sh`, then `bash scripts/run_all.sh` re-runs the unit tests, notebooks 01–31 (with the
+`bash scripts/download_data.sh`, then `bash scripts/run_all.sh` re-runs the unit tests, notebooks 01–32 (with the
 GSE97084 DESeq2 step) and the web page data. Each notebook ends with a "Reading the results" section. All numbers come
 from `results/tables/`; `scripts/check_numbers.py` checks the quoted numbers in this report, the appendix and the
 README against those tables.
@@ -242,7 +243,7 @@ README against those tables.
 ## References
 
 The full reference list is in the appendix. Key sources: GTEx Consortium 2020 (GTEx v8); Rath et al. 2021
-(MitoCarta3.0); MoTrPAC Study Group 2024; Pillon et al. 2020 (MetaMEx); Robinson et al. 2017 (GSE97084); Tumasian et al.
+(MitoCarta3.0); Pillon et al. 2020 (MetaMEx); Robinson et al. 2017 (GSE97084); Tumasian et al.
 2021 (GSE164471); Kulkarni et al. 2020 (MASTERS); Lanza et al. 2008 (GSE9103); Abadi et al. 2009 (GSE14901); Mahmassani
 et al. 2019 (GSE113165); Krainski et al. 2014 (GSE186045); Kedlian et al. 2024 (muscle ageing atlas); Raue et al. 2012
 (GSE28422); Simonsohn et al. 2020 (specification curves); Angelopoulos and Bates 2023 (conformal prediction).

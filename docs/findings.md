@@ -1,19 +1,20 @@
 # Research questions and key findings, notebook by notebook
 
-*Back to the [README](../README.md). The main report (`report/report.md`) tells the same story in prose.*
+*Back to the [README](../README.md). The main report (`report/report.md`) tells the same story in prose. Human data
+only; the repository also holds rat analyses (notebooks 04 and 18) that are not part of the findings.*
 
 ## Questions
 1. Can mitochondrial gene programmes predict a donor's age group (young 20–39 vs old 60–79)?
 2. Which MitoCarta pathways carry the signal, and in which tissues?
 3. Do pathway scores and the age signal differ by sex and death type (Hardy scale)?
-4. Does endurance training (MoTrPAC, rat) move the same pathways in the opposite direction to ageing?
-5. Does the same hold for human training, and does inactivity look like ageing?
-6. Are the results robust to batch, cell composition, mitochondrial content, tuning and an external cohort?
-7. Can mitochondrial genes estimate age itself, across all adults? Does that "mitochondrial age" respond to training,
+4. Does human training move the same pathways in the opposite direction to ageing, and does inactivity look like
+   ageing?
+5. Are the results robust to batch, cell composition, mitochondrial content, tuning and an external cohort?
+6. Can mitochondrial genes estimate age itself, across all adults? Does that "mitochondrial age" respond to training,
    move together across a person's tissues, or differ between men and women?
-8. How precise is one person's mitochondrial age? Does it track sarcopenia and physical function, and does
+7. How precise is one person's mitochondrial age? Does it track sarcopenia and physical function, and does
    inactivity (bed rest) raise it?
-9. Do years of training, or two weeks of immobilisation, show the same picture? Do the results survive a proper
+8. Do years of training, or two weeks of immobilisation, show the same picture? Do the results survive a proper
    cell-type adjustment with a single-nucleus reference, and do they depend on the analysis choices?
 
 ## Key findings
@@ -35,9 +36,9 @@
 - After adjusting for cell composition and batch, per-pathway age effects hold firmly only in artery.
 - Pooled across tissues (mixed model), 14 of 114 pathways change with age.
 
-**Exercise against ageing (notebooks 04, 05, 06).**
-- Rat endurance training and human training move muscle mitochondrial pathways against the ageing direction:
-  9 of 10 independent signatures (sign test p = 0.011, notebook 16), while inactivity looks like ageing.
+**Exercise against ageing (notebooks 05, 06).**
+- Human training moves muscle mitochondrial pathways against the ageing direction: 8 of 9 independent human
+  signatures (sign test p = 0.020, notebook 16), while inactivity looks like ageing.
 - Each single study is weak against a sample-level null, and the overlap roughly halves after adjusting for
   composition and mitochondrial content.
 
@@ -70,10 +71,8 @@
   22–37%, no heterogeneity), more than in young adults and less with HIIT; sex made no difference (notebook 17).
 - **Metformin** pushes the mitochondrial programme against the training response and towards the ageing direction
   (ρ −0.68 and +0.67 across pathways, permutation p = 0.04 and 0.003), although no single pathway stands out.
-- **Rats with a sedentary control group** (MoTrPAC per-animal data): the human living-muscle model scores trained rats
-  as younger than sedentary controls in both leg muscles (vastus lateralis d −0.83, FDR 0.008; 8 weeks d −1.0 to −1.3).
-  This is the project's only training study with a randomised sedentary control (notebook 18). The closest human
-  evidence: a small randomised bed-rest study, exercise vs none during bed rest (notebook 21), and a non-randomised
+- **No human training study had an untrained control group.** The closest controlled human evidence: a small
+  randomised bed-rest study, exercise vs none during bed rest (notebook 21), and a non-randomised
   comparison of trained and sedentary older adults (notebook 23).
 - A person's tissues share their mitochondrial age gap (ρ about 0.2 after adjusting for death type, sample quality
   and batch; one shared factor carries 37.5% of the variance vs 23% by chance).
@@ -134,6 +133,8 @@
   −47%: recovery after unloading −92%, resistance training −25% to −60%). Most drugs and other exposures (metformin,
   erythropoietin, parathyroid surgery, cold) are within ±5%; Friedreich's ataxia looks older than healthy muscle
   (+63%). Metformin during bed rest: +12% vs +41% on placebo, not significantly different.
+- **SHAP (notebook 32).** The GTEx muscle classifier keeps 46 of 109 pathways; the living-muscle score is spread over
+  many genes (top 20 of 729 carry about 10%), and so is the training shift (44 of 47 older adults moved towards young).
 
 All results are associations in open-access data with age in 10-year brackets; see Limitations.
 
@@ -147,14 +148,12 @@ All results are associations in open-access data with age in 10-year brackets; s
   ventilator donors does not transfer to other donors, notebook 06); skin's per-pathway age effects depend on them too,
   though skin prediction transfers. Other tissues transfer well (MitoCarta genes AUC 0.77-0.98).
 - Mitochondrial pathways are co-regulated, so single exercise-vs-ageing correlations are not significant against a
-  sample-level null; the evidence is the consistent direction across independent datasets (9 of 10).
-- Rat vs human, young rats vs ageing humans, gastrocnemius vs vastus lateralis; MoTrPAC n = 5 per sex and time point;
-  human training arms n = 7-24; bed-rest groups n = 6-19; sarcopenia cohorts have 4-24 cases.
+  sample-level null; the evidence is the consistent direction across independent datasets (8 of 9).
+- Human training arms n = 7-24; bed-rest groups n = 6-19; sarcopenia cohorts have 4-24 cases.
 - Mitochondrial age is compressed towards the middle (about 0.3 estimated years per true year); its absolute level
   shifts between labs, and GTEx's mitochondrial ageing pattern only partly matches living muscle (notebook 10).
 - The human training effect comes from two before/after studies (GSE97084, MASTERS); no human *training* study had
-  a randomised untrained control group. The controlled evidence comes from rats (trained vs sedentary, scored with a
-  human model; notebook 18), from a small randomised bed-rest study (exercise vs none during bed rest, 13 people;
+  a randomised untrained control group. The controlled evidence comes from a small randomised bed-rest study (exercise vs none during bed rest, 13 people;
   notebook 21), and from a non-randomised comparison of trained and sedentary older adults (GSE9103; notebook 23);
   "younger" describes the muscle's mitochondrial programme, not the person.
 - The shared mitochondrial age gap across tissues may be a donor-level mitochondrial state (fitness, body composition,

@@ -8,7 +8,7 @@
   3 groups and bracket-midpoint regression (secondary); the mitochondrial age estimate (notebooks 09–14) models all
   brackets 20–79 with an ordinal model.
 - **Report:** `report/report.md` is the main report (about 9 pages: questions, data, methods, results, discussion,
-  limitations, conclusions); `report/appendix.md` is the detailed write-up of every analysis (notebooks 01–31), cited
+  limitations, conclusions); `report/appendix.md` is the detailed write-up of every analysis (notebooks 01–32), cited
   from the main report as "Appendix §4.x".
 - **Leakage-safe:** gene filter, pathway z-scores, scaling, PCA and the model sit in one sklearn
   `Pipeline`; CV refits them per fold.
@@ -35,6 +35,8 @@ RBF SVR, histogram gradient boosting; residual age gap; donor bootstrap.
 Regression check: OLS, ridge, lasso, elastic net, Huber, median (quantile) regression, PLS, PCR,
 spline additive model (GAM-style), Gaussian process, KNN, SVR, tree, bagging, random forest,
 gradient boosting, histogram GBM, XGBoost, LightGBM, MLP.
+
+Explanation: permutation importance, coefficient stability across folds, SHAP (exact linear explainer).
 
 Exploration (L4–L5): PCA, t-SNE, K-means, Ward hierarchical, DBSCAN, Isolation Forest.
 Statistics (L2–L3): OLS with FDR, mixed-effects (random intercept per donor).
