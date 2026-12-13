@@ -44,6 +44,7 @@ Run the notebooks in order:
 | `30_prospective_test` | Pre-registered prospective test of the tool on GSE28422 (resistance training, young and 84-year-old adults): predictions committed before the data were downloaded, then scored as specified |
 | `31_screen_public_studies` | The tool, unchanged, on 12 unseen public muscle RNA-seq studies (disuse, drugs and other exposures, training methods, Friedreich's ataxia, frailty): ranking by share of the older − young gap, FDR, a young-vs-older positive control. Loaders and contrasts in `src/mitoage/screen.py` |
 | `32_shap_explanations` | SHAP (exact linear explainer) for the GTEx muscle classifier (pathways), the living-muscle model (genes, specific pathways) and the training change in older adults |
+| `33_autoencoder` | Autoencoder (scikit-learn MLP, 728 → 256 → 8 → 256 → 728) trained on GTEx muscle without labels: reconstruction vs PCA, young-vs-old AUC from the 8-number code (nested), what the units track, transfer to living muscle and the training change (10-seed ensemble) |
 
 Tables go to `results/tables/`, figures to `results/figures/`. Each notebook ends with a
 **Reading the results** section summarising its findings.

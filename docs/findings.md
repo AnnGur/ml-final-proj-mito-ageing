@@ -135,6 +135,12 @@ only; the repository also holds rat analyses (notebooks 04 and 18) that are not 
   (+63%). Metformin during bed rest: +12% vs +41% on placebo, not significantly different.
 - **SHAP (notebook 32).** The GTEx muscle classifier keeps 46 of 109 pathways; the living-muscle score is spread over
   many genes (top 20 of 729 carry about 10%), and so is the training shift (44 of 47 older adults moved towards young).
+- **Autoencoder (notebook 33).** A neural network trained without labels to rebuild 728 MitoCarta genes from 8
+  numbers keeps as much held-out variance as PCA (0.59 vs 0.58). A logistic regression on the 8 numbers separates
+  young from old GTEx muscle donors with AUC 0.82 (PCA 0.82, all genes 0.91). The strongest code unit tracks death on
+  a ventilator (ρ −0.56), not age. Trained only on GTEx, the 10-seed ensemble separates young from older adults in
+  living muscle (AUC 0.77–0.96) and moves older adults towards young after training (18 of 23, dz −0.78; 18 of 24,
+  dz −0.64), but not with metformin (12 of 23, dz −0.08). It confirms the results; it does not beat the linear models.
 
 All results are associations in open-access data with age in 10-year brackets; see Limitations.
 

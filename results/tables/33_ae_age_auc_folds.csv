@@ -1,0 +1,46 @@
+fold,model,auc
+0,all 728 genes,0.9106910039113429
+0,"PCA, 8 components",0.863754889178618
+0,autoencoder (seed 0),0.8435462842242503
+0,autoencoder (seed 1),0.8624511082138201
+0,autoencoder (seed 2),0.8650586701434159
+0,autoencoder (seed 3),0.8650586701434159
+0,autoencoder (seed 4),0.848109517601043
+0,"autoencoder, tanh 128",0.8585397653194264
+0,autoencoder + 6 other tissues,0.8200782268578878
+1,all 728 genes,0.8956975228161669
+1,"PCA, 8 components",0.8285528031290743
+1,autoencoder (seed 0),0.817470664928292
+1,autoencoder (seed 1),0.8226857887874837
+1,autoencoder (seed 2),0.8539765319426336
+1,autoencoder (seed 3),0.7985658409387223
+1,autoencoder (seed 4),0.8265971316818774
+1,"autoencoder, tanh 128",0.7783572359843547
+1,autoencoder + 6 other tissues,0.7920469361147325
+2,all 728 genes,0.9553001277139208
+2,"PCA, 8 components",0.8199233716475096
+2,autoencoder (seed 0),0.8307790549169859
+2,autoencoder (seed 1),0.8397190293742017
+2,autoencoder (seed 2),0.8077905491698596
+2,autoencoder (seed 3),0.8454661558109835
+2,autoencoder (seed 4),0.8173690932311621
+2,"autoencoder, tanh 128",0.801404853128991
+2,autoencoder + 6 other tissues,0.7535121328224776
+3,all 728 genes,0.8224776500638569
+3,"PCA, 8 components",0.735632183908046
+3,autoencoder (seed 0),0.7733077905491698
+3,autoencoder (seed 1),0.7254150702426565
+3,autoencoder (seed 2),0.719029374201788
+3,autoencoder (seed 3),0.7120051085568326
+3,autoencoder (seed 4),0.7598978288633461
+3,"autoencoder, tanh 128",0.7145593869731801
+3,autoencoder + 6 other tissues,0.7790549169859514
+4,all 728 genes,0.9555702917771882
+4,"PCA, 8 components",0.8381962864721486
+4,autoencoder (seed 0),0.846816976127321
+4,autoencoder (seed 1),0.8401856763925729
+4,autoencoder (seed 2),0.8322281167108754
+4,autoencoder (seed 3),0.8156498673740054
+4,autoencoder (seed 4),0.8262599469496021
+4,"autoencoder, tanh 128",0.8242705570291777
+4,autoencoder + 6 other tissues,0.7851458885941645
