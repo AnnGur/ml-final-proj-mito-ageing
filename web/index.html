@@ -516,6 +516,13 @@ footer { font-size: var(--step--1); color: var(--muted); border-top: 1px solid v
       </div>
     </div>
     <p id="ea-note"></p>
+    <div class="stack" id="ea-genes-wrap" hidden>
+      <h3>Which genes carry exact age?</h3>
+      <p class="note">The same ridge regression and the same held-out studies with different gene sets (notebook 36): pooled ρ with its 95% CI, and mean error in years where the model gives years</p>
+      <div class="legend"><span><i class="sw" style="background:var(--accent)"></i>MitoCarta (the model above)</span><span><i class="sw" style="background:var(--young)"></i>More genes</span><span><i class="sw" style="background:var(--muted)"></i>One random set of 728 non-mitochondrial genes</span></div>
+      <div class="scroll-x"><div class="chart" id="chart-ea-genes" style="min-width:560px; max-width:760px;"></div></div>
+      <p id="ea-genes-note"></p>
+    </div>
     <p class="caveat">The model ranks people within a study; it is not an age for one person. Ages are as deposited on GEO, several biopsies of a person are averaged into one profile (matched by study, age and sex), and studies that share people are held out together. "Years" are on the model's shrunk within-study scale. Within a study, age also goes with fitness and disease, which the model may learn as well.</p>
     <details class="table-view"><summary>Show as table</summary><div class="scroll-x" id="table-ea"></div></details>
   </section>
@@ -1649,8 +1656,45 @@ const game = { tissue: "muscle_skeletal", order: [], i: 0, you: [], model: [], a
   });
   $("#chart-ea-var").appendChild(s2);
   const tr = E.training;
-  $("#ea-note").innerHTML = `<b>Better at ranking living people by age.</b> Pooled ρ ${f2(n["pooled rho"])} (95% CI ${f2(n.ci_lo)}–${f2(n.ci_hi)}), positive in ${n["studies with rho > 0"]} of ${n.studies} studies, against ${f2(g["pooled rho"])} for the GTEx model and ${f2(o["pooled rho"])} for the earlier living-muscle classifier; mean error ${n["mean error (y)"].toFixed(1)} years against ${n["guessing the study mean (y)"].toFixed(1)} for guessing each study's mean age. <b>The algorithm is not the bottleneck:</b> other linear models tie and non-linear ones do worse, so a lower error needs more or better data. On the training studies, older adults look about ${Math.round(-tr["GSE97084 older"].years)} years younger after training (${tr["GSE97084 older"].younger} and ${tr["MASTERS placebo"].younger} people), and on this model also with metformin (${tr["MASTERS metformin"].younger}). A first version scored 0.78 because two public studies were copies of others, putting the same people in training and test; 0.66 is the honest number.`;
-  $("#table-ea").innerHTML = table([{ h: "Held-out study", f: (d) => d.study }, { h: "People", num: 1, f: (d) => d.people }, { h: "ρ new model", num: 1, f: (d) => signed(d.rho) }, { h: "ρ GTEx model", num: 1, f: (d) => signed(get(d.study, GT).rho) }, { h: "Error (y)", num: 1, f: (d) => d.mae.toFixed(1) }, { h: "Guessing (y)", num: 1, f: (d) => d.mae_guess.toFixed(1) }], studies.map((st) => get(st, NEW)));
+  $("#ea-note").innerHTML = `<b>Better at ranking living people by age.</b> Pooled ρ ${f2(n["pooled rho"])} (95% CI ${f2(n.ci_lo)}–${f2(n.ci_hi)}), positive in ${n["studies with rho > 0"]} of ${n.studies} studies, against ${f2(g["pooled rho"])} for the GTEx model and ${f2(o["pooled rho"])} for the earlier living-muscle classifier; mean error ${n["mean error (y)"].toFixed(1)} years against ${n["guessing the study mean (y)"].toFixed(1)} for guessing each study's mean age. <b>The algorithm is not the bottleneck:</b> other linear models tie and non-linear ones do worse; more genes do lower the error (below). On the training studies, older adults look about ${Math.round(-tr["GSE97084 older"].years)} years younger after training (${tr["GSE97084 older"].younger} and ${tr["MASTERS placebo"].younger} people), and on this model also with metformin (${tr["MASTERS metformin"].younger}). A first version scored 0.78 because two public studies were copies of others, putting the same people in training and test; 0.66 is the honest number.`;
+  const GA = E.genes ? Object.fromEntries(E.genes.per_study.map((d) => [d.study, d])) : {};
+  $("#table-ea").innerHTML = table([{ h: "Held-out study", f: (d) => d.study }, { h: "People", num: 1, f: (d) => d.people }, { h: "ρ new model", num: 1, f: (d) => signed(d.rho) }, { h: "ρ GTEx model", num: 1, f: (d) => signed(get(d.study, GT).rho) }, { h: "Error (y)", num: 1, f: (d) => d.mae.toFixed(1) }, { h: "Guessing (y)", num: 1, f: (d) => d.mae_guess.toFixed(1) }]
+    .concat(E.genes ? [{ h: "ρ all genes", num: 1, f: (d) => signed(GA[d.study].rho) }, { h: "Error all genes (y)", num: 1, f: (d) => GA[d.study].mae.toFixed(1) }] : []), studies.map((st) => get(st, NEW)));
+
+  // notebook 36: which genes carry exact age
+  const GS = E.genes; if (!GS) return;
+  $("#ea-genes-wrap").hidden = false;
+  const byS = Object.fromEntries(GS.sets.map((d) => [d.set, d]));
+  const M = byS["MitoCarta (notebook 35)"], A = byS["all expressed genes"], X = byS["expressed genes without MitoCarta"], C = byS["GTEx all-genes classifier (score, no years)"];
+  const rnd = [...GS.random].sort((a, b) => a - b), med = rnd.length % 2 ? rnd[(rnd.length - 1) / 2] : (rnd[rnd.length / 2 - 1] + rnd[rnd.length / 2]) / 2;
+  const rows = [
+    { k: "m", label: `MitoCarta (${M.genes.toLocaleString("en")} genes)`, d: M, fill: "var(--accent)" },
+    { k: "r", label: `Random 728 non-mito genes (×${rnd.length})` },
+    { k: "a", label: `All genes (${A.genes.toLocaleString("en")})`, d: A, fill: "var(--young)" },
+    { k: "x", label: `All but MitoCarta (${X.genes.toLocaleString("en")})`, d: X, fill: "var(--young)" },
+    { k: "c", label: "GTEx all-genes classifier", d: C, fill: "var(--same)" }];
+  const W3 = 640, l3 = 200, r3 = 100, rh3 = 30, H3 = t + rows.length * rh3 + 8, lo = 0.5, hi = 0.8, x3 = (v) => l3 + ((v - lo) / (hi - lo)) * (W3 - l3 - r3);
+  const s3 = svgRoot(W3, H3, "Pooled correlation with age by gene set: MitoCarta, random non-mitochondrial sets, all genes");
+  [0.5, 0.6, 0.7, 0.8].forEach((v) => { S("line", { x1: x3(v), x2: x3(v), y1: 14, y2: H3 - 6, stroke: "var(--rule)" }, s3); T(s3, x3(v), 10, v.toFixed(1), { "text-anchor": "middle", class: "t-muted t-mono", "font-size": 10 }); });
+  rows.forEach((row, i) => {
+    const cy = t + i * rh3 + rh3 / 2;
+    T(s3, l3 - 10, cy + 4, row.label, { "text-anchor": "end", class: "t-ink", "font-size": 11.5 });
+    if (row.k === "r") {
+      rnd.forEach((v, j) => { const c = S("circle", { cx: x3(v), cy: cy + ((j % 3) - 1) * 5, r: 3, fill: "var(--muted)", "fill-opacity": 0.75, tabindex: 0 }, s3); hover(c, `<b>Random set ${j + 1}</b><br>728 non-mitochondrial genes<br>pooled ρ ${v.toFixed(3)}`); });
+      S("line", { x1: x3(med), x2: x3(med), y1: cy - 10, y2: cy + 10, stroke: "var(--ink)", "stroke-width": 2 }, s3);
+      T(s3, x3(rnd[rnd.length - 1]) + 10, cy + 4, `median ${med.toFixed(2)}`, { class: "t-muted t-mono", "font-size": 10.5 });
+      return;
+    }
+    const d = row.d;
+    S("line", { x1: x3(d.ci_lo), x2: x3(d.ci_hi), y1: cy, y2: cy, stroke: row.fill, "stroke-width": 2 }, s3);
+    const dot = S("circle", { cx: x3(d["pooled rho"]), cy, r: 6, fill: row.fill, stroke: "var(--paper)", "stroke-width": 1.5, tabindex: 0 }, s3);
+    const err = d["mean error (y)"];
+    T(s3, x3(d.ci_hi) + 10, cy + 4, `${d["pooled rho"].toFixed(2)}${err != null ? ` · ${err.toFixed(1)} y` : ""}`, { class: "t-ink t-mono", "font-size": 10.5 });
+    hover(dot, `<b>${row.label}</b><br>pooled ρ ${d["pooled rho"].toFixed(3)} (95% CI ${d.ci_lo.toFixed(2)}–${d.ci_hi.toFixed(2)})<br>${d["studies with rho > 0"]} of ${d.of} studies positive${err != null ? `<br>error ${err.toFixed(1)} y` : ""}`);
+  });
+  $("#chart-ea-genes").appendChild(s3);
+  const above = rnd.filter((v) => v < M["pooled rho"]).length;
+  $("#ea-genes-note").innerHTML = `<b>All genes lower the error by about a year</b> (ρ ${f2(A["pooled rho"])}, ${A["mean error (y)"].toFixed(1)} years against ${M["mean error (y)"].toFixed(1)}), <b>but the gain is not mitochondrial:</b> without the MitoCarta genes the result is the same (${f2(X["pooled rho"])}), and random sets of 728 non-mitochondrial muscle genes reach a median ${med.toFixed(2)}; MitoCarta is above ${above} of ${rnd.length}. Mitochondrial genes carry exact age about as well as any muscle genes of the same number. For the project's question (does exercise move the mitochondrial programme?) the MitoCarta model stays the instrument; for predicting age as such, all genes are better.`;
 })();
 
 // ------------------------------------------------------------------ alcohol extension (notebooks 26-27)

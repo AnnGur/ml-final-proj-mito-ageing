@@ -221,7 +221,15 @@ def exact_age():
     pooled = pooled.rename(columns={pooled.columns[0]: "model"})
     var = var.rename(columns={var.columns[0]: "variant"})
     e = ext.set_index(ext.columns[0])["living exact-age ridge (new)"]
-    return {"people": int(studies["people"].sum()), "studies": int(len(studies)),
+    genes = None
+    gs, rs, p36 = read("36_gene_sets.csv"), read("36_random_sets.csv"), read("36_per_study.csv")
+    if gs is not None and rs is not None and p36 is not None:      # notebook 36: all genes
+        gs = gs.rename(columns={gs.columns[0]: "set"})
+        genes = {"sets": records(gs[["set", "genes", "pooled rho", "ci_lo", "ci_hi", "studies with rho > 0", "of",
+                                     "mean error (y)"]], 4),
+                 "random": [r(float(v), 4) for v in rs["pooled rho"]],
+                 "per_study": records(p36[p36["feature set"] == "all expressed genes"][["study", "rho", "mae"]], 3)}
+    return {"people": int(studies["people"].sum()), "studies": int(len(studies)), "genes": genes,
             "per_study": records(per[["study", "model", "people", "rho", "mae", "mae_guess"]], 3),
             "pooled": records(pooled, 3), "variants": records(var, 3),
             "training": {g: {"younger": str(e[f"{g}: towards young"]), "dz": r(float(e[f"{g}: dz"]), 3),
