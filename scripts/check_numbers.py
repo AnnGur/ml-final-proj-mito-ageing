@@ -202,6 +202,13 @@ add("nb33 age AUC", f"0.{round(100 * s33.mean()):02d} from the 8-number code (5 
     f"{a33['PCA, 8 components']:.2f} from PCA, {a33['all 728 genes']:.2f}", ("report",))
 add("nb33 training", f"{v33['GSE97084 older: towards young']} in GSE97084 (dz {m(float(v33['GSE97084 older: dz']), 2)}", ("report",))
 add("nb33 metformin", f"not with metformin ({v33['MASTERS metformin: towards young']}, dz {m(float(v33['MASTERS metformin: dz']), 2)}", ("README", "report"))
+# notebook 34: GEO pool
+f34 = t("34_pool_flow.csv").iloc[-1]; q34 = t("34_pool_within_study_age_pooled.csv").set_index("score").loc["all 728 genes"]
+a34 = t("34_pool_age_auc.csv").set_index("model")["auc"]
+add("nb34 pool size", f"{int(f34['samples']):,} muscle-tissue samples from {int(f34['series'])} studies", ("report",))
+add("nb34 pool AUC", f"AUC {a34['autoencoder fitted on the pool']:.2f} (PCA on\n  the pool {a34['PCA fitted on the pool']:.2f})", ("report",))
+add("nb34 within-study age", f"in **{int(q34['studies with rho > 0'])} of {int(q34['studies'])}** (pooled\n  ρ {q34['pooled rho']:.2f}, 95% CI {q34['ci_lo']:.2f}–{q34['ci_hi']:.2f}", ("report",))
+add("nb34 within-study README", f"{int(q34['studies with rho > 0'])} of {int(q34['studies'])} studies ({int(q34['samples'])} samples, pooled ρ {q34['pooled rho']:.2f})", ("README",))
 # main report (report.md alone): its headline numbers
 pm2 = t("17_pooled_meta.csv").query("pooled == 'older adults, no metformin' and model == 'living (leave-one-cohort-out)'").iloc[0]
 add("main pooled", f"−{abs(pm2['pooled_change_pct']):.0f}% of the older−young gap (95% CI −{abs(pm2['ci_lo']):.0f} to −{abs(pm2['ci_hi']):.0f}%)", ("main",))

@@ -187,7 +187,29 @@ def autoencoder():
             "training": [{"group": g, "younger": str(e[f"{g}: towards young"]), "dz": r(float(e[f"{g}: dz"]), 3),
                           "p": r(float(e[f"{g}: p"]), 4),
                           "deltas": [r(v, 3) for v in dl.loc[dl["group"] == g, "change_sd"]]} for g in groups],
-            "units": records(uc.rename(columns={uc.columns[0]: "unit"}), 4)}
+            "units": records(uc.rename(columns={uc.columns[0]: "unit"}), 4),
+            "pool": pool_data()}
+
+
+def pool_data():
+    """Notebook 34: the autoencoder on the GEO muscle pool; None if not run."""
+    flow, auc, rec, w, q, lv, ser = (read("34_pool_flow.csv"), read("34_pool_age_auc.csv"), read("34_pool_reconstruction.csv"),
+                                     read("34_pool_within_study_age.csv"), read("34_pool_within_study_age_pooled.csv"),
+                                     read("34_pool_living.csv"), read("34_pool_series.csv"))
+    if any(x is None for x in (flow, auc, rec, w, q, lv, ser)):
+        return None
+    last = flow.iloc[-1]
+    e = lv.set_index(lv.columns[0])["pool autoencoder, 10-seed ensemble"]
+    titles = ser.set_index("gse")["title"]
+    w = w[w["score"] == "all 728 genes"].sort_values("rho", ascending=False)
+    return {"samples": int(last["samples"]), "studies": int(last["series"]), "searched": int(flow.iloc[0]["series"]),
+            "age_auc": records(auc, 3), "reconstruction": records(rec, 3),
+            "living_auc": {k: r(float(e[f"{k} age AUC"]), 3) for k in ["GSE164471", "GSE97084", "MASTERS"]},
+            "training": {g: {"younger": str(e[f"{g}: towards young"]), "dz": r(float(e[f"{g}: dz"]), 3)}
+                         for g in ["GSE97084 older", "MASTERS placebo", "MASTERS metformin"]},
+            "within": [{"gse": x.gse, "n": int(x.n), "ages": x.age_range, "rho": r(x.rho, 3), "title": titles.get(x.gse, "")}
+                       for x in w.itertuples()],
+            "pooled": records(q.rename(columns={q.columns[0]: "score"}), 4)}
 
 
 def robustness():

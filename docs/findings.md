@@ -141,6 +141,10 @@ only; the repository also holds rat analyses (notebooks 04 and 18) that are not 
   a ventilator (ρ −0.56), not age. Trained only on GTEx, the 10-seed ensemble separates young from older adults in
   living muscle (AUC 0.77–0.96) and moves older adults towards young after training (18 of 23, dz −0.78; 18 of 24,
   dz −0.64), but not with metformin (12 of 23, dz −0.08). It confirms the results; it does not beat the linear models.
+- **Autoencoder on a GEO pool (notebook 34).** Trained on 3,365 public muscle samples from 78 GEO studies (GEO's
+  uniform counts; ARCHS4 was unreachable), the autoencoder still does not beat PCA, and its code carries less age
+  (AUC 0.74 vs 0.82 when learned on GTEx). The pool gives a new external test: the GTEx model on all 728 MitoCarta
+  genes rises with recorded age in 15 of 15 studies (784 samples, pooled ρ 0.41).
 
 All results are associations in open-access data with age in 10-year brackets; see Limitations.
 

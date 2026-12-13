@@ -1,0 +1,5 @@
+step,series,samples
+GEO series found,241,9687
+"muscle-tissue samples with NCBI counts (test cohorts out, ≥ 2M reads)",119,3550
+muscle-marker level ≥ 8.6 (GTEx 1st percentile − 1),109,3481
+series with ≥ 10 samples,78,3365

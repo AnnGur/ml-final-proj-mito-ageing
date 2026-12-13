@@ -728,6 +728,27 @@ old (notebook 33).
 
 ![Autoencoder: compression, age and training](../results/figures/33_autoencoder.png)
 
+### 4.25 The autoencoder on a large pool of public muscle RNA-seq
+To test whether more data lets the network beat PCA, the autoencoder was trained on a pool of public human muscle
+RNA-seq (notebook 34). ARCHS4 was planned but its server did not respond, so the pool uses GEO's own uniform
+re-alignment of human RNA-seq series ("NCBI-generated counts", one pipeline for every study). Of 241 GEO series
+about skeletal muscle, 3,365 muscle-tissue samples from 78 studies remain after removing cultured cells, single
+fibres and other tissues, the three living test cohorts, samples whose muscle-marker level is below GTEx muscle, and
+studies with fewer than 10 samples. Genes are centred within each sample and standardised within each study.
+- **No gain over PCA.** On whole held-out studies the autoencoder rebuilds the genes slightly worse than PCA (R² 0.39 vs
+  0.40 with 8 numbers, 0.50 vs 0.55 with 32).
+- **Less age in the code.** Read out on GTEx, a code learned on the pool separates young from old with AUC 0.74 (PCA on
+  the pool 0.75), against 0.82 for a code learned on GTEx. Within each study, the pool varies mostly with what the
+  study was about (exercise time courses, meals, disease, bed rest), so that is what the 8 numbers describe.
+- **Weaker transfer.** In the living cohorts, age AUC 0.71, 0.91 and 0.93; the training effect weakens (GSE97084:
+  10 of 23 towards young, dz −0.01; MASTERS placebo: 15 of 24, dz −0.41, p = 0.06).
+- **A new external test of the GTEx model.** In 15 pooled studies that record age (784 samples, none used by any
+  model), the GTEx young-vs-old logistic regression on all 728 MitoCarta genes rises with age in **15 of 15** (pooled
+  ρ 0.41, 95% CI 0.35–0.47; sign test p < 0.001). Some studies hold several biopsies per person, so the pooled
+  p-value is optimistic; the sign test is not affected. The 8-number codes keep about half of the signal (ρ 0.21).
+
+![Autoencoder on the GEO pool](../results/figures/34_pool_autoencoder.png)
+
 ## 5. Discussion
 
 **What the data support.**

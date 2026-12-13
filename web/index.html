@@ -477,7 +477,22 @@ footer { font-size: var(--step--1); color: var(--muted); border-top: 1px solid v
       </div>
     </div>
     <p id="ae-units-note"></p>
-    <p class="caveat">The autoencoder matches PCA rather than beating it: at about 800 donors there is no extra non-linear structure for it to find, so it confirms the results with a method that never saw age, but it is not a better model. Single networks vary with their random start, so the living-muscle results average 10 networks. Genes are standardised within each living cohort, which uses that cohort's own mix of ages.</p>
+    <div class="stack" id="ae-pool" hidden>
+      <h3>More data: the same network trained on public muscle studies</h3>
+      <p id="ae-pool-intro"></p>
+      <div class="ae-grid">
+        <div class="stack">
+          <p class="note"><b>Young vs old in GTEx</b>, from an 8-number code learned on the pool or on GTEx</p>
+          <div class="chart" id="chart-ae-pool-auc"></div>
+        </div>
+        <div class="stack">
+          <p class="note"><b>The GTEx model against recorded age</b> inside each pooled study (Spearman ρ, one bar per study)</p>
+          <div class="chart" id="chart-ae-pool-age"></div>
+        </div>
+      </div>
+      <p id="ae-pool-note"></p>
+    </div>
+    <p class="caveat">The autoencoder matches PCA rather than beating it, with 800 GTEx donors and with 3,365 public samples: it confirms the results with a method that never saw age, but it is not a better model. GEO annotations are free text, so the pool's tissue filter is imperfect (a muscle-marker check removes clear mistakes), and some pooled studies hold several biopsies per person, so the pooled correlation's p-value is optimistic; the 15-of-15 count is not affected. ARCHS4, the planned source, could not be reached. Single networks vary with their random start, so the living-muscle results average 10 networks. Genes are standardised within each living cohort, which uses that cohort's own mix of ages.</p>
     <details class="table-view"><summary>Show as table</summary><div class="scroll-x" id="table-ae"></div></details>
   </section>
 
@@ -1538,6 +1553,37 @@ const game = { tissue: "muscle_skeletal", order: [], i: 0, you: [], model: [], a
   const u = [...A.units].sort((a, b) => Math.abs(b["ventilator case"]) - Math.abs(a["ventilator case"]))[0];
   const maxAge = Math.max(...A.units.map((r) => Math.abs(r.age)));
   $("#ae-units-note").innerHTML = `<b>The network finds the post-mortem trap on its own.</b> No unit of the 8-number code tracks age strongly (|ρ| ≤ ${maxAge.toFixed(2)}). The strongest pattern is ${u.unit} against death on a ventilator (ρ ${signed(u["ventilator case"])}) and ischaemic time (ρ ${signed(u["ischaemic time"])}): left to itself, the autoencoder makes death circumstances one of the main axes of post-mortem muscle, which is why every age analysis here adjusts for death type.`;
+  const PL = A.pool;
+  if (PL) {
+    $("#ae-pool").hidden = false;
+    $("#ae-pool-intro").textContent = `GEO re-aligns the raw reads of human RNA-seq studies with one pipeline. From ${PL.searched} GEO studies about skeletal muscle we kept ${PL.samples.toLocaleString("en")} muscle-tissue samples from ${PL.studies} studies (no cultured cells, no other tissues, none of the test cohorts), four times the GTEx muscle data, and trained the same autoencoder on them.`;
+    const rows = PL.age_auc, W3 = 420, l3 = 230, r3 = 46, rh = 30, t3 = 22, H3 = t3 + rows.length * rh + 8;
+    const x3 = (v) => l3 + ((v - 0.5) / 0.5) * (W3 - l3 - r3);
+    const s3 = svgRoot(W3, H3, "ROC AUC for young vs old in GTEx from codes learned on the GEO pool or on GTEx");
+    [0.5, 0.6, 0.7, 0.8, 0.9, 1].forEach((v) => { S("line", { x1: x3(v), x2: x3(v), y1: 14, y2: H3 - 6, stroke: "var(--rule)" }, s3); T(s3, x3(v), 10, v.toFixed(1), { "text-anchor": "middle", class: "t-muted t-mono", "font-size": 10 }); });
+    rows.forEach((d, i) => {
+      const cy = t3 + i * rh + rh / 2, pool = d.model.includes("pool");
+      T(s3, l3 - 10, cy + 4, d.model.replace(" (notebook 33)", ""), { "text-anchor": "end", class: "t-ink", "font-size": 11.5 });
+      const b = S("rect", { x: x3(0.5), y: cy - 8, width: Math.max(0, x3(d.auc) - x3(0.5)), height: 16, rx: 4, fill: d.model.startsWith("autoencoder") ? "var(--accent)" : "var(--same)", opacity: pool ? 1 : 0.55, tabindex: 0 }, s3);
+      T(s3, x3(d.auc) + 6, cy + 4, d.auc.toFixed(2), { class: "t-ink t-mono", "font-size": 11 });
+      hover(b, `<b>${d.model}</b><br>ROC AUC ${d.auc.toFixed(3)}, 5 outer folds on GTEx`);
+    });
+    $("#chart-ae-pool-auc").appendChild(s3);
+    const wv = PL.within, W4 = 420, l4 = 92, r4 = 20, rh4 = 17, t4 = 22, H4 = t4 + wv.length * rh4 + 8, ext = 1;
+    const x4 = (v) => l4 + ((v + ext) / (2 * ext)) * (W4 - l4 - r4);
+    const s4 = svgRoot(W4, H4, "Within-study correlation between the GTEx model score and recorded age in 15 pooled studies");
+    [-1, -0.5, 0, 0.5, 1].forEach((v) => { S("line", { x1: x4(v), x2: x4(v), y1: 14, y2: H4 - 6, stroke: v ? "var(--rule)" : "var(--axis)" }, s4); T(s4, x4(v), 10, signed(v, 1).replace("+0.0", "0").replace("−0.0", "0"), { "text-anchor": "middle", class: "t-muted t-mono", "font-size": 10 }); });
+    wv.forEach((d, i) => {
+      const cy = t4 + i * rh4 + rh4 / 2;
+      T(s4, l4 - 8, cy + 4, d.gse, { "text-anchor": "end", class: "t-ink t-mono", "font-size": 10.5 });
+      const b = S("rect", { x: Math.min(x4(0), x4(d.rho)), y: cy - 6, width: Math.abs(x4(d.rho) - x4(0)), height: 12, rx: 3, fill: d.rho > 0 ? "var(--old)" : "var(--young)", tabindex: 0 }, s4);
+      hover(b, `<b>${d.gse}</b> · ${d.title}<br>${d.n} samples, ages ${d.ages}<br>ρ ${signed(d.rho)} (higher score = older-looking)`);
+    });
+    $("#chart-ae-pool-age").appendChild(s4);
+    const q = Object.fromEntries(PL.pooled.map((d) => [d.score, d])), g = q["all 728 genes"], ae = q["pool autoencoder"];
+    const auc = Object.fromEntries(PL.age_auc.map((d) => [d.model, d.auc])), tr = PL.training;
+    $("#ae-pool-note").innerHTML = `<b>More data did not help the network.</b> It still compresses no better than PCA, and its code carries less age (AUC ${f2(auc["autoencoder fitted on the pool"])} vs ${f2(auc["autoencoder fitted on GTEx (notebook 33)"])} when learned on GTEx): within each study, the pool varies mostly with what that study was about, such as exercise time courses, meals, disease or bed rest, so that is what the 8 numbers describe. Its training effect in living muscle weakens too (GSE97084 ${tr["GSE97084 older"].younger} towards young). <b>But the pool gave a new external test of the GTEx model, and it passed:</b> in ${g.studies} studies that record age (${g.samples} samples, unseen by any model) the GTEx logistic regression on all MitoCarta genes rises with age in ${g["studies with rho > 0"]} of ${g.studies} (pooled ρ ${f2(g["pooled rho"])}, 95% CI ${f2(g.ci_lo)}–${f2(g.ci_hi)}); the 8-number codes keep about half of that (ρ ${f2(ae["pooled rho"])}).`;
+  }
   $("#table-ae").innerHTML = table([{ h: "Group", f: (r) => r.group }, { h: "Towards young", f: (r) => r.younger }, { h: "dz", num: 1, f: (r) => signed(r.dz) }, { h: "Wilcoxon p", num: 1, f: (r) => (r.p < 0.001 ? "<0.001" : r.p.toFixed(3)) }], A.training)
     + table([{ h: "Code unit", f: (r) => r.unit }, { h: "ρ age", num: 1, f: (r) => signed(r.age) }, { h: "ρ ventilator", num: 1, f: (r) => signed(r["ventilator case"]) }, { h: "ρ RIN", num: 1, f: (r) => signed(r["RNA quality (RIN)"]) }, { h: "ρ ischaemic time", num: 1, f: (r) => signed(r["ischaemic time"]) }], A.units);
 })();
