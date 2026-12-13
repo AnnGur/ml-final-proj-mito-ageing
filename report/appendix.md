@@ -787,6 +787,26 @@ averaged to one profile per person, and studies that share people are held out t
 
 ![Exact-age model, leave one study out](../results/figures/35_living_exact_age.png)
 
+### 4.27 Exact age from all genes, not only mitochondrial ones
+The pool of §4.25 kept MitoCarta genes only. Notebook 36 re-reads the cached GEO counts with all genes for the same
+467 people and repeats §4.26 (same preprocessing, ridge, 14 held-out studies, study groups held out together) with
+other gene sets.
+- **All genes lower the error by about a year.** Ridge on all 7,535 expressed genes: pooled ρ 0.72 (95% CI
+  0.67–0.77), positive in 13 of 14 studies; mean error 6.8 years against 7.8 for the MitoCarta model and 11.5 for
+  guessing. The largest gain is in GSE164471 (0.85 vs 0.55).
+- **The extra signal is not mitochondrial.** Without the MitoCarta genes the result is the same (0.73, 6.8 years).
+  Random sets of 728 non-mitochondrial muscle genes reach a median 0.65 (range 0.59–0.69); MitoCarta (0.66) is above
+  23 of 30. Mitochondrial genes carry exact age about as well as any muscle genes of the same number, as in GTEx
+  (all genes 6.3 vs 7.5 years of error, §4.1).
+- **The GTEx all-genes classifier transfers well** without any living data: 0.68, positive in 14 of 14 (the 728-gene
+  GTEx model: 0.52).
+- **Training.** The all-genes model moves older adults towards young in 22 of 23 (GSE97084, dz −1.56) and 24 of 24
+  (MASTERS placebo, dz −1.75); with metformin 21 of 23 (dz −0.97). Many of these genes respond to training itself, and
+  fitness falls with age in cross-sectional data, so this is not stronger evidence that the mitochondrial programme
+  moves; the MitoCarta model stays the instrument for the project's question.
+
+![Exact age from all genes vs MitoCarta](../results/figures/36_all_genes.png)
+
 ## 5. Discussion
 
 **What the data support.**

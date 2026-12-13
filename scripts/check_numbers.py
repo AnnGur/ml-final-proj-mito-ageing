@@ -217,6 +217,14 @@ add("nb35 pooled rho", f"Pooled ρ {n35['pooled rho']:.2f} (95% CI {n35['ci_lo']
     f"against {n35['guessing the study mean (y)']:.1f} years", ("report",))
 add("nb35 GTEx comparator", f"GTEx young-vs-old model reaches {g35['pooled rho']:.2f}\n  ({int(g35['studies with rho > 0'])} of {int(g35['studies'])})", ("report",))
 add("nb35 findings", f"pooled ρ {n35['pooled rho']:.2f} in {int(n35['studies with rho > 0'])} of {int(n35['studies'])} held-out studies (GTEx model {g35['pooled rho']:.2f})", ("README",))
+# notebook 36: all genes for exact age
+q36 = t("36_gene_sets.csv").set_index(t("36_gene_sets.csv").columns[0])
+a36, w36 = q36.loc["all expressed genes"], q36.loc["expressed genes without MitoCarta"]
+r36 = t("36_random_sets.csv")["pooled rho"]
+add("nb36 all genes", f"pooled ρ {a36['pooled rho']:.2f} (95% CI\n  {a36['ci_lo']:.2f}–{a36['ci_hi']:.2f}), positive in {int(a36['studies with rho > 0'])} of {int(a36['of'])} studies; mean error {a36['mean error (y)']:.1f} years", ("report",))
+add("nb36 without mito", f"({w36['pooled rho']:.2f}, {w36['mean error (y)']:.1f} years)", ("report",))
+add("nb36 random", f"median {r36.median():.2f} (range {r36.min():.2f}–{r36.max():.2f})", ("report",))
+add("nb36 findings", f"pooled ρ {a36['pooled rho']:.2f}, {a36['mean error (y)']:.1f} years of\n  error", ("README",))
 # main report (report.md alone): its headline numbers
 pm2 = t("17_pooled_meta.csv").query("pooled == 'older adults, no metformin' and model == 'living (leave-one-cohort-out)'").iloc[0]
 add("main pooled", f"−{abs(pm2['pooled_change_pct']):.0f}% of the older−young gap (95% CI −{abs(pm2['ci_lo']):.0f} to −{abs(pm2['ci_hi']):.0f}%)", ("main",))

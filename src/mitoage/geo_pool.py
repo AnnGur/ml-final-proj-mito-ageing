@@ -173,6 +173,27 @@ def build(genes: list[str], min_counts: float = 2e6, log=print) -> tuple[pd.Data
     return X, S
 
 
+def expression_all_genes(S: pd.DataFrame, cache=None) -> pd.DataFrame:
+    """All genes, log2(TPM + 1), for the pool samples in S (index GSM, column gse), re-read from the cached count
+    tables (notebook 36). Genes missing from a series are NaN. Cached as parquet if `cache` is given."""
+    if cache is not None and cache.exists():
+        X = pd.read_parquet(cache)
+        if set(S.index) <= set(X.index):
+            return X.loc[S.index]
+    sym = _entrez_to_symbol()
+    Xs = []
+    for gse, idx in S.groupby("gse").groups.items():
+        counts = pd.read_csv(RAW / gse / f"{gse}_raw_counts_GRCh38.p13_NCBI.tsv.gz", sep="\t", index_col=0)
+        counts = counts[list(idx)]
+        counts.index = sym.reindex(counts.index).values
+        counts = counts[pd.notna(counts.index)]
+        Xs.append(tool.to_log_tpm(counts, "counts")[0].astype("float32"))
+    X = pd.concat(Xs).loc[S.index]
+    if cache is not None:
+        X.to_parquet(cache)
+    return X
+
+
 def dedupe(X: pd.DataFrame, S: pd.DataFrame, genes: list[str], r: float = 0.995, log=print):
     """Some studies re-deposit samples of another series under new GSMs. Two samples from different series whose
     centred MitoCarta profiles correlate above r are the same RNA (unrelated people reach about 0.97). Keep the first
