@@ -93,8 +93,18 @@ All findings are associations in open-access data with age in 10-year brackets.
 | GSE14901 | Vastus lateralis Affymetrix arrays, 24 young adults before, after 48 hours and after 14 days of leg immobilisation | Disuse time course |
 | Human skeletal muscle ageing atlas | Single-nucleus RNA-seq of intercostal muscle, 13 donors aged 15–75, 87,181 annotated nuclei | Main cell-type reference for deconvolution |
 | GSE167186 single-nucleus | 10x single-nucleus RNA-seq of vastus lateralis, 17 donors (3 deep enough to use, about 50,000 nuclei) | Check reference for deconvolution |
+| GSE28422 | Vastus lateralis arrays, 16 young and 12 old adults before and after 12 weeks of resistance training | Pre-registered prospective test (§4.21) |
+| 12 screened studies | GSE211204, GSE310858, GSE271606, GSE224900, GSE157988, GSE282733, GSE283368, GSE312780, GSE309217, GSE271452, GSE226646, GSE144304: unloading, bed rest, dry immersion, metformin, NMN, weight loss, parathyroidectomy, training methods, sleep restriction, cold, erythropoietin and Friedreich's ataxia, frailty | The scoring tool on unseen studies (§4.22) |
+| GEO muscle pool | 3,365 muscle-tissue RNA-seq samples from 78 GEO studies, re-aligned by GEO with one pipeline (NCBI-generated counts); 15 studies record age | Autoencoder training; within-study age test (§4.25) |
+| GSE142530, GSE167308, GSE28619 | Liver RNA-seq/arrays: alcoholic hepatitis, cirrhosis and healthy controls (19–28 samples each) | Alcohol extension (§4.18) |
+| GWAS summary statistics | Alcohol consumption (GCST008757); blood mtDNA copy number (GCST90026372); physical activity: accelerometer (GCST006099), leisure activity and screen time (GCST90104341, GCST90104339) | Mendelian randomization (§4.18–4.19) |
 
 Liver was excluded from prediction (24 young donors) but kept in association analyses. One sample per donor per tissue.
+
+In total: GTEx, 29 further expression datasets (12 living-muscle studies for validation and interventions, a muscle
+single-nucleus atlas, one prospective study, 12 screened studies, 3 liver cohorts), MitoCarta, MetaMEx, 5 GWAS, and
+the 78-study GEO pool used only for the neural-network extension (a few pool studies are also among the screened
+ones).
 
 This report uses human data only. The repository also holds analyses of rat endurance training (MoTrPAC; notebooks
 04 and 18), which are not part of the report.
