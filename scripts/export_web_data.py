@@ -167,6 +167,29 @@ def alcohol():
                           [["instrument_set", "method", "n_snps", "beta", "ci_low", "ci_high", "p"]], 3)}
 
 
+def autoencoder():
+    """Notebook 33: autoencoder on MitoCarta genes; None if not run."""
+    rec, auc, liv, dl, uc = (read("33_ae_reconstruction.csv"), read("33_ae_age_auc_folds.csv"), read("33_ae_living.csv"),
+                             read("33_ae_training_deltas.csv"), read("33_ae_unit_correlations.csv"))
+    if any(x is None for x in (rec, auc, liv, dl, uc)):
+        return None
+    m = auc.groupby("model")["auc"].mean()
+    seeds = m[m.index.str.contains("seed")]
+    e = liv.set_index(liv.columns[0])["autoencoder, 10-seed ensemble"]
+    groups = ["GSE97084 older", "MASTERS placebo", "MASTERS metformin"]
+    return {"reconstruction": records(rec, 3),
+            "age_auc": [{"model": "All 728 genes", "auc": r(m["all 728 genes"], 3)},
+                        {"model": "PCA, 8 numbers", "auc": r(m["PCA, 8 components"], 3)},
+                        {"model": "Autoencoder, 8 numbers", "auc": r(seeds.mean(), 3),
+                         "lo": r(seeds.min(), 3), "hi": r(seeds.max(), 3)},
+                        {"model": "Autoencoder + 6 other tissues", "auc": r(m["autoencoder + 6 other tissues"], 3)}],
+            "living_auc": {k: r(float(e[f"{k} age AUC"]), 3) for k in ["GSE164471", "GSE97084", "MASTERS"]},
+            "training": [{"group": g, "younger": str(e[f"{g}: towards young"]), "dz": r(float(e[f"{g}: dz"]), 3),
+                          "p": r(float(e[f"{g}: p"]), 4),
+                          "deltas": [r(v, 3) for v in dl.loc[dl["group"] == g, "change_sd"]]} for g in groups],
+            "units": records(uc.rename(columns={uc.columns[0]: "unit"}), 4)}
+
+
 def robustness():
     """Notebooks 03 (ventilator split), 05 (sample-level null), 06 (covariate ladder) and 07 (tuning, external)."""
     need = ["03_age_ventilator_vs_other.csv", "05_sample_permutation.csv", "05_signature_correlation.csv",
@@ -353,7 +376,7 @@ def models():
 def main():
     explorer, game = models()
     data = {"labels": LABEL, "model_tissues": MODEL_TISSUES, "confounding": confounding(), "ageing": ageing(),
-            "nb02": nb02_results(), "human": human(), "alcohol": alcohol(), "activity_mr": activity_mr(), "tool": tool_data(), "robust": robustness(), "mito_age": mito_age(), "explorer": explorer, "game": game}
+            "nb02": nb02_results(), "human": human(), "alcohol": alcohol(), "activity_mr": activity_mr(), "autoencoder": autoencoder(), "tool": tool_data(), "robust": robustness(), "mito_age": mito_age(), "explorer": explorer, "game": game}
     OUT.parent.mkdir(exist_ok=True)
     OUT.write_text("window.MITO_DATA = " + json.dumps(data, separators=(",", ":"), allow_nan=False) + ";\n")
     print(f"wrote {OUT} ({OUT.stat().st_size / 1e6:.2f} MB) | nb02 section: {'yes' if data['nb02'] else 'pending'}")

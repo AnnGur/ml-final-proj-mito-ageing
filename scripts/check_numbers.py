@@ -192,6 +192,16 @@ add("nb31 Friedreich", f"Friedreich's ataxia {pct31('Friedreich' + chr(39) + 's 
 g32 = t("32_shap_gtex_pathways.csv"); l32 = t("32_shap_living_genes.csv")
 add("nb32 L1 pathways", f"keeps {int((g32['coefficient'] != 0).sum())} of {len(g32)} pathways", ("README", "report"))
 add("nb32 top-20 share", f"top 20 of {len(l32)} carry about {100 * l32['mean_abs_shap'].head(20).sum() / l32['mean_abs_shap'].sum():.0f}%", ("README", "main"))
+# notebook 33: autoencoder
+r33 = t("33_ae_reconstruction.csv").set_index("k"); a33 = t("33_ae_age_auc_folds.csv").groupby("model")["auc"].mean()
+s33 = a33[a33.index.str.contains("seed")]
+v33 = pd.read_csv(T / "33_ae_living.csv", index_col=0)["autoencoder, 10-seed ensemble"]
+add("nb33 reconstruction", f"8 numbers keep {100 * r33.loc[8, 'autoencoder']:.0f}% of the gene variance, PCA with 8\n"
+    f"  components {100 * r33.loc[8, 'PCA']:.0f}%", ("report",))
+add("nb33 age AUC", f"0.{round(100 * s33.mean()):02d} from the 8-number code (5 seeds, {s33.min():.2f}–{s33.max():.2f}), "
+    f"{a33['PCA, 8 components']:.2f} from PCA, {a33['all 728 genes']:.2f}", ("report",))
+add("nb33 training", f"{v33['GSE97084 older: towards young']} in GSE97084 (dz {m(float(v33['GSE97084 older: dz']), 2)}", ("report",))
+add("nb33 metformin", f"not with metformin ({v33['MASTERS metformin: towards young']}, dz {m(float(v33['MASTERS metformin: dz']), 2)}", ("README", "report"))
 # main report (report.md alone): its headline numbers
 pm2 = t("17_pooled_meta.csv").query("pooled == 'older adults, no metformin' and model == 'living (leave-one-cohort-out)'").iloc[0]
 add("main pooled", f"−{abs(pm2['pooled_change_pct']):.0f}% of the older−young gap (95% CI −{abs(pm2['ci_lo']):.0f} to −{abs(pm2['ci_hi']):.0f}%)", ("main",))

@@ -74,6 +74,7 @@ a { color: var(--accent); }
 
 /* charts */
 .chart { width: 100%; }
+.ae-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 28px; align-items: start; }
 .chart svg { display: block; width: 100%; height: auto; overflow: visible; }
 .scroll-x { overflow-x: auto; }
 svg text { fill: var(--ink-2); font-family: var(--f-body); font-size: 12px; }
@@ -456,6 +457,30 @@ footer { font-size: var(--step--1); color: var(--muted); border-top: 1px solid v
     <p class="caveat">All activity studies and the outcome share UK Biobank participants; self-reported activity also reflects education and personality; variants are pruned by distance, not linkage; and the outcome is blood, not muscle. Training changed the composition of the muscle mitochondrial programme, not its amount, so a null on blood copy number does not contradict the muscle results.</p>
   </section>
 
+  <section class="stack-lg" id="aesec" hidden>
+    <div class="stack col">
+      <span class="eyebrow">Extension: a neural network that never saw age</span>
+      <h2>Squeezed into 8 numbers without labels, do mitochondrial genes still show age?</h2>
+      <p>An autoencoder is a neural network trained to rebuild its input through a narrow middle layer. Here it rebuilds the activity of 728 MitoCarta genes from just 8 numbers per sample (728 → 256 → 8 → 256 → 728), trained on GTEx muscle with no labels: it never sees age, sex, death type or training. A logistic regression on the 8 numbers then reads out young vs old.</p>
+    </div>
+    <div class="ae-grid">
+      <div class="stack">
+        <h3>Young vs old in GTEx muscle</h3>
+        <p class="note" id="ae-auc-note"></p>
+        <div class="chart" id="chart-ae-auc"></div>
+      </div>
+      <div class="stack">
+        <h3>Training in older adults, living muscle</h3>
+        <p class="note" id="ae-train-note"></p>
+        <div class="legend"><span><i class="sw" style="background:var(--young)"></i>Moved towards young</span><span><i class="sw" style="background:var(--old)"></i>Moved towards old</span></div>
+        <div class="chart" id="chart-ae-train"></div>
+      </div>
+    </div>
+    <p id="ae-units-note"></p>
+    <p class="caveat">The autoencoder matches PCA rather than beating it: at about 800 donors there is no extra non-linear structure for it to find, so it confirms the results with a method that never saw age, but it is not a better model. Single networks vary with their random start, so the living-muscle results average 10 networks. Genes are standardised within each living cohort, which uses that cohort's own mix of ages.</p>
+    <details class="table-view"><summary>Show as table</summary><div class="scroll-x" id="table-ae"></div></details>
+  </section>
+
   <section class="stack-lg">
     <div class="stack col"><span class="eyebrow">Read with care</span><h2>Limits of the data</h2></div>
     <div class="limits">
@@ -467,6 +492,7 @@ footer { font-size: var(--step--1); color: var(--muted); border-top: 1px solid v
       <div><b>Small clinical cohorts</b><p class="note">Bed-rest groups have 6–19 people; sarcopenia cohorts have 4–24 sarcopenic men each, all men.</p></div>
       <div><b>No calorie restriction</b><p class="note">CALERIE's public release has only per-gene summaries pooled over both trial arms. Per-person data needs an application to the NIA Aging Research Biobank.</p></div>
       <div><b>Alcohol extension</b><p class="note">Liver cohorts show disease, not drinking, with 5–15 samples per group. The Mendelian randomization estimate depends on the ADH gene region and shows strong heterogeneity.</p></div>
+      <div><b>Neural networks</b><p class="note">About 800 donors per tissue and three small living cohorts are too few for deep models: an MLP lost to logistic regression, and an autoencoder only matched PCA. Its strongest unit tracks death on a ventilator, so a flexible network learns the post-mortem confounders first.</p></div>
       <div><b>Associations</b><p class="note">Nothing here is a causal effect. Nested and overlapping pathways share credit.</p></div>
       <div><b>Pathways move together</b><p class="note">Mitochondrial genes rise and fall as one programme, so pathway-level correlations mostly reflect that shared axis, not separate pathways.</p></div>
     </div>
@@ -1466,6 +1492,54 @@ const game = { tissue: "muscle_skeletal", order: [], i: 0, you: [], model: [], a
   const iv = (e) => A.estimates.find((r) => r.exposure === e && r.threshold === "p < 5e-8" && r.method.startsWith("IVW"));
   const a = iv("accelerometer"), m = iv("mvpa"), s = iv("screen_time");
   $("#amr-note").textContent = `Effect on blood mtDNA copy number (SD) per SD of the exposure. With genome-wide-significant variants: measured activity ${signed(a.beta_per_SD, 3)} (95% CI ${signed(a.ci_low_per_SD, 3)} to ${signed(a.ci_high_per_SD, 3)}), self-reported activity ${signed(m.beta_per_SD, 3)}, screen time ${signed(s.beta_per_SD, 3)}; none is significant (p ≥ ${Math.min(a.p, m.p, s.p).toFixed(2)}). Weaker variants, other estimators and leaving out single variants agree: no detectable effect.`;
+})();
+
+// ------------------------------------------------------------------ autoencoder (notebook 33)
+(function autoencoder() {
+  const A = D.autoencoder; if (!A) return;
+  $("#aesec").hidden = false;
+  // AUC bars
+  const W = 420, left = 190, right = 46, rowH = 34, top = 22, H = top + A.age_auc.length * rowH + 8;
+  const x = (v) => left + ((v - 0.5) / 0.5) * (W - left - right);
+  const svg = svgRoot(W, H, "ROC AUC for young vs old in GTEx muscle from all genes, PCA and the autoencoder");
+  [0.5, 0.6, 0.7, 0.8, 0.9, 1].forEach((v) => { S("line", { x1: x(v), x2: x(v), y1: 14, y2: H - 6, stroke: "var(--rule)" }, svg); T(svg, x(v), 10, v.toFixed(1), { "text-anchor": "middle", class: "t-muted t-mono", "font-size": 10 }); });
+  A.age_auc.forEach((r, i) => {
+    const cy = top + i * rowH + rowH / 2, ae = r.model === "Autoencoder, 8 numbers";
+    T(svg, left - 10, cy + 4, r.model, { "text-anchor": "end", class: "t-ink", "font-size": 12 });
+    const b = S("rect", { x: x(0.5), y: cy - 9, width: Math.max(0, x(r.auc) - x(0.5)), height: 18, rx: 4, fill: ae ? "var(--accent)" : "var(--same)", tabindex: 0 }, svg);
+    T(svg, x(r.auc) + 6, cy + 4, r.auc.toFixed(2), { class: "t-ink t-mono", "font-size": 11 });
+    hover(b, `<b>${r.model}</b><br>ROC AUC ${r.auc.toFixed(3)}${r.lo != null ? ` (5 seeds: ${r.lo.toFixed(2)}–${r.hi.toFixed(2)})` : ""}<br>mean of 5 outer folds`);
+  });
+  $("#chart-ae-auc").appendChild(svg);
+  const auc = Object.fromEntries(A.age_auc.map((r) => [r.model, r.auc])), r8 = A.reconstruction.find((r) => r.k === 8);
+  $("#ae-auc-note").textContent = `8 numbers keep ${pct(r8.autoencoder)} of the gene variance on unseen donors (PCA ${pct(r8.PCA)}). Read out with a logistic regression, they separate young from old about as well as PCA (${f2(auc["Autoencoder, 8 numbers"])} vs ${f2(auc["PCA, 8 numbers"])}), below all genes (${f2(auc["All 728 genes"])}). Training it on six more tissues made it worse.`;
+  // training strip
+  const W2 = 420, H2 = 260, l2 = 44, t2 = 40, b2 = 40, ext = 2.8;
+  const y = (v) => t2 + ((ext - Math.max(-ext, Math.min(ext, v))) / (2 * ext)) * (H2 - t2 - b2);
+  const cw = (W2 - l2) / A.training.length;
+  const sv = svgRoot(W2, H2, "Change in the autoencoder age score after training, per person, in three groups of older adults");
+  [-2, -1, 0, 1, 2].forEach((v) => { S("line", { x1: l2, x2: W2, y1: y(v), y2: y(v), stroke: v ? "var(--rule)" : "var(--axis)" }, sv); T(sv, l2 - 6, y(v) + 3, signed(v, 0).replace("+0", "0").replace("−0", "0"), { "text-anchor": "end", class: "t-muted t-mono", "font-size": 10 }); });
+  T(sv, 0, 12, "change after training (SD)", { class: "t-muted", "font-size": 10.5 });
+  A.training.forEach((g, i) => {
+    const cx = l2 + cw * i + cw / 2;
+    T(sv, cx, 28, `${g.younger} · p ${g.p < 0.001 ? "<0.001" : "= " + g.p.toFixed(3)}`, { "text-anchor": "middle", class: "t-ink", "font-size": 11 });
+    g.deltas.forEach((d, j) => {
+      const jit = (((j * 37) % 23) / 22 - 0.5) * cw * 0.45;
+      const c = S("circle", { cx: cx + jit, cy: y(d), r: 4, fill: d < 0 ? "var(--young)" : "var(--old)", stroke: "var(--paper)", "stroke-width": 1.5, tabindex: 0 }, sv);
+      hover(c, `<b>${g.group}</b><br>change ${signed(d)} SD (${d < 0 ? "towards young" : "towards old"})`);
+    });
+    const mean = g.deltas.reduce((a, b) => a + b, 0) / g.deltas.length;
+    S("line", { x1: cx - cw * 0.3, x2: cx + cw * 0.3, y1: y(mean), y2: y(mean), stroke: "var(--ink)", "stroke-width": 2.5 }, sv);
+    T(sv, cx, H2 - 12, g.group, { "text-anchor": "middle", class: "t-ink", "font-size": 11 });
+  });
+  $("#chart-ae-train").appendChild(sv);
+  const la = A.living_auc, tr = Object.fromEntries(A.training.map((g) => [g.group, g]));
+  $("#ae-train-note").textContent = `Trained only on GTEx and applied unchanged (10 networks averaged), it separates young from older adults in all three living cohorts (AUC ${f2(la.GSE164471)}, ${f2(la.GSE97084)}, ${f2(la.MASTERS)}). Training moves older adults towards young (dz ${signed(tr["GSE97084 older"].dz)} and ${signed(tr["MASTERS placebo"].dz)}), but not with metformin (dz ${signed(tr["MASTERS metformin"].dz)}).`;
+  const u = [...A.units].sort((a, b) => Math.abs(b["ventilator case"]) - Math.abs(a["ventilator case"]))[0];
+  const maxAge = Math.max(...A.units.map((r) => Math.abs(r.age)));
+  $("#ae-units-note").innerHTML = `<b>The network finds the post-mortem trap on its own.</b> No unit of the 8-number code tracks age strongly (|ρ| ≤ ${maxAge.toFixed(2)}). The strongest pattern is ${u.unit} against death on a ventilator (ρ ${signed(u["ventilator case"])}) and ischaemic time (ρ ${signed(u["ischaemic time"])}): left to itself, the autoencoder makes death circumstances one of the main axes of post-mortem muscle, which is why every age analysis here adjusts for death type.`;
+  $("#table-ae").innerHTML = table([{ h: "Group", f: (r) => r.group }, { h: "Towards young", f: (r) => r.younger }, { h: "dz", num: 1, f: (r) => signed(r.dz) }, { h: "Wilcoxon p", num: 1, f: (r) => (r.p < 0.001 ? "<0.001" : r.p.toFixed(3)) }], A.training)
+    + table([{ h: "Code unit", f: (r) => r.unit }, { h: "ρ age", num: 1, f: (r) => signed(r.age) }, { h: "ρ ventilator", num: 1, f: (r) => signed(r["ventilator case"]) }, { h: "ρ RIN", num: 1, f: (r) => signed(r["RNA quality (RIN)"]) }, { h: "ρ ischaemic time", num: 1, f: (r) => signed(r["ischaemic time"]) }], A.units);
 })();
 
 // ------------------------------------------------------------------ alcohol extension (notebooks 26-27)

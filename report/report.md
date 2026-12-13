@@ -55,7 +55,8 @@ Appendix §2 lists every dataset with sample sizes.
 scores). Filtering, feature construction, scaling and the model sit in one scikit-learn pipeline refitted inside every
 fold. 20% of donors are held out per tissue; model selection uses donor-grouped 5-fold CV, tuning nested CV. Seventeen
 classifiers were compared (linear models, SVMs, trees, boosting, MLP, stacking). For age itself, an ordinal
-(cumulative-logit) model over the six age brackets.
+(cumulative-logit) model over the six age brackets. An autoencoder (a neural network trained without labels) tests
+whether a compressed mitochondrial representation still carries age.
 
 **Confounding.** The key quantity is the gain of mitochondrial features over a covariates-only model (sex, death type,
 RIN, ischemic time) on the same folds, plus prediction within ventilator donors, transfer from ventilator donors to
@@ -173,6 +174,11 @@ AUC 0.91–1.00; ρ 0.67 with exact age in GSE164471) (Appendix §4.6–4.7, §4
 - **What the models rely on (SHAP).** The living-muscle score is spread over many genes (the top 20 of 729 carry
   about 10%), and so is the training shift: 44 of 47 older adults moved towards young, with no small gene set
   responsible (Appendix §4.23).
+- **A neural network that never saw age.** An autoencoder compresses the 728 MitoCarta genes into 8 numbers without
+  labels. Those 8 numbers separate young from old GTEx donors as well as PCA does (AUC 0.82; all genes 0.91), and
+  its strongest unit tracks death on a ventilator, not age. Trained only on GTEx, it moves older adults towards young
+  after training (18 of 23 and 18 of 24 people) but not with metformin (12 of 23). It confirms the results; it does
+  not beat the linear models (Appendix §4.24).
 
 ![Sample size with mitochondrial age as the endpoint](../results/figures/29_sample_size.png)
 
@@ -204,7 +210,8 @@ not the person.
 
 **Methodological lessons.** In GTEx any age model must be judged against covariates, above all death type;
 gene-label permutation is far too optimistic for co-regulated pathways; with a few hundred donors, regularised linear
-models are hard to beat; and stating a prediction before seeing the data is cheap and informative.
+models are hard to beat, and a neural network (an autoencoder) only matched PCA; and stating a prediction before
+seeing the data is cheap and informative.
 
 ## 6. Limitations
 

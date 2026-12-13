@@ -705,6 +705,29 @@ stability; SHAP adds per-sample contributions and a decomposition of the trainin
 
 ![SHAP: training change in older adults](../results/figures/32_shap_training_change.png)
 
+### 4.24 A neural network without labels: autoencoder
+An autoencoder is a neural network trained to reproduce its input through a narrow middle layer. Here it rebuilds the
+728 MitoCarta genes of the living-muscle tool (within-sample centred, standardised) from 8 numbers
+(728 → 256 → 8 → 256 → 728, ReLU, L2 penalty 0.01, early stopping; scikit-learn `MLPRegressor` with the input as
+target). It never sees age, sex, death type or training. A logistic regression on the 8 numbers reads out young vs
+old (notebook 33).
+- **Compression.** On held-out GTEx muscle donors (5-fold), 8 numbers keep 59% of the gene variance, PCA with 8
+  components 58%; with 16, PCA keeps slightly more (69% vs 67%). At 803 donors the network finds no non-linear
+  structure that PCA misses.
+- **Age.** Nested 5-fold AUC for young vs old: 0.82 from the 8-number code (5 seeds, 0.81–0.82), 0.82 from PCA, 0.91
+  from all 728 genes. Adding 3,263 samples of six other GTEx tissues to the autoencoder's training lowers it to 0.79.
+- **What the units track.** No unit correlates with age above |ρ| 0.23; the strongest pattern is a unit tracking death
+  on a ventilator (ρ −0.56) and ischaemic time (ρ 0.49). Unsupervised, the network makes death circumstances one of the
+  main axes of post-mortem muscle (§4.1).
+- **Living muscle.** Fitted on GTEx only, with genes standardised within each living cohort, a 10-seed ensemble
+  separates young from older adults (AUC 0.77 GSE164471, 0.93 GSE97084, 0.96 MASTERS) and moves older adults towards
+  young after training: 18 of 23 in GSE97084 (dz −0.78, Wilcoxon p = 0.0005), 18 of 24 in the MASTERS placebo arm
+  (dz −0.64, p = 0.003), but not with metformin (12 of 23, dz −0.08, p = 0.87), as in §4.9–4.10.
+- **Limits.** Single networks vary with the random seed (GSE164471 AUC 0.60–0.89), hence the ensemble. The autoencoder
+  matches PCA and does not beat the linear models; it confirms the results with a representation learned without age.
+
+![Autoencoder: compression, age and training](../results/figures/33_autoencoder.png)
+
 ## 5. Discussion
 
 **What the data support.**
