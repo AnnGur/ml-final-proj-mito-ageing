@@ -771,6 +771,10 @@ averaged to one profile per person, and studies that share people are held out t
   against 11.5 years for guessing each study's mean age. On the same people the GTEx young-vs-old model reaches 0.52
   (11 of 14) and the existing living-muscle classifier 0.43 (13 studies it can be scored on). Adding GTEx to the
   training data does not help further (0.67).
+- **The algorithm is not the bottleneck.** On the same held-out studies, other linear models tie (partial least squares
+  0.65, elastic net 0.64), non-linear ones do worse (RBF support-vector regression and kernel ridge 0.56, gradient
+  boosting 0.46), pathway scores lose information (0.43), and adding sex or rescaling the shrunk predictions does not
+  lower the error. Averaging with the GTEx score adds a little to the ranking (0.68).
 - **Not better everywhere.** GSE164471: 0.55, below the earlier leave-one-cohort-out living model (0.67, §4.10).
   Weakest in older-only studies with narrow age ranges (sarcopenia 53–88: 0.19; bed rest 60–81: 0.33).
 - **Leakage caught.** A first run gave 0.78 because two public studies were copies of others, putting the same people

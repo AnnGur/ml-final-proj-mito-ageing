@@ -212,6 +212,23 @@ def pool_data():
             "pooled": records(q.rename(columns={q.columns[0]: "score"}), 4)}
 
 
+def exact_age():
+    """Notebook 35: exact-age ridge on living muscle, leave one study group out; None if not run."""
+    per, pooled, ext, var, studies = (read("35_loso_per_study.csv"), read("35_loso_pooled.csv"), read("35_external.csv"),
+                                      read("35_variants.csv"), read("35_studies.csv"))
+    if any(x is None for x in (per, pooled, ext, var, studies)):
+        return None
+    pooled = pooled.rename(columns={pooled.columns[0]: "model"})
+    var = var.rename(columns={var.columns[0]: "variant"})
+    e = ext.set_index(ext.columns[0])["living exact-age ridge (new)"]
+    return {"people": int(studies["people"].sum()), "studies": int(len(studies)),
+            "per_study": records(per[["study", "model", "people", "rho", "mae", "mae_guess"]], 3),
+            "pooled": records(pooled, 3), "variants": records(var, 3),
+            "training": {g: {"younger": str(e[f"{g}: towards young"]), "dz": r(float(e[f"{g}: dz"]), 3),
+                             "years": r(float(e[f"{g}: mean change (years)"]), 2)}
+                         for g in ["GSE97084 older", "MASTERS placebo", "MASTERS metformin"]}}
+
+
 def robustness():
     """Notebooks 03 (ventilator split), 05 (sample-level null), 06 (covariate ladder) and 07 (tuning, external)."""
     need = ["03_age_ventilator_vs_other.csv", "05_sample_permutation.csv", "05_signature_correlation.csv",
@@ -398,7 +415,7 @@ def models():
 def main():
     explorer, game = models()
     data = {"labels": LABEL, "model_tissues": MODEL_TISSUES, "confounding": confounding(), "ageing": ageing(),
-            "nb02": nb02_results(), "human": human(), "alcohol": alcohol(), "activity_mr": activity_mr(), "autoencoder": autoencoder(), "tool": tool_data(), "robust": robustness(), "mito_age": mito_age(), "explorer": explorer, "game": game}
+            "nb02": nb02_results(), "human": human(), "alcohol": alcohol(), "activity_mr": activity_mr(), "autoencoder": autoencoder(), "exact_age": exact_age(), "tool": tool_data(), "robust": robustness(), "mito_age": mito_age(), "explorer": explorer, "game": game}
     OUT.parent.mkdir(exist_ok=True)
     OUT.write_text("window.MITO_DATA = " + json.dumps(data, separators=(",", ":"), allow_nan=False) + ";\n")
     print(f"wrote {OUT} ({OUT.stat().st_size / 1e6:.2f} MB) | nb02 section: {'yes' if data['nb02'] else 'pending'}")

@@ -496,6 +496,30 @@ footer { font-size: var(--step--1); color: var(--muted); border-top: 1px solid v
     <details class="table-view"><summary>Show as table</summary><div class="scroll-x" id="table-ae"></div></details>
   </section>
 
+  <section class="stack-lg" id="exactage" hidden>
+    <div class="stack col">
+      <span class="eyebrow">Extension: an exact-age model trained on living muscle</span>
+      <h2>Can a model learn exact age from living people?</h2>
+      <p id="ea-intro"></p>
+    </div>
+    <div class="ae-grid">
+      <div class="stack">
+        <h3>Each study scored by a model that never saw it</h3>
+        <p class="note">Spearman ρ between the score and recorded age inside each held-out study</p>
+        <div class="legend"><span><i class="sw" style="background:var(--accent)"></i>New: ridge regression on exact age</span><span><i class="sw sq" style="background:var(--muted)"></i>GTEx young-vs-old model</span><span><i class="sw" style="background:var(--old)"></i>Earlier living-muscle classifier</span></div>
+        <div class="chart" id="chart-ea"></div>
+      </div>
+      <div class="stack">
+        <h3>Other algorithms, same test</h3>
+        <p class="note">Pooled ρ over the same held-out studies; settings fixed in advance</p>
+        <div class="chart" id="chart-ea-var"></div>
+      </div>
+    </div>
+    <p id="ea-note"></p>
+    <p class="caveat">The model ranks people within a study; it is not an age for one person. Ages are as deposited on GEO, several biopsies of a person are averaged into one profile (matched by study, age and sex), and studies that share people are held out together. "Years" are on the model's shrunk within-study scale. Within a study, age also goes with fitness and disease, which the model may learn as well.</p>
+    <details class="table-view"><summary>Show as table</summary><div class="scroll-x" id="table-ea"></div></details>
+  </section>
+
   <section class="stack-lg">
     <div class="stack col"><span class="eyebrow">Read with care</span><h2>Limits of the data</h2></div>
     <div class="limits">
@@ -1586,6 +1610,47 @@ const game = { tissue: "muscle_skeletal", order: [], i: 0, you: [], model: [], a
   }
   $("#table-ae").innerHTML = table([{ h: "Group", f: (r) => r.group }, { h: "Towards young", f: (r) => r.younger }, { h: "dz", num: 1, f: (r) => signed(r.dz) }, { h: "Wilcoxon p", num: 1, f: (r) => (r.p < 0.001 ? "<0.001" : r.p.toFixed(3)) }], A.training)
     + table([{ h: "Code unit", f: (r) => r.unit }, { h: "ρ age", num: 1, f: (r) => signed(r.age) }, { h: "ρ ventilator", num: 1, f: (r) => signed(r["ventilator case"]) }, { h: "ρ RIN", num: 1, f: (r) => signed(r["RNA quality (RIN)"]) }, { h: "ρ ischaemic time", num: 1, f: (r) => signed(r["ischaemic time"]) }], A.units);
+})();
+
+// ------------------------------------------------------------------ exact-age model (notebook 35)
+(function exactAge() {
+  const E = D.exact_age; if (!E) return;
+  $("#exactage").hidden = false;
+  const P = Object.fromEntries(E.pooled.map((d) => [d.model, d]));
+  const NEW = "living exact-age ridge (new)", GT = "GTEx young-vs-old (728 genes)", OLD = "existing living-muscle classifier";
+  const n = P[NEW], g = P[GT], o = P[OLD];
+  $("#ea-intro").textContent = `GTEx gives age only in 10-year brackets and from post-mortem tissue. ${E.studies} public living-muscle studies record each person's exact age (${E.people} people). A ridge regression, a linear regression with a penalty that keeps weights small, learns age from the 728 MitoCarta genes. Every study is scored by a model trained on all the others, so no study is ever scored by a model that saw it.`;
+  const studies = [...new Set(E.per_study.map((d) => d.study))];
+  const get = (st, m) => E.per_study.find((d) => d.study === st && d.model === m);
+  studies.sort((a, b) => get(b, NEW).rho - get(a, NEW).rho);
+  const W = 420, l = 96, rr = 16, t = 22, rh = 20, H = t + studies.length * rh + 8, x = (v) => l + ((Math.max(-0.4, v) + 0.4) / 1.4) * (W - l - rr);
+  const svg = svgRoot(W, H, "Within-study correlation with age for the new model and two comparison models");
+  [-0.4, 0, 0.5, 1].forEach((v) => { S("line", { x1: x(v), x2: x(v), y1: 14, y2: H - 6, stroke: v ? "var(--rule)" : "var(--axis)" }, svg); T(svg, x(v), 10, v === 0 ? "0" : signed(v, 1), { "text-anchor": "middle", class: "t-muted t-mono", "font-size": 10 }); });
+  studies.forEach((st, i) => {
+    const cy = t + i * rh + rh / 2, a = get(st, NEW), b = get(st, GT), c = get(st, OLD);
+    T(svg, l - 8, cy + 4, st, { "text-anchor": "end", class: "t-ink t-mono", "font-size": 10.5 });
+    S("line", { x1: x(b.rho), x2: x(a.rho), y1: cy, y2: cy, stroke: "var(--rule)", "stroke-width": 2 }, svg);
+    const sq = S("rect", { x: x(b.rho) - 4, y: cy - 4, width: 8, height: 8, rx: 1.5, fill: "var(--muted)", tabindex: 0 }, svg);
+    hover(sq, `<b>${st}</b><br>GTEx young-vs-old model: ρ ${signed(b.rho)}`);
+    if (c && c.rho != null) { const tr = S("circle", { cx: x(c.rho), cy, r: 3.5, fill: "var(--old)", tabindex: 0 }, svg); hover(tr, `<b>${st}</b><br>earlier living-muscle classifier: ρ ${signed(c.rho)}`); }
+    const dot = S("circle", { cx: x(a.rho), cy, r: 5, fill: "var(--accent)", stroke: "var(--paper)", "stroke-width": 1.5, tabindex: 0 }, svg);
+    hover(dot, `<b>${st}</b> · ${a.people} people<br>new model: ρ ${signed(a.rho)}<br>error ${a.mae.toFixed(1)} y vs ${a.mae_guess.toFixed(1)} y by guessing the study's mean age`);
+  });
+  $("#chart-ea").appendChild(svg);
+  const V = E.variants, W2 = 420, l2 = 200, r2 = 40, rh2 = 24, H2 = t + V.length * rh2 + 8, x2 = (v) => l2 + (v / 0.8) * (W2 - l2 - r2);
+  const s2 = svgRoot(W2, H2, "Pooled correlation with age for other algorithms on the same held-out studies");
+  [0, 0.2, 0.4, 0.6, 0.8].forEach((v) => { S("line", { x1: x2(v), x2: x2(v), y1: 14, y2: H2 - 6, stroke: "var(--rule)" }, s2); T(s2, x2(v), 10, v.toFixed(1), { "text-anchor": "middle", class: "t-muted t-mono", "font-size": 10 }); });
+  V.forEach((d, i) => {
+    const cy = t + i * rh2 + rh2 / 2, chosen = d.variant.includes("chosen");
+    T(s2, l2 - 8, cy + 4, d.variant, { "text-anchor": "end", class: "t-ink", "font-size": 11 });
+    const b = S("rect", { x: x2(0), y: cy - 7, width: x2(d["pooled rho"]) - x2(0), height: 14, rx: 3, fill: chosen ? "var(--accent)" : "var(--same)", tabindex: 0 }, s2);
+    T(s2, x2(d["pooled rho"]) + 5, cy + 4, d["pooled rho"].toFixed(2), { class: "t-ink t-mono", "font-size": 10.5 });
+    hover(b, `<b>${d.variant}</b><br>pooled ρ ${d["pooled rho"].toFixed(3)} (${d.ci_lo.toFixed(2)}–${d.ci_hi.toFixed(2)})<br>${d["studies with rho > 0"]} studies positive${d["mean error (y)"] != null ? `<br>error ${d["mean error (y)"].toFixed(1)} y` : ""}`);
+  });
+  $("#chart-ea-var").appendChild(s2);
+  const tr = E.training;
+  $("#ea-note").innerHTML = `<b>Better at ranking living people by age.</b> Pooled ρ ${f2(n["pooled rho"])} (95% CI ${f2(n.ci_lo)}–${f2(n.ci_hi)}), positive in ${n["studies with rho > 0"]} of ${n.studies} studies, against ${f2(g["pooled rho"])} for the GTEx model and ${f2(o["pooled rho"])} for the earlier living-muscle classifier; mean error ${n["mean error (y)"].toFixed(1)} years against ${n["guessing the study mean (y)"].toFixed(1)} for guessing each study's mean age. <b>The algorithm is not the bottleneck:</b> other linear models tie and non-linear ones do worse, so a lower error needs more or better data. On the training studies, older adults look about ${Math.round(-tr["GSE97084 older"].years)} years younger after training (${tr["GSE97084 older"].younger} and ${tr["MASTERS placebo"].younger} people), and on this model also with metformin (${tr["MASTERS metformin"].younger}). A first version scored 0.78 because two public studies were copies of others, putting the same people in training and test; 0.66 is the honest number.`;
+  $("#table-ea").innerHTML = table([{ h: "Held-out study", f: (d) => d.study }, { h: "People", num: 1, f: (d) => d.people }, { h: "ρ new model", num: 1, f: (d) => signed(d.rho) }, { h: "ρ GTEx model", num: 1, f: (d) => signed(get(d.study, GT).rho) }, { h: "Error (y)", num: 1, f: (d) => d.mae.toFixed(1) }, { h: "Guessing (y)", num: 1, f: (d) => d.mae_guess.toFixed(1) }], studies.map((st) => get(st, NEW)));
 })();
 
 // ------------------------------------------------------------------ alcohol extension (notebooks 26-27)
