@@ -5,7 +5,8 @@ type: software
 authors:
   - family-names: Gurina
     given-names: Anna
-date-released: 2026-12-10
+version: 1.1.0
+date-released: 2026-12-13
 doi: 10.5281/zenodo.25054002
 license: MIT
 repository-code: "https://github.com/AnnGur/ml-final-proj-mito-ageing"
