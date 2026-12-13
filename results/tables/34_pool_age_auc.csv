@@ -1,6 +1,6 @@
 model,auc
-autoencoder fitted on the pool,0.7443822525938246
-PCA fitted on the pool,0.7540191587532324
+autoencoder fitted on the pool,0.7612564751956922
+PCA fitted on the pool,0.7584212095024485
 autoencoder fitted on GTEx (notebook 33),0.8158175938830526
 PCA fitted on GTEx (notebook 33),0.8172119068670792
 all 728 genes (notebook 33),0.9079473192564951

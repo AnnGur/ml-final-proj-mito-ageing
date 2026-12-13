@@ -31,7 +31,9 @@ EUTILS = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/"
 QUERY = ('("skeletal muscle"[All Fields] OR "vastus lateralis"[All Fields] OR "muscle biopsy"[All Fields]) '
          'AND "Homo sapiens"[Organism] AND "gse"[Entry Type] '
          'AND "expression profiling by high throughput sequencing"[DataSet Type] AND "rnaseq counts"[Filter]')
-TEST_COHORTS = {"GSE97084", "GSE157585", "GSE164471"}  # scored later; never used to train the representation
+# scored later; never used to train the representation. GSE129643 is the same GESTALT people as GSE164471
+# (same tissue IDs, e.g. T293), deposited as a separate series.
+TEST_COHORTS = {"GSE97084", "GSE157585", "GSE164471", "GSE129643"}
 MARKERS = ["ACTA1", "CKM", "MYH7", "MYH2", "MYH1", "DES", "TNNT1", "TNNT3", "MYL2", "MB"]
 
 MUSCLE = re.compile(r"skeletal muscle|vastus|quadricep|gastrocnemius|soleus|tibialis|deltoid|biceps|triceps|"
@@ -167,4 +169,32 @@ def build(genes: list[str], min_counts: float = 2e6, log=print) -> tuple[pd.Data
     X = pd.concat(Xs)
     S = pd.concat(Ss)
     S["marker_level"] = X[MARKERS].mean(axis=1)
+    X, S = dedupe(X, S, genes, log=log)
     return X, S
+
+
+def dedupe(X: pd.DataFrame, S: pd.DataFrame, genes: list[str], r: float = 0.995, log=print):
+    """Some studies re-deposit samples of another series under new GSMs. Two samples from different series whose
+    centred MitoCarta profiles correlate above r are the same RNA (unrelated people reach about 0.97). Keep the first
+    copy, and give series that share samples one study_group, so they are held out together."""
+    D = X.reindex(columns=genes).fillna(0.0)
+    D = D.sub(D.mean(axis=1), axis=0)
+    D = D.div(np.sqrt((D ** 2).sum(axis=1)), axis=0).values
+    C = D @ D.T
+    g = S["gse"].values
+    i, j = np.where(np.triu(C > r, 1))
+    cross = [(a, b) for a, b in zip(i, j) if g[a] != g[b]]
+    parent = {s: s for s in set(g)}
+    def find(s):
+        while parent[s] != s:
+            s = parent[s]
+        return s
+    for a, b in cross:
+        parent[find(g[b])] = find(g[a])
+    drop = sorted({S.index[b] for a, b in cross})
+    S = S.copy()
+    S["study_group"] = [find(s) for s in g]
+    log(f"duplicates across series: {len(drop)} samples dropped; "
+        f"{(S.groupby('study_group')['gse'].nunique() > 1).sum()} groups of series that share samples")
+    keep = ~S.index.isin(drop)
+    return X[keep], S[keep]

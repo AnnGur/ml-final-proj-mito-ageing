@@ -209,6 +209,14 @@ add("nb34 pool size", f"{int(f34['samples']):,} muscle-tissue samples from {int(
 add("nb34 pool AUC", f"AUC {a34['autoencoder fitted on the pool']:.2f} (PCA on\n  the pool {a34['PCA fitted on the pool']:.2f})", ("report",))
 add("nb34 within-study age", f"in **{int(q34['studies with rho > 0'])} of {int(q34['studies'])}** (pooled\n  ρ {q34['pooled rho']:.2f}, 95% CI {q34['ci_lo']:.2f}–{q34['ci_hi']:.2f}", ("report",))
 add("nb34 within-study README", f"{int(q34['studies with rho > 0'])} of {int(q34['studies'])} studies ({int(q34['samples'])} samples, pooled ρ {q34['pooled rho']:.2f})", ("README",))
+# notebook 35: exact-age model on living muscle
+q35 = t("35_loso_pooled.csv").set_index(t("35_loso_pooled.csv").columns[0])
+n35, g35 = q35.loc["living exact-age ridge (new)"], q35.loc["GTEx young-vs-old (728 genes)"]
+add("nb35 pooled rho", f"Pooled ρ {n35['pooled rho']:.2f} (95% CI {n35['ci_lo']:.2f}–{n35['ci_hi']:.2f}), positive in "
+    f"{int(n35['studies with rho > 0'])} of {int(n35['studies'])} studies; mean error {n35['mean error (y)']:.1f} years\n  "
+    f"against {n35['guessing the study mean (y)']:.1f} years", ("report",))
+add("nb35 GTEx comparator", f"GTEx young-vs-old model reaches {g35['pooled rho']:.2f}\n  ({int(g35['studies with rho > 0'])} of {int(g35['studies'])})", ("report",))
+add("nb35 findings", f"pooled ρ {n35['pooled rho']:.2f} in {int(n35['studies with rho > 0'])} of {int(n35['studies'])} held-out studies (GTEx model {g35['pooled rho']:.2f})", ("README",))
 # main report (report.md alone): its headline numbers
 pm2 = t("17_pooled_meta.csv").query("pooled == 'older adults, no metformin' and model == 'living (leave-one-cohort-out)'").iloc[0]
 add("main pooled", f"−{abs(pm2['pooled_change_pct']):.0f}% of the older−young gap (95% CI −{abs(pm2['ci_lo']):.0f} to −{abs(pm2['ci_hi']):.0f}%)", ("main",))

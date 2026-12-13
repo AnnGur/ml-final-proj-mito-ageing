@@ -1,0 +1,15 @@
+,living exact-age ridge (new),GTEx young-vs-old (728 genes)
+GSE97084 age AUC,0.9970014992503748,0.9940029985007496
+MASTERS age AUC,1.0,1.0
+GSE97084 older: towards young,20 of 23,13 of 23
+GSE97084 older: dz,-0.787055188925033,-0.17934398
+GSE97084 older: p,0.0012786388397216797,0.5009053
+GSE97084 older: mean change (years),-8.405158812470665,
+MASTERS placebo: towards young,20 of 24,19 of 24
+MASTERS placebo: dz,-0.9494169503590177,-0.8559714
+MASTERS placebo: p,0.00037276744842529297,0.00064980984
+MASTERS placebo: mean change (years),-8.802410573648729,
+MASTERS metformin: towards young,21 of 23,11 of 23
+MASTERS metformin: dz,-1.0076653958633162,-0.28113127
+MASTERS metformin: p,2.6226043701171875e-05,0.272583
+MASTERS metformin: mean change (years),-6.771127353713009,

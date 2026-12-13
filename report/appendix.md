@@ -95,7 +95,7 @@ All findings are associations in open-access data with age in 10-year brackets.
 | GSE167186 single-nucleus | 10x single-nucleus RNA-seq of vastus lateralis, 17 donors (3 deep enough to use, about 50,000 nuclei) | Check reference for deconvolution |
 | GSE28422 | Vastus lateralis arrays, 16 young and 12 old adults before and after 12 weeks of resistance training | Pre-registered prospective test (§4.21) |
 | 12 screened studies | GSE211204, GSE310858, GSE271606, GSE224900, GSE157988, GSE282733, GSE283368, GSE312780, GSE309217, GSE271452, GSE226646, GSE144304: unloading, bed rest, dry immersion, metformin, NMN, weight loss, parathyroidectomy, training methods, sleep restriction, cold, erythropoietin and Friedreich's ataxia, frailty | The scoring tool on unseen studies (§4.22) |
-| GEO muscle pool | 3,365 muscle-tissue RNA-seq samples from 78 GEO studies, re-aligned by GEO with one pipeline (NCBI-generated counts); 15 studies record age | Autoencoder training; within-study age test (§4.25) |
+| GEO muscle pool | 3,257 muscle-tissue RNA-seq samples from 76 GEO studies, re-aligned by GEO with one pipeline (NCBI-generated counts); 21 studies record exact age | Autoencoder training; within-study age test; exact-age model (§4.25–4.26) |
 | GSE142530, GSE167308, GSE28619 | Liver RNA-seq/arrays: alcoholic hepatitis, cirrhosis and healthy controls (19–28 samples each) | Alcohol extension (§4.18) |
 | GWAS summary statistics | Alcohol consumption (GCST008757); blood mtDNA copy number (GCST90026372); physical activity: accelerometer (GCST006099), leisure activity and screen time (GCST90104341, GCST90104339) | Mendelian randomization (§4.18–4.19) |
 
@@ -103,7 +103,7 @@ Liver was excluded from prediction (24 young donors) but kept in association ana
 
 In total: GTEx, 29 further expression datasets (12 living-muscle studies for validation and interventions, a muscle
 single-nucleus atlas, one prospective study, 12 screened studies, 3 liver cohorts), MitoCarta, MetaMEx, 5 GWAS, and
-the 78-study GEO pool used only for the neural-network extension (a few pool studies are also among the screened
+the 76-study GEO pool used for the neural-network extension and the exact-age model (a few pool studies are also among the screened
 ones).
 
 This report uses human data only. The repository also holds analyses of rat endurance training (MoTrPAC; notebooks
@@ -742,22 +742,46 @@ old (notebook 33).
 To test whether more data lets the network beat PCA, the autoencoder was trained on a pool of public human muscle
 RNA-seq (notebook 34). ARCHS4 was planned but its server did not respond, so the pool uses GEO's own uniform
 re-alignment of human RNA-seq series ("NCBI-generated counts", one pipeline for every study). Of 241 GEO series
-about skeletal muscle, 3,365 muscle-tissue samples from 78 studies remain after removing cultured cells, single
-fibres and other tissues, the three living test cohorts, samples whose muscle-marker level is below GTEx muscle, and
-studies with fewer than 10 samples. Genes are centred within each sample and standardised within each study.
+about skeletal muscle, 3,257 muscle-tissue samples from 76 studies remain after removing cultured cells, single
+fibres and other tissues, the living test cohorts (and GSE129643, the same GESTALT people as GSE164471), samples
+re-deposited by another series (matched by profile; GSE140089 copies GSE128177), samples whose muscle-marker level is
+below GTEx muscle, and studies with fewer than 10 samples. Genes are centred within each sample and standardised
+within each study; series that share samples are held out together.
 - **No gain over PCA.** On whole held-out studies the autoencoder rebuilds the genes slightly worse than PCA (R² 0.39 vs
   0.40 with 8 numbers, 0.50 vs 0.55 with 32).
-- **Less age in the code.** Read out on GTEx, a code learned on the pool separates young from old with AUC 0.74 (PCA on
-  the pool 0.75), against 0.82 for a code learned on GTEx. Within each study, the pool varies mostly with what the
+- **Less age in the code.** Read out on GTEx, a code learned on the pool separates young from old with AUC 0.76 (PCA on
+  the pool 0.76), against 0.82 for a code learned on GTEx. Within each study, the pool varies mostly with what the
   study was about (exercise time courses, meals, disease, bed rest), so that is what the 8 numbers describe.
-- **Weaker transfer.** In the living cohorts, age AUC 0.71, 0.91 and 0.93; the training effect weakens (GSE97084:
-  10 of 23 towards young, dz −0.01; MASTERS placebo: 15 of 24, dz −0.41, p = 0.06).
-- **A new external test of the GTEx model.** In 15 pooled studies that record age (784 samples, none used by any
-  model), the GTEx young-vs-old logistic regression on all 728 MitoCarta genes rises with age in **15 of 15** (pooled
-  ρ 0.41, 95% CI 0.35–0.47; sign test p < 0.001). Some studies hold several biopsies per person, so the pooled
-  p-value is optimistic; the sign test is not affected. The 8-number codes keep about half of the signal (ρ 0.21).
+- **No better transfer.** In the living cohorts, age AUC 0.72, 0.94 and 0.95; the training effect disappears in
+  GSE97084 (10 of 23 towards young) and holds in MASTERS placebo (18 of 24, dz −0.72, p = 0.004).
+- **A new external test of the GTEx model.** In 13 pooled studies that record age (695 samples, none used by any
+  model), the GTEx young-vs-old logistic regression on all 728 MitoCarta genes rises with age in **13 of 13** (pooled
+  ρ 0.40, 95% CI 0.33–0.46; sign test p < 0.001). Some studies hold several biopsies per person, so the pooled
+  p-value is optimistic; the sign test is not affected. The 8-number codes keep about half of the signal (ρ 0.19–0.25).
 
 ![Autoencoder on the GEO pool](../results/figures/34_pool_autoencoder.png)
+
+### 4.26 An exact-age model trained on living muscle
+GTEx gives age in brackets and from post-mortem tissue. Of the pooled studies, 21 record each person's exact age; with
+GSE164471 they give 467 people (1,047 samples). A ridge regression on exact age (age minus the study's mean, on the 728
+MitoCarta genes centred within sample and standardised within study) was trained on all studies but one and scored on
+the held-out one, for 14 studies with at least 10 people and a 20-year age range (notebook 35). Repeated biopsies are
+averaged to one profile per person, and studies that share people are held out together.
+- **Better ranking by age.** Pooled ρ 0.66 (95% CI 0.60–0.71), positive in 14 of 14 studies; mean error 7.8 years
+  against 11.5 years for guessing each study's mean age. On the same people the GTEx young-vs-old model reaches 0.52
+  (11 of 14) and the existing living-muscle classifier 0.43 (13 studies it can be scored on). Adding GTEx to the
+  training data does not help further (0.67).
+- **Not better everywhere.** GSE164471: 0.55, below the earlier leave-one-cohort-out living model (0.67, §4.10).
+  Weakest in older-only studies with narrow age ranges (sarcopenia 53–88: 0.19; bed rest 60–81: 0.33).
+- **Leakage caught.** A first run gave 0.78 because two public studies were copies of others, putting the same people
+  in training and test; matching profiles across studies and holding out study groups removed this.
+- **Training.** Applied to GSE97084 and MASTERS (never in its training data), it separates young from older adults
+  (AUC 1.00 in both) and estimates older adults about 8 years younger after training (GSE97084: 20 of 23, dz −0.79;
+  MASTERS placebo: 20 of 24, dz −0.95). Unlike the GTEx-based scores it shows the same with metformin (21 of 23,
+  dz −1.01). The years are on the model's shrunk within-study scale; within a study, age also goes with fitness and
+  disease, which the model may learn as well.
+
+![Exact-age model, leave one study out](../results/figures/35_living_exact_age.png)
 
 ## 5. Discussion
 
