@@ -159,6 +159,10 @@ input[type="range"] { width: 100%; accent-color: var(--accent); }
 @media (max-width: 900px) { .ex-grid { grid-template-columns: 1fr; } }
 .rho-big { font-family: var(--f-display); font-size: var(--step-3); font-weight: 700; }
 
+.splitbox { max-width: 80ch; }
+.splitbox table { width: 100%; min-width: 520px; }
+.splitbox td, .splitbox th { white-space: normal; vertical-align: top; }
+.splitbox td:first-child { font-weight: 600; width: 24%; }
 .steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 0; max-width: 80ch; }
 .steps > li { display: grid; grid-template-columns: 2.5rem 1fr; gap: 16px; padding: 20px 0; border-top: 1px solid var(--rule); }
 .steps > li:last-child { border-bottom: 1px solid var(--rule); }
@@ -200,6 +204,20 @@ footer { font-size: var(--step--1); color: var(--muted); border-top: 1px solid v
       <span class="eyebrow">How we did it</span>
       <h2>From one question to a tested tool, step by step</h2>
       <p>The route through the project, with the choices made at each step and why. One rule holds throughout: <b>no model is ever scored on a study or a donor it was trained on.</b></p>
+    </div>
+    <div class="stack splitbox">
+      <h3>How the data were split</h3>
+      <div class="scroll-x"><table class="tbl">
+        <thead><tr><th>Data</th><th>Training</th><th>Testing</th></tr></thead>
+        <tbody>
+          <tr><td>GTEx, each tissue on its own</td><td>80% of donors. Inside them, 5-fold cross-validation (outer folds) for model comparison, and a 3-fold inner loop that picks the hyperparameters</td><td>20% of donors set aside once, with the same young/old mix (stratified) and no donor in both parts (grouped by donor); scored at the end</td></tr>
+          <tr><td>Living-muscle cohorts (3)</td><td>Two cohorts</td><td>The third, rotated so each cohort is left out once</td></tr>
+          <tr><td>GEO pool, exact age (21 studies)</td><td>All other studies</td><td>One study at a time; studies that share people are left out together</td></tr>
+          <tr><td>Training, disuse and screened studies</td><td>Never used for training</td><td>Scored by models that never saw them</td></tr>
+          <tr><td>GSE28422</td><td>Never used</td><td>Held back to the end; the prediction was written down before download</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">Everything learned from data (the gene filter, z-scores, scaling, hyperparameters) is fitted on the training part only, inside each fold.</p>
     </div>
     <ol class="steps">
       <li><span class="n">1</span><div class="stack">
@@ -257,7 +275,8 @@ footer { font-size: var(--step--1); color: var(--muted); border-top: 1px solid v
         <h3>Tune and evaluate</h3>
         <ul>
           <li>20% of donors held out per tissue; cross-validation folds grouped by donor.</li>
-          <li><b>Nested cross-validation:</b> penalties (C for logistic regression, alpha for ridge) are chosen in an inner loop on training data only. The outer folds only score.</li>
+          <li><b>Hyperparameters</b> are settings fixed before a model is fitted, not learned by fitting: for logistic regression, the penalty type (L1 or L2) and its strength C. A small C forces small weights (a simpler model); a large C lets the model fit the training data closely and risk overfitting.</li>
+          <li><b>Nested cross-validation</b> chooses them without touching test data. In each outer training part, every candidate (L2 with C = 0.001, 0.01, 0.1 or 1; L1 with C = 0.01, 0.1 or 1) is tried in a 3-fold inner cross-validation. The candidate with the best mean ROC AUC is refitted on the whole outer training part, then scored once on the outer test fold.</li>
           <li>Living-muscle model: penalty chosen by 5-fold cross-validation on ROC AUC (C from 10⁻⁴ to 10). Ridge: alpha chosen by internal cross-validation on the training studies.</li>
           <li><b>Metrics:</b> ROC AUC for young vs old, mean error in years against guessing the average age, and Spearman ρ with age within a study. Study results are pooled with Fisher's z.</li>
           <li>Settings for algorithm comparisons were fixed before the held-out studies were scored.</li>
