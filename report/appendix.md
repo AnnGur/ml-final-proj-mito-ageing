@@ -232,7 +232,7 @@ accuracy of 0.49–0.64 (chance 0.33).
 |---|---|---|
 | Gain over covariates (pathways, CV) | 0.73–0.81 | +0.09 muscle, +0.14 artery, +0.05 skin (every fold positive); +0.04–0.05 heart, adipose, lung |
 | Ventilator donors only | 0.51–0.61 | pathways 0.65–0.91, MitoCarta genes 0.73–0.92 |
-| Trained on ventilator donors, tested on all others (MitoCarta genes) | — | artery 0.98, muscle 0.89, skin 0.89, heart 0.78, adipose 0.77, **lung 0.62** |
+| Trained on ventilator donors, tested on all others (MitoCarta genes) | 0.49–0.59 (sex, RIN, ischemic time; death type is constant in training) | artery 0.98, muscle 0.89, skin 0.89, heart 0.78, adipose 0.77, **lung 0.62** |
 | Young and old matched 1:1 on death type | **0.44–0.56** | MitoCarta genes 0.70–0.93, all genes 0.77–0.94; gain positive in 10 of 10 draws everywhere |
 
 Lung's model does not transfer to donors who died otherwise. Its age effects in ventilator and other donors are
