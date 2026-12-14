@@ -754,10 +754,11 @@ within each study; series that share samples are held out together.
   study was about (exercise time courses, meals, disease, bed rest), so that is what the 8 numbers describe.
 - **No better transfer.** In the living cohorts, age AUC 0.72, 0.94 and 0.95; the training effect disappears in
   GSE97084 (10 of 23 towards young) and holds in MASTERS placebo (18 of 24, dz −0.72, p = 0.004).
-- **A new external test of the GTEx model.** In 13 pooled studies that record age (695 samples, none used by any
-  model), the GTEx young-vs-old logistic regression on all 728 MitoCarta genes rises with age in **13 of 13** (pooled
-  ρ 0.40, 95% CI 0.33–0.46; sign test p < 0.001). Some studies hold several biopsies per person, so the pooled
-  p-value is optimistic; the sign test is not affected. The 8-number codes keep about half of the signal (ρ 0.19–0.25).
+- **A new external test of the GTEx model.** In 13 pooled studies that record age (638 samples from adults, none
+  used by any model), the GTEx young-vs-old logistic regression on all 728 MitoCarta genes rises with age in **13 of 13**
+  (pooled ρ 0.41, 95% CI 0.34–0.47; sign test p < 0.001). Some studies hold several biopsies per person, so the pooled
+  p-value is optimistic; the sign test is not affected. The 8-number codes keep less of the signal (ρ 0.30–0.36).
+  Under-18s are excluded (GSE201255 includes infants and children).
 
 ![Autoencoder on the GEO pool](../results/figures/34_pool_autoencoder.png)
 

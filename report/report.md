@@ -182,7 +182,7 @@ AUC 0.91–1.00; ρ 0.67 with exact age in GSE164471) (Appendix §4.6–4.7, §4
   not beat the linear models (Appendix §4.24). Trained instead on 3,257 public muscle samples from 76 GEO studies,
   it still does not beat PCA and its code carries less age (AUC 0.76), because those studies vary mainly in what they
   were about. The pool did give a new external test: the GTEx model on all 728 MitoCarta genes rises with recorded
-  age in **13 of 13** unseen studies (695 samples, pooled ρ 0.40) (Appendix §4.25).
+  age in **13 of 13** unseen studies (638 adult samples, pooled ρ 0.41) (Appendix §4.25).
 - **Exact age in living people.** A ridge regression trained on the exact ages of 431 adults in 21 living-muscle
   studies, scored on each study left out, ranks people by age at pooled ρ 0.66 (14 of 14 studies; GTEx model 0.53) with
   7.6 years of error against 11.0 for guessing; other linear models tie and non-linear ones do worse. All genes lower

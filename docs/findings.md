@@ -144,7 +144,7 @@ only; the repository also holds rat analyses (notebooks 04 and 18) that are not 
 - **Autoencoder on a GEO pool (notebook 34).** Trained on 3,257 public muscle samples from 76 GEO studies (GEO's
   uniform counts; ARCHS4 was unreachable), the autoencoder still does not beat PCA, and its code carries less age
   (AUC 0.76 vs 0.82 when learned on GTEx). The pool gives a new external test: the GTEx model on all 728 MitoCarta
-  genes rises with recorded age in 13 of 13 studies (695 samples, pooled ρ 0.40).
+  genes rises with recorded age in 13 of 13 studies (638 samples, pooled ρ 0.41), adults only.
 - **Exact-age model on living muscle (notebook 35).** Ridge regression on the exact ages of 431 adults from 21 studies,
   leave one study out: pooled ρ 0.66 in 14 of 14 held-out studies (GTEx model 0.53), 7.6 years of error vs 11.0 for
   guessing; older adults look about 9 years younger after training, with or without metformin.
