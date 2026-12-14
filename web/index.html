@@ -159,6 +159,13 @@ input[type="range"] { width: 100%; accent-color: var(--accent); }
 @media (max-width: 900px) { .ex-grid { grid-template-columns: 1fr; } }
 .rho-big { font-family: var(--f-display); font-size: var(--step-3); font-weight: 700; }
 
+.steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 0; max-width: 80ch; }
+.steps > li { display: grid; grid-template-columns: 2.5rem 1fr; gap: 16px; padding: 20px 0; border-top: 1px solid var(--rule); }
+.steps > li:last-child { border-bottom: 1px solid var(--rule); }
+.steps .n { font-family: var(--f-display); font-size: var(--step-2); font-weight: 600; color: var(--accent); line-height: 1.1; }
+.steps ul { margin: 0; padding-left: 1.1rem; display: grid; gap: 6px; color: var(--ink-2); }
+.steps p { margin: 0; }
+.steps code { font-family: var(--f-mono); font-size: 0.9em; }
 .limits { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px 32px; }
 .limits div { display: grid; gap: 4px; }
 .limits b { font-family: var(--f-display); font-weight: 600; }
@@ -187,6 +194,95 @@ footer { font-size: var(--step--1); color: var(--muted); border-top: 1px solid v
     </div>
     <div class="qa" id="qa"></div>
   </header>
+
+  <section class="stack-lg" id="method">
+    <div class="stack col">
+      <span class="eyebrow">How we did it</span>
+      <h2>From one question to a tested tool, step by step</h2>
+      <p>The route through the project, with the choices made at each step and why. One rule holds throughout: <b>no model is ever scored on a study or a donor it was trained on.</b></p>
+    </div>
+    <ol class="steps">
+      <li><span class="n">1</span><div class="stack">
+        <h3>Pose the question</h3>
+        <p>Do the genes that build mitochondria carry information about age, and does how we use our muscles move it? That breaks into three parts:</p>
+        <ul>
+          <li>Do mitochondrial genes and pathways tell young from old across human tissues, <i>beyond</i> how the donors died?</li>
+          <li>Can they give an age estimate that also works in living people?</li>
+          <li>Does exercise move older muscle towards young, and does inactivity move it towards old?</li>
+        </ul>
+      </div></li>
+      <li><span class="n">2</span><div class="stack">
+        <h3>Pick the input data</h3>
+        <p>Each dataset has one job. Learning and testing never share data.</p>
+        <ul>
+          <li><b>Learn:</b> GTEx v8, post-mortem RNA-seq from 7 tissues (226–803 donors each, age in 10-year brackets), and MitoCarta3.0 for the genes (1,136 genes in 149 pathways).</li>
+          <li><b>Test in living people:</b> muscle biopsies from GSE164471 (53 adults aged 22–83), GSE97084 and MASTERS (GSE157585).</li>
+          <li><b>Exercise and disuse:</b> two training trials, MetaMEx summary statistics, years of training (GSE9103), leg immobilisation and bed rest.</li>
+          <li><b>Robustness:</b> a single-nucleus muscle atlas for cell mix; GSE28422, held back until a prediction had been written down.</li>
+          <li><b>Later:</b> a pool of 3,257 public muscle samples from 76 GEO studies, 21 of them with exact ages (467 people).</li>
+        </ul>
+      </div></li>
+      <li><span class="n">3</span><div class="stack">
+        <h3>Pre-process</h3>
+        <p>The aim is one scale for every study, and nothing learned from test data.</p>
+        <ul>
+          <li><b>One scale:</b> GTEx TPM, and raw read counts from living studies converted to TPM using gene length, all as log2(TPM + 1). Older microarray studies are mapped onto the RNA-seq scale one sample at a time (quantile mapping).</li>
+          <li><b>Labels:</b> young 20–39 vs old 60–79, leaving out 40–59 for a clean contrast; all six brackets for the age estimate.</li>
+          <li><b>Features:</b> expressed genes (log2(TPM + 1) ≥ 1 in at least 20% of training samples), in three versions: all genes, MitoCarta genes, or pathway scores (the mean z-score of a pathway's genes, pathways with ≥ 5 genes).</li>
+          <li><b>Transfer to living muscle:</b> genes centred within each sample. This removes each laboratory's overall level and keeps the pattern across genes. A study with under 80% of the model's genes is refused.</li>
+          <li><b>No leakage:</b> filtering, z-scores and scaling sit in one scikit-learn pipeline that is refitted inside every training fold. In the GEO pool, re-deposited copies of samples were removed and studies sharing people were held out together.</li>
+        </ul>
+      </div></li>
+      <li><span class="n">4</span><div class="stack">
+        <h3>Face the confounder first</h3>
+        <p>In GTEx most young donors died on a ventilator after a sudden event, and older donors more often of natural causes. Sex, death type, RNA quality and ischaemic time alone predict age group with AUC 0.73–0.81. So every model is judged by its <b>gain over a covariates-only model on the same folds</b>, and re-tested in three ways:</p>
+        <ul>
+          <li>within ventilator donors only;</li>
+          <li>with young and old donors matched 1:1 on death type;</li>
+          <li>trained on ventilator donors and tested on the others.</li>
+        </ul>
+      </div></li>
+      <li><span class="n">5</span><div class="stack">
+        <h3>Choose the models, and why</h3>
+        <p>With a few hundred donors and about 1,000 correlated genes, simple penalised linear models generalise best and can be explained exactly with SHAP. We tested that rather than assuming it.</p>
+        <ul>
+          <li><b>Young vs old:</b> L1/L2 logistic regression. It was compared with elastic net, PCA + logistic, KNN, SVMs (linear, polynomial, RBF), a decision tree, bagging, random forest, gradient boosting, XGBoost, LightGBM, an MLP and stacking. Logistic regression had the highest AUC in 17 of 18 nested comparisons; forests and boosting were never first.</li>
+          <li><b>Age estimate:</b> an ordinal model, five L2 logistic regressions (C = 0.1), one per bracket boundary; the estimate is the expected age. It uses the ordered brackets and had the lowest error in every tissue, ahead of ridge, elastic net, RBF support-vector regression and gradient boosting.</li>
+          <li><b>Living muscle:</b> an L2 logistic regression trained on the living cohorts. GTEx models transfer only partly, so this model is scored leave-one-cohort-out.</li>
+          <li><b>Exact age in living people:</b> ridge regression on age within each study. Linear models tied (ridge, partial least squares, elastic net, ρ 0.64–0.66), while kernel ridge, RBF support-vector regression and gradient boosting did worse. All genes beat the 728 mitochondrial genes, but random sets of 728 non-mitochondrial genes do about as well as the mitochondrial ones.</li>
+          <li><b>Neural network:</b> an autoencoder that never saw labels, used as a check. It found the same age signal as PCA, no more.</li>
+        </ul>
+      </div></li>
+      <li><span class="n">6</span><div class="stack">
+        <h3>Tune and evaluate</h3>
+        <ul>
+          <li>20% of donors held out per tissue; cross-validation folds grouped by donor.</li>
+          <li><b>Nested cross-validation:</b> penalties (C for logistic regression, alpha for ridge) are chosen in an inner loop on training data only. The outer folds only score.</li>
+          <li>Living-muscle model: penalty chosen by 5-fold cross-validation on ROC AUC (C from 10⁻⁴ to 10). Ridge: alpha chosen by internal cross-validation on the training studies.</li>
+          <li><b>Metrics:</b> ROC AUC for young vs old, mean error in years against guessing the average age, and Spearman ρ with age within a study. Study results are pooled with Fisher's z.</li>
+          <li>Settings for algorithm comparisons were fixed before the held-out studies were scored.</li>
+        </ul>
+      </div></li>
+      <li><span class="n">7</span><div class="stack">
+        <h3>Answer the exercise question</h3>
+        <p>Each person in a training or disuse study is scored before and after by a model that never saw that study. The change is expressed as a share of the same study's older–young gap, so studies share one scale. Pooled over two trials, 12–14 weeks of training moved older muscle about a third of the way towards young. Disuse moved it towards old within days.</p>
+      </div></li>
+      <li><span class="n">8</span><div class="stack">
+        <h3>Stress-test the result</h3>
+        <ul>
+          <li>Adjust for fibre type and deconvolved cell types.</li>
+          <li>Re-run the training result 72 ways (8 models × 3 adjustments × 3 studies), with a joint permutation test.</li>
+          <li>Score a study held back to the end, with the prediction written down first.</li>
+          <li>Explain the models with SHAP.</li>
+          <li>Look for leakage: two public studies turned out to be copies of others and were removed.</li>
+        </ul>
+      </div></li>
+      <li><span class="n">9</span><div class="stack">
+        <h3>Turn it into a tool</h3>
+        <p><code>python -m mitoage.tool</code> scores raw RNA-seq files, reports each person's change between two biopsies with a 95% CI, and plans sample sizes. Run unchanged on 12 public studies it had never seen, it put every disuse contrast on the older side. It ranks people within a study; it does not give an accurate age for one person.</p>
+      </div></li>
+    </ol>
+  </section>
 
   <section class="stack-lg" id="catch">
     <div class="stack col">
