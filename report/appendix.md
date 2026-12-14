@@ -763,45 +763,48 @@ within each study; series that share samples are held out together.
 
 ### 4.26 An exact-age model trained on living muscle
 GTEx gives age in brackets and from post-mortem tissue. Of the pooled studies, 20 record each person's exact age; with
-GSE164471 they give 21 studies and 467 people (1,047 samples). A ridge regression on exact age (age minus the study's mean, on the 728
-MitoCarta genes centred within sample and standardised within study) was trained on all studies but one and scored on
-the held-out one, for 14 studies with at least 10 people and a 20-year age range (notebook 35). Repeated biopsies are
-averaged to one profile per person, and studies that share people are held out together.
-- **Better ranking by age.** Pooled ρ 0.66 (95% CI 0.60–0.71), positive in 14 of 14 studies; mean error 7.8 years
-  against 11.5 years for guessing each study's mean age. On the same people the GTEx young-vs-old model reaches 0.52
-  (11 of 14) and the existing living-muscle classifier 0.43 (13 studies it can be scored on). Adding GTEx to the
-  training data does not help further (0.67).
-- **The algorithm is not the bottleneck.** On the same held-out studies, other linear models tie (partial least squares
-  0.65, elastic net 0.64), non-linear ones do worse (RBF support-vector regression and kernel ridge 0.56, gradient
-  boosting 0.46), pathway scores lose information (0.43), and adding sex or rescaling the shrunk predictions does not
-  lower the error. Averaging with the GTEx score adds a little to the ranking (0.68).
-- **Not better everywhere.** GSE164471: 0.55, below the earlier leave-one-cohort-out living model (0.67, §4.10).
-  Weakest in older-only studies with narrow age ranges (sarcopenia 53–88: 0.19; bed rest 60–81: 0.33).
-- **Leakage caught.** A first run gave 0.78 because two public studies were copies of others, putting the same people
-  in training and test; matching profiles across studies and holding out study groups removed this.
+GSE164471 and restricted to adults (age ≥ 18) they give 21 studies and 431 people (990 samples). A ridge regression on
+exact age (age minus the study's mean, on the 728 MitoCarta genes centred within sample and standardised within study)
+was trained on all studies but one and scored on the held-out one, for 14 studies with at least 10 people and a
+20-year age range (372 people; notebook 35). Repeated biopsies are averaged to one profile per person, and studies that
+share people are held out together.
+- **Better ranking by age.** Pooled ρ 0.66 (95% CI 0.59–0.71), positive in 14 of 14 studies; mean error 7.6 years
+  against 11.0 years for guessing each study's mean age. On the same people the GTEx young-vs-old model reaches 0.53
+  (11 of 14) and the existing living-muscle classifier 0.55 (13 studies it can be scored on). Adding GTEx to the
+  training data helps a little (0.69).
+- **The algorithm is not the bottleneck.** On the same held-out studies, other linear models tie (elastic net 0.66,
+  partial least squares 0.64), non-linear ones do worse (kernel ridge and RBF support-vector regression 0.61, gradient
+  boosting 0.55), pathway scores lose information (0.57), and adding sex or rescaling the shrunk predictions does not
+  lower the error. Averaging with the GTEx score adds a little to the ranking (0.67).
+- **Not better everywhere.** GSE164471: 0.56, below the earlier leave-one-cohort-out living model (0.67, §4.10).
+  Weakest in older-only studies with narrow age ranges (sarcopenia 53–88: 0.17; bed rest 60–81: 0.30).
+- **Two corrections.** A first run gave 0.78 because two public studies were copies of others, putting the same people
+  in training and test; matching profiles across studies and holding out study groups removed this. Infants and
+  children (GSE201255, congenital myotonic dystrophy and paediatric controls, from 2 weeks of age) were then excluded,
+  because growing muscle changes for reasons other than ageing.
 - **Training.** Applied to GSE97084 and MASTERS (never in its training data), it separates young from older adults
-  (AUC 1.00 in both) and estimates older adults about 8 years younger after training (GSE97084: 20 of 23, dz −0.79;
-  MASTERS placebo: 20 of 24, dz −0.95). Unlike the GTEx-based scores it shows the same with metformin (21 of 23,
-  dz −1.01). The years are on the model's shrunk within-study scale; within a study, age also goes with fitness and
+  (AUC 1.00 in both) and estimates older adults about 9 years younger after training (GSE97084: 19 of 23, dz −0.79;
+  MASTERS placebo: 21 of 24, dz −0.84). Unlike the GTEx-based scores it shows the same with metformin (19 of 23,
+  dz −0.84). The years are on the model's shrunk within-study scale; within a study, age also goes with fitness and
   disease, which the model may learn as well.
 
 ![Exact-age model, leave one study out](../results/figures/35_living_exact_age.png)
 
 ### 4.27 Exact age from all genes, not only mitochondrial ones
 The pool of §4.25 kept MitoCarta genes only. Notebook 36 re-reads the cached GEO counts with all genes for the same
-467 people and repeats §4.26 (same preprocessing, ridge, 14 held-out studies, study groups held out together) with
+431 adults and repeats §4.26 (same preprocessing, ridge, 14 held-out studies, study groups held out together) with
 other gene sets.
-- **All genes lower the error by about a year.** Ridge on all 7,535 expressed genes: pooled ρ 0.72 (95% CI
-  0.67–0.77), positive in 13 of 14 studies; mean error 6.8 years against 7.8 for the MitoCarta model and 11.5 for
-  guessing. The largest gain is in GSE164471 (0.85 vs 0.55).
-- **The extra signal is not mitochondrial.** Without the MitoCarta genes the result is the same (0.73, 6.8 years).
-  Random sets of 728 non-mitochondrial muscle genes reach a median 0.65 (range 0.59–0.69); MitoCarta (0.66) is above
-  23 of 30. Mitochondrial genes carry exact age about as well as any muscle genes of the same number, as in GTEx
-  (all genes 6.3 vs 7.5 years of error, §4.1).
-- **The GTEx all-genes classifier transfers well** without any living data: 0.68, positive in 14 of 14 (the 728-gene
-  GTEx model: 0.52).
-- **Training.** The all-genes model moves older adults towards young in 22 of 23 (GSE97084, dz −1.56) and 24 of 24
-  (MASTERS placebo, dz −1.75); with metformin 21 of 23 (dz −0.97). Many of these genes respond to training itself, and
+- **All genes lower the error by about a year.** Ridge on all 7,522 expressed genes: pooled ρ 0.73 (95% CI
+  0.68–0.78), positive in 14 of 14 studies; mean error 6.6 years against 7.6 for the MitoCarta model and 11.0 for
+  guessing. The largest gain is in GSE164471 (0.83 vs 0.56).
+- **The extra signal is not mitochondrial.** Without the MitoCarta genes the result is the same (0.74, 6.5 years).
+  Random sets of 728 non-mitochondrial muscle genes reach a median 0.68 (range 0.64–0.72); MitoCarta (0.66) is above
+  only 5 of 30. Mitochondrial genes carry exact age slightly less well than other muscle genes of the same number,
+  consistent with GTEx (all genes 6.3 vs 7.5 years of error, §4.1): age shows up across muscle transcription.
+- **The GTEx all-genes classifier transfers well** without any living data: 0.65, positive in 14 of 14 (the 728-gene
+  GTEx model: 0.53).
+- **Training.** The all-genes model moves older adults towards young in 21 of 23 (GSE97084, dz −1.31) and 23 of 24
+  (MASTERS placebo, dz −1.56); with metformin 21 of 23 (dz −0.83). Many of these genes respond to training itself, and
   fitness falls with age in cross-sectional data, so this is not stronger evidence that the mitochondrial programme
   moves; the MitoCarta model stays the instrument for the project's question.
 

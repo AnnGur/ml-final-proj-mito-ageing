@@ -145,12 +145,12 @@ only; the repository also holds rat analyses (notebooks 04 and 18) that are not 
   uniform counts; ARCHS4 was unreachable), the autoencoder still does not beat PCA, and its code carries less age
   (AUC 0.76 vs 0.82 when learned on GTEx). The pool gives a new external test: the GTEx model on all 728 MitoCarta
   genes rises with recorded age in 13 of 13 studies (695 samples, pooled ρ 0.40).
-- **Exact-age model on living muscle (notebook 35).** Ridge regression on the exact ages of 467 people from 21 studies,
-  leave one study out: pooled ρ 0.66 in 14 of 14 held-out studies (GTEx model 0.52), 7.8 years of error vs 11.5 for
-  guessing; older adults look about 8 years younger after training, with or without metformin.
-- **All genes for exact age (notebook 36).** Same test on all 7,535 expressed genes: pooled ρ 0.72, 6.8 years of
-  error (MitoCarta 0.66, 7.8). Genes outside MitoCarta alone do as well (0.73); random 728-gene sets reach a median
-  0.65, so mitochondrial genes are typical, not special, carriers of exact age.
+- **Exact-age model on living muscle (notebook 35).** Ridge regression on the exact ages of 431 adults from 21 studies,
+  leave one study out: pooled ρ 0.66 in 14 of 14 held-out studies (GTEx model 0.53), 7.6 years of error vs 11.0 for
+  guessing; older adults look about 9 years younger after training, with or without metformin.
+- **All genes for exact age (notebook 36).** Same test on all 7,522 expressed genes: pooled ρ 0.73, 6.6 years of
+  error (MitoCarta 0.66, 7.6). Genes outside MitoCarta alone do as well (0.74); random 728-gene sets reach a median
+  0.68, so mitochondrial genes carry exact age slightly less well than other muscle genes.
 
 All results are associations in open-access data with age in 10-year brackets; see Limitations.
 

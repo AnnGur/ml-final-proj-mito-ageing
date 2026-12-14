@@ -183,11 +183,11 @@ AUC 0.91–1.00; ρ 0.67 with exact age in GSE164471) (Appendix §4.6–4.7, §4
   it still does not beat PCA and its code carries less age (AUC 0.76), because those studies vary mainly in what they
   were about. The pool did give a new external test: the GTEx model on all 728 MitoCarta genes rises with recorded
   age in **13 of 13** unseen studies (695 samples, pooled ρ 0.40) (Appendix §4.25).
-- **Exact age in living people.** A ridge regression trained on the exact ages of 467 people in 21 living-muscle
-  studies, scored on each study left out, ranks people by age at pooled ρ 0.66 (14 of 14 studies; GTEx model 0.52) with
-  7.8 years of error against 11.5 for guessing; other linear models tie and non-linear ones do worse. All genes lower
-  the error to 6.8 years (ρ 0.72), but so do the genes outside MitoCarta alone, and random sets of 728 muscle genes
-  do about as well as the mitochondrial ones (Appendix §4.27). It estimates older adults about 8 years younger after training,
+- **Exact age in living people.** A ridge regression trained on the exact ages of 431 adults in 21 living-muscle
+  studies, scored on each study left out, ranks people by age at pooled ρ 0.66 (14 of 14 studies; GTEx model 0.53) with
+  7.6 years of error against 11.0 for guessing; other linear models tie and non-linear ones do worse. All genes lower
+  the error to 6.6 years (ρ 0.73), but so do the genes outside MitoCarta alone, and random sets of 728 muscle genes
+  do slightly better than the mitochondrial ones (Appendix §4.27). It estimates older adults about 9 years younger after training,
   including with metformin (Appendix §4.26).
 
 ![Sample size with mitochondrial age as the endpoint](../results/figures/29_sample_size.png)
