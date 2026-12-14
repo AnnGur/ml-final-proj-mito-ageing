@@ -616,6 +616,13 @@ footer { font-size: var(--step--1); color: var(--muted); border-top: 1px solid v
       <span class="eyebrow">Extension: an exact-age model trained on living muscle</span>
       <h2>Can a model learn exact age from living people?</h2>
       <p id="ea-intro"></p>
+      <details class="table-view"><summary>What is ridge regression?</summary>
+        <div class="stack" style="max-width:72ch; padding-top:8px;">
+          <p>Ordinary linear regression predicts age as a weighted sum of the genes: age ≈ w₁·gene₁ + … + w₇₂₈·gene₇₂₈. With 728 genes and only about 430 people it can fit the training data perfectly, noise included, and then fail on new people (overfitting). Correlated genes make the weights unstable.</p>
+          <p><b>Ridge adds a penalty on large weights:</b> it minimises prediction error + α × (sum of squared weights). Every gene keeps a small weight, correlated genes share it, and no single gene dominates. The penalty strength α is chosen by cross-validation inside the training studies only (here α = 100).</p>
+          <p>It suits this data: many correlated genes, few people, and an age signal spread over hundreds of genes. One side effect: predictions are pulled towards each study's mean age, so "years" from this model are on a compressed scale.</p>
+        </div>
+      </details>
     </div>
     <div class="ae-grid">
       <div class="stack">
