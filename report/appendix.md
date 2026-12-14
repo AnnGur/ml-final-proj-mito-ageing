@@ -95,7 +95,7 @@ All findings are associations in open-access data with age in 10-year brackets.
 | GSE167186 single-nucleus | 10x single-nucleus RNA-seq of vastus lateralis, 17 donors (3 deep enough to use, about 50,000 nuclei) | Check reference for deconvolution |
 | GSE28422 | Vastus lateralis arrays, 16 young and 12 old adults before and after 12 weeks of resistance training | Pre-registered prospective test (§4.21) |
 | 12 screened studies | GSE211204, GSE310858, GSE271606, GSE224900, GSE157988, GSE282733, GSE283368, GSE312780, GSE309217, GSE271452, GSE226646, GSE144304: unloading, bed rest, dry immersion, metformin, NMN, weight loss, parathyroidectomy, training methods, sleep restriction, cold, erythropoietin and Friedreich's ataxia, frailty | The scoring tool on unseen studies (§4.22) |
-| GEO muscle pool | 3,257 muscle-tissue RNA-seq samples from 76 GEO studies, re-aligned by GEO with one pipeline (NCBI-generated counts); 21 studies record exact age | Autoencoder training; within-study age test; exact-age model (§4.25–4.26) |
+| GEO muscle pool | 3,257 muscle-tissue RNA-seq samples from 76 GEO studies, re-aligned by GEO with one pipeline (NCBI-generated counts); 20 studies record exact age | Autoencoder training; within-study age test; exact-age model (§4.25–4.26) |
 | GSE142530, GSE167308, GSE28619 | Liver RNA-seq/arrays: alcoholic hepatitis, cirrhosis and healthy controls (19–28 samples each) | Alcohol extension (§4.18) |
 | GWAS summary statistics | Alcohol consumption (GCST008757); blood mtDNA copy number (GCST90026372); physical activity: accelerometer (GCST006099), leisure activity and screen time (GCST90104341, GCST90104339) | Mendelian randomization (§4.18–4.19) |
 
@@ -762,8 +762,8 @@ within each study; series that share samples are held out together.
 ![Autoencoder on the GEO pool](../results/figures/34_pool_autoencoder.png)
 
 ### 4.26 An exact-age model trained on living muscle
-GTEx gives age in brackets and from post-mortem tissue. Of the pooled studies, 21 record each person's exact age; with
-GSE164471 they give 467 people (1,047 samples). A ridge regression on exact age (age minus the study's mean, on the 728
+GTEx gives age in brackets and from post-mortem tissue. Of the pooled studies, 20 record each person's exact age; with
+GSE164471 they give 21 studies and 467 people (1,047 samples). A ridge regression on exact age (age minus the study's mean, on the 728
 MitoCarta genes centred within sample and standardised within study) was trained on all studies but one and scored on
 the held-out one, for 14 studies with at least 10 people and a 20-year age range (notebook 35). Repeated biopsies are
 averaged to one profile per person, and studies that share people are held out together.

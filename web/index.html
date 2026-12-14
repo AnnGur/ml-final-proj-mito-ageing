@@ -212,7 +212,7 @@ footer { font-size: var(--step--1); color: var(--muted); border-top: 1px solid v
         <tbody>
           <tr><td>GTEx, each tissue on its own</td><td>80% of donors. Inside them, 5-fold cross-validation (outer folds) for model comparison, and a 3-fold inner loop that picks the hyperparameters</td><td>20% of donors set aside once, with the same young/old mix (stratified) and no donor in both parts (grouped by donor); scored at the end</td></tr>
           <tr><td>Living-muscle cohorts (3)</td><td>Two cohorts</td><td>The third, rotated so each cohort is left out once</td></tr>
-          <tr><td>GEO pool, exact age (21 studies)</td><td>All other studies</td><td>One study at a time; studies that share people are left out together</td></tr>
+          <tr><td>Exact age: 20 GEO studies + GSE164471 (21 studies, 467 people)</td><td>For each test study, a model trained on the other 20 studies, including the 7 that are too small or too narrow in age to be tested themselves. Studies that share people with the test study are left out of training too</td><td>14 studies with at least 10 people and a 20-year age range (408 people), one at a time</td></tr>
           <tr><td>Training, disuse and screened studies</td><td>Never used for training</td><td>Scored by models that never saw them</td></tr>
           <tr><td>GSE28422</td><td>Never used</td><td>Held back to the end; the prediction was written down before download</td></tr>
         </tbody>
@@ -237,7 +237,7 @@ footer { font-size: var(--step--1); color: var(--muted); border-top: 1px solid v
           <li><b>Test in living people:</b> muscle biopsies from GSE164471 (53 adults aged 22–83), GSE97084 and MASTERS (GSE157585).</li>
           <li><b>Exercise and disuse:</b> two training trials, MetaMEx summary statistics, years of training (GSE9103), leg immobilisation and bed rest.</li>
           <li><b>Robustness:</b> a single-nucleus muscle atlas for cell mix; GSE28422, held back until a prediction had been written down.</li>
-          <li><b>Later:</b> a pool of 3,257 public muscle samples from 76 GEO studies, 21 of them with exact ages (467 people).</li>
+          <li><b>Later:</b> a pool of 3,257 public muscle samples from 76 GEO studies, 20 of them with exact ages (with GSE164471: 21 studies, 467 people).</li>
         </ul>
       </div></li>
       <li><span class="n">3</span><div class="stack">
